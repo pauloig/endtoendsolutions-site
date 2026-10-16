@@ -14,10 +14,12 @@ marked `[PLACEHOLDER: ...]`, and the `Work` pages do not exist yet.
 | `npx astro dev status` / `logs` / `stop` | Manage that daemon. If `pnpm dev` says "already running", check status instead of restarting. |
 | `pnpm check` | `astro check` (Astro + TS diagnostics). Run before committing; CI does not exist. |
 | `pnpm build` | Static output to `dist/`. |
+| `pnpm regression` | After `pnpm build`: serves `dist/` and drives headless Chrome to assert the CTA colours, About band width and language-switcher paths. Needs Chrome/Chromium (`CHROME_BIN`). No extra deps. |
 | `pnpm preview` | Serves `dist/` (has no 404 route handling like nginx does). |
 
 Verification loop, since there is no test suite:
-`pnpm check` → `pnpm build` → `HTTP_PORT=8080 docker compose -f docker-compose.prod.yml up --build`.
+`pnpm check` → `pnpm build` → `pnpm regression` →
+`HTTP_PORT=8080 docker compose -f docker-compose.prod.yml up --build`.
 Use `HTTP_PORT`/`HTTPS_PORT` to avoid privileged/conflicting ports locally.
 There is no CI and no pre-commit config in this repo.
 
@@ -90,9 +92,12 @@ one bug that must not ship.
 - Shared building blocks: `Container.astro` (page width/padding),
   `Heading.astro` (Sora headings: `display`/`heading`/`subheading`, `ink`/`white`
   tone), `ListRow.astro` (hairline row with title + description, used by the
-  Home services and About "How I work"), and `GradientBand.astro` (the only
-  gradient surface; `form` variant holds the contact form + `#contact` anchor,
-  `cta` variant is copy + a single link). Reuse these instead of re-styling.
+  Home services and About "How I work"), `GradientBand.astro` (the only gradient
+  surface; `form` variant holds the contact form + `#contact` anchor, `cta`
+  variant is copy + a single link; `contentClass` narrows the panel, which About
+  uses to match its `max-w-[65ch]` reading column), and **`src/lib/buttons.ts`**
+  (the single source for button colours — see below). Reuse these instead of
+  re-styling.
 - All top-level chrome (header, footer, every page section) uses
   `src/components/Container.astro` — `max-w-[1360px]` with `px-6 md:px-10
   lg:px-14` (24/40/56px) — so their edges line up. Adjust widths there, not
@@ -107,7 +112,8 @@ one bug that must not ship.
   floor is `2rem`, not `2.25rem`: at 320px the content column is 272px and
   `2.25rem` wraps this headline to four lines. Verified by measuring
   `getBoundingClientRect()`; re-check if you lengthen the headline, sub-line or
-  CTA row.
+  CTA row. The primary CTA carries a single label at every width (no
+  responsive short/long pair), so only one label is ever rendered or read.
 - The header wordmark text is hidden below 360px (`hidden min-[360px]:inline`)
   so the nav fits at 320px without horizontal overflow; the logo mark remains.
 - Gradient rule: the only gradients are the logo mark, the thin hero accent
@@ -120,17 +126,24 @@ one bug that must not ship.
   first.
 - Everything except the form is `.astro` with no framework JS. Keep it that way.
 - `Header` links: About exists in both locales (`/about`, `/es/about`). Work is
-  hidden until the page exists.
+  hidden until the page exists. The language switcher derives the current locale
+  from the URL path, not the `locale` prop, and maps both ways while keeping the
+  home-page trailing slash (`/` ↔ `/es/`); the in-page hash is appended
+  client-side.
 - `public/og-image.png` (1200×630) and `favicon.ico` are generated placeholders,
   not hand-drawn art; replace all three brand assets together.
 - Styling tokens are CSS-first Tailwind v4 (`@theme` in `src/styles/global.css`);
   there is no `tailwind.config.js` and adding one would be wrong.
 - Theme-aware tokens (`paper`/`surface`/`ink`/`muted`/`line`/`accent`) switch via
   `:root[data-theme="dark"]` and a `prefers-color-scheme` fallback. `brand-*`
-  tokens are fixed in both themes; **buttons are always `bg-brand-violet` with
-  white text** — using `bg-accent` puts white on cyan in dark and fails contrast.
-  The one exception is the `GradientBand` `cta` link, which is white on the
-  violet band (a violet button would disappear into the gradient).
+  tokens are fixed in both themes. **All buttons come from
+  `src/lib/buttons.ts`** (`buttonClass("primary")` / `buttonClass("onGradient")`),
+  never hand-rolled colour classes, so they cannot drift: `primary` is
+  `bg-brand-violet` + white text (using `bg-accent` puts white on cyan in dark
+  and fails contrast); `onGradient` is white + `text-brand-plum` (`#5926ab`) for
+  buttons placed over the violet band (a violet button would disappear into the
+  gradient). `brand-plum` is fixed in both themes — it must never resolve to the
+  theme-aware `accent` token.
 - Fonts are self-hosted (`@fontsource-variable/sora` + `inter`, Latin subset) and
   the two `.woff2` are preloaded in `BaseLayout.astro`. Do not reintroduce a
   Google Fonts / CDN `<link>`.

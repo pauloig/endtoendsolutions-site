@@ -1,4 +1,6 @@
 ---
+import { buttonClass } from "../lib/buttons";
+
 interface Props {
   /** localStorage key shared with the GA4 loader. */
   consentKey: string;
@@ -53,7 +55,10 @@ const { consentKey } = Astro.props;
         id="cookie-banner-accept"
         type="button"
         data-consent-choice="granted"
-        class="flex-1 rounded-md bg-brand-violet px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-violet-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-w-[6rem] sm:flex-none"
+        class={buttonClass(
+          "primary",
+          "flex-1 px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-w-[6rem] sm:flex-none",
+        )}
       >
         Accept
       </button>

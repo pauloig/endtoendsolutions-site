@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "regression": "node scripts/regression.mjs",
     "astro": "astro"
   },
   "dependencies": {

@@ -19,6 +19,7 @@
 
 import Container from "./Container.astro";
 import Heading from "./Heading.astro";
+import { buttonClass } from "../lib/buttons";
 
 interface Props {
   variant?: "form" | "cta";
@@ -31,6 +32,8 @@ interface Props {
   /** Link rendered in the `cta` variant. */
   cta?: { label: string; href: string };
   class?: string;
+  /** Extra classes for the gradient panel, e.g. to narrow it to a reading column. */
+  contentClass?: string;
 }
 
 const {
@@ -41,12 +44,18 @@ const {
   email,
   cta,
   class: className,
+  contentClass,
 } = Astro.props;
 ---
 
 <section id={id} class:list={["scroll-mt-16", className]}>
   <Container class="py-14 sm:py-16">
-    <div class="rounded-3xl bg-brand-gradient-band p-6 sm:p-10 lg:p-12">
+    <div
+      class:list={[
+        "rounded-3xl bg-brand-gradient-band p-6 sm:p-10 lg:p-12",
+        contentClass,
+      ]}
+    >
       {
         variant === "form" ? (
           <div class="grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -81,7 +90,7 @@ const {
             {cta && (
               <a
                 href={cta.href}
-                class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-brand-violet-ink transition-colors hover:bg-white/90 focus-visible:outline-white"
+                class={buttonClass("onGradient", "shrink-0 px-5 py-3")}
               >
                 {cta.label}
                 <span aria-hidden="true">→</span>

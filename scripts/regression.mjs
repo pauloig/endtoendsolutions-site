@@ -1,0 +1,340 @@
+/*
+ * Front-end regression checks for the CTA colours, the About band width and
+ * the language switcher paths.
+ *
+ * It is self-contained: it serves `dist/` over a local HTTP server and drives a
+ * headless Chrome through the DevTools Protocol (no extra dependencies). Run it
+ * after `pnpm build`:
+ *
+ *   pnpm build && node scripts/regression.mjs
+ *
+ * Set CHROME_BIN if Chrome/Chromium is not on PATH.
+ *
+ * Colours asserted:
+ *   - primary CTA (hero): #8127fb background, white text, both themes.
+ *   - on-gradient CTA (About band): white background, #5926ab text, both themes.
+ * They must hold at load, one second later and after the contact form has been
+ * scrolled into view — i.e. they must not drift after hydration.
+ */
+import { createServer } from "node:http";
+import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, extname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(fileURLToPath(new URL("../", import.meta.url)));
+const DIST = join(ROOT, "dist");
+
+const PRIMARY_BG = "rgb(129, 39, 251)"; // #8127fb
+const PRIMARY_TEXT = "rgb(255, 255, 255)"; // #ffffff
+const ON_GRADIENT_BG = "rgb(255, 255, 255)"; // #ffffff
+const ON_GRADIENT_TEXT = "rgb(89, 38, 171)"; // #5926ab
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+const failures = [];
+const check = (condition, message) => {
+  console.log(`  ${condition ? "ok  " : "FAIL"} ${message}`);
+  if (!condition) failures.push(message);
+};
+
+function startServer() {
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, "http://localhost");
+    const pathname = decodeURIComponent(url.pathname);
+    let file = join(DIST, pathname);
+    if (pathname.endsWith("/") || !extname(pathname)) file = join(file, "index.html");
+    try {
+      const body = await readFile(file);
+      res.writeHead(200, {
+        "content-type": MIME[extname(file)] || "application/octet-stream",
+        "cache-control": "no-store",
+      });
+      res.end(body);
+    } catch {
+      res.writeHead(404, { "content-type": "text/html" });
+      res.end(await readFile(join(DIST, "404.html")).catch(() => "not found"));
+    }
+  });
+  return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
+}
+
+async function findChrome() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    "google-chrome",
+    "google-chrome-stable",
+    "chromium",
+    "chromium-browser",
+  ].filter(Boolean);
+  for (const bin of candidates) {
+    const found = await new Promise((ok) => {
+      const p = spawn(bin, ["--version"], { stdio: "ignore" });
+      p.on("error", () => ok(false));
+      p.on("exit", (code) => ok(code === 0));
+    });
+    if (found) return bin;
+  }
+  return null;
+}
+
+async function waitForDevtoolsPort(profileDir, timeout = 15000) {
+  const file = join(profileDir, "DevToolsActivePort");
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    try {
+      const port = Number((await readFile(file, "utf8")).split("\n")[0]);
+      if (port) return port;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error("Chrome DevTools port never appeared");
+}
+
+async function connect(port) {
+  const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(
+    (t) => t.type === "page" && t.webSocketDebuggerUrl,
+  );
+  if (!target) throw new Error("no page target");
+
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((ok, no) => {
+    ws.addEventListener("open", ok, { once: true });
+    ws.addEventListener("error", no, { once: true });
+  });
+
+  let nextId = 1;
+  const pending = new Map();
+  const listeners = new Map();
+  ws.addEventListener("message", (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) reject(new Error(JSON.stringify(msg.error)));
+      else resolve(msg.result);
+    } else if (msg.method) {
+      for (const l of listeners.get(msg.method) || []) l();
+    }
+  });
+
+  const send = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const id = nextId++;
+      pending.set(id, { resolve, reject });
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+
+  const once = (method, timeout = 15000) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`timeout ${method}`)), timeout);
+      const handler = () => {
+        clearTimeout(timer);
+        listeners.get(method).delete(handler);
+        resolve();
+      };
+      if (!listeners.has(method)) listeners.set(method, new Set());
+      listeners.get(method).add(handler);
+    });
+
+  return { send, once, close: () => ws.close() };
+}
+
+function initRecorder(selector, theme, expectLabel) {
+  return `(function () {
+    try {
+      localStorage.setItem("e2e_theme", ${JSON.stringify(theme)});
+      localStorage.removeItem("e2e_analytics_consent");
+    } catch (e) {}
+    var SEL = ${JSON.stringify(selector)};
+    var LABEL = ${JSON.stringify(expectLabel)};
+    window.__samples = [];
+    function rec(label) {
+      var el = document.querySelector(SEL);
+      if (!el) return;
+      var cs = getComputedStyle(el);
+      window.__samples.push({ label: label, bg: cs.backgroundColor, color: cs.color });
+      if (label === "DOMContentLoaded" || label === "load") {
+        var text = el.textContent.replace(/\\s*→\\s*$/, "").trim();
+        window.__samples.push({ label: label + ":label", text: text, matches: text === LABEL });
+      }
+    }
+    document.addEventListener("DOMContentLoaded", function () { rec("DOMContentLoaded"); });
+    window.addEventListener("load", function () { rec("load"); });
+    setTimeout(function () { rec("+1000ms"); }, 1000);
+  })();`;
+}
+
+async function sampleCta(ctx, base, url, theme, selector, expectLabel, expectedBg, expectedText) {
+  const { identifier } = await ctx.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: initRecorder(selector, theme, expectLabel),
+  });
+  const loaded = ctx.once("Page.loadEventFired");
+  await ctx.send("Page.navigate", { url });
+  await loaded;
+  await new Promise((r) => setTimeout(r, 1200));
+
+  const samples = (await ctxEvaluate(ctx, "window.__samples")) || [];
+  const labelSamples = samples.filter((s) => s.label.endsWith(":label"));
+  const colorSamples = samples.filter((s) => !s.label.endsWith(":label"));
+
+  // After the contact form scrolls into view (hydration).
+  await ctxEvaluate(
+    ctx,
+    "(async () => { const el = document.querySelector('#contact'); if (el) el.scrollIntoView(); await new Promise(r=>setTimeout(r,600)); return true; })()",
+  );
+  const afterHydrate = await ctxEvaluate(
+    ctx,
+    `(() => { const el = document.querySelector(${JSON.stringify(selector)}); const cs = getComputedStyle(el); return { bg: cs.backgroundColor, color: cs.color }; })()`,
+  );
+
+  await ctx.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+
+  const tag = `${url.replace(base, "")} [${theme}]`;
+  for (const s of colorSamples) {
+    check(s.bg === expectedBg && s.color === expectedText, `${tag} ${s.label}: bg/color = ${s.bg} / ${s.color}`);
+  }
+  check(
+    afterHydrate.bg === expectedBg && afterHydrate.color === expectedText,
+    `${tag} after contact hydration: bg/color = ${afterHydrate.bg} / ${afterHydrate.color}`,
+  );
+  for (const s of labelSamples) {
+    check(s.matches, `${tag} ${s.label}: single label "${s.text}"`);
+  }
+}
+
+const ctxEvaluate = async (ctx, expression) => {
+  const res = await ctx.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+  if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description || "eval error");
+  return res.result.value;
+};
+
+async function main() {
+  const chrome = await findChrome();
+  if (!chrome) {
+    console.error("No Chrome/Chromium found. Set CHROME_BIN to run the regression.");
+    process.exit(2);
+  }
+
+  const server = await startServer();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const profileDir = await mkdtemp(join(tmpdir(), "e2e-regression-"));
+  const chromeProc = spawn(
+    chrome,
+    [
+      "--headless=new",
+      "--disable-gpu",
+      "--no-sandbox",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-dev-shm-usage",
+      `--user-data-dir=${profileDir}`,
+      "--remote-debugging-port=0",
+      "about:blank",
+    ],
+    { stdio: "ignore" },
+  );
+
+  let ctx;
+  try {
+    ctx = await connect(await waitForDevtoolsPort(profileDir));
+    await ctx.send("Page.enable");
+    await ctx.send("Runtime.enable");
+    await ctx.send("DOM.enable");
+    await ctx.send("CSS.enable");
+    await ctx.send("Network.enable");
+    await ctx.send("Network.setCacheDisabled", { cacheDisabled: true });
+    await ctx.send("Emulation.setDeviceMetricsOverride", {
+      width: 1280,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+
+    console.log("Primary CTA (hero)");
+    for (const [lang, url] of [
+      ["en", `${base}/`],
+      ["es", `${base}/es/`],
+    ]) {
+      const expect = lang === "en" ? "Start a conversation" : "Iniciar conversación";
+      for (const theme of ["light", "dark"]) {
+        await sampleCta(ctx, base, url, theme, 'a[href$="#contact"]', expect, PRIMARY_BG, PRIMARY_TEXT);
+      }
+    }
+
+    console.log("On-gradient CTA (About band) + band width");
+    for (const [lang, url] of [
+      ["en", `${base}/about/`],
+      ["es", `${base}/es/about/`],
+    ]) {
+      const expect = lang === "en" ? "Let's talk" : "Hablemos";
+      for (const theme of ["light", "dark"]) {
+        await sampleCta(ctx, base, url, theme, 'a[href$="#contact"]', expect, ON_GRADIENT_BG, ON_GRADIENT_TEXT);
+      }
+      const aboutLoaded = ctx.once("Page.loadEventFired");
+      await ctx.send("Page.navigate", { url });
+      await aboutLoaded;
+      const geo = await ctxEvaluate(
+        ctx,
+        `(() => {
+          const a = document.querySelector('article').getBoundingClientRect();
+          const b = document.querySelector('.bg-brand-gradient-band').getBoundingClientRect();
+          return { ax: Math.round(a.x), aw: Math.round(a.width), bx: Math.round(b.x), bw: Math.round(b.width) };
+        })()`,
+      );
+      check(
+        geo.ax === geo.bx && geo.aw === geo.bw,
+        `${url.replace(base, "")} band matches reading column (article ${geo.aw}px @${geo.ax} vs band ${geo.bw}px @${geo.bx})`,
+      );
+    }
+
+    console.log("Language switcher round-trip");
+    const switches = [
+      ["/", "/es/"],
+      ["/es/", "/"],
+      ["/about", "/es/about"],
+      ["/es/about", "/about"],
+      ["/privacy-policy", "/es/privacy-policy"],
+      ["/es/privacy-policy", "/privacy-policy"],
+    ];
+    for (const [from, to] of switches) {
+      const swLoaded = ctx.once("Page.loadEventFired");
+      await ctx.send("Page.navigate", { url: `${base}${from}` });
+      await swLoaded;
+      const href = await ctxEvaluate(ctx, `document.querySelector('[data-lang-switch]')?.getAttribute('href')`);
+      check(href === to, `${from} -> ${href} (expected ${to})`);
+    }
+  } finally {
+    try {
+      ctx?.close();
+    } catch {}
+    chromeProc.kill("SIGKILL");
+    await new Promise((r) => {
+      chromeProc.once("exit", r);
+      setTimeout(r, 2000);
+    });
+    server.close();
+    await rm(profileDir, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+  }
+
+  console.log("");
+  if (failures.length) {
+    console.log(`${failures.length} check(s) failed.`);
+    process.exit(1);
+  }
+  console.log("All regression checks passed.");
+}
+
+await main();

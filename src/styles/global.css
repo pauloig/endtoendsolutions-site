@@ -44,6 +44,10 @@
   --color-brand-violet-ink: #6d1fd6;
   --color-brand-cyan: #41c6ed;
   --color-brand-blue: #2a80bb;
+  /* Deep violet used as the text colour on white buttons placed over the
+     gradient band. Fixed in both themes: it must never resolve to the
+     theme-aware `accent` token, which turns cyan in dark mode. */
+  --color-brand-plum: #5926ab;
 
   /* Wordmark */
   --color-wordmark-primary: #5926ab;

@@ -4,8 +4,9 @@
  *
  * Design constraint: the primary call to action has to be visible without
  * scrolling, even on the smallest viewport (320×568). That is why this block is
- * compact and scales in steps: paddings, heading size and button labels shrink
- * below 360px and 640px of width.
+ * compact and scales in steps: paddings and heading size shrink below 360px
+ * and 640px of width. The CTA itself carries a single label at every width so
+ * only one label is ever rendered or read.
  *
  * Layout: split at 1024px and up (about 1.6fr / 1fr, 64px gap, vertically
  * centred). Below 1024px the columns stack, with the flow card after the CTA.
@@ -20,6 +21,7 @@
  */
 
 import Container from "./Container.astro";
+import { buttonClass } from "../lib/buttons";
 
 interface Props {
   locale?: "en" | "es";
@@ -33,8 +35,7 @@ const content = {
     headline: "Senior judgment, hands-on delivery.",
     subheadline:
       "A senior technical partner who can embed as a developer, lead architecture decisions, or scale into a small team when the project needs it.",
-    ctaPrimaryShort: "Let's talk",
-    ctaPrimaryLong: "Start a conversation",
+    ctaPrimary: "Start a conversation",
     ctaSecondary: "What I do",
     flowLabel: "From requirement to deployed",
     flowSteps: [
@@ -50,8 +51,7 @@ const content = {
     headline: "Criterio senior, ejecución práctica.",
     subheadline:
       "Un socio técnico senior que puede integrarse como desarrollador, liderar decisiones de arquitectura o escalar a un pequeño equipo cuando el proyecto lo necesita.",
-    ctaPrimaryShort: "Hablemos",
-    ctaPrimaryLong: "Iniciar conversación",
+    ctaPrimary: "Iniciar conversación",
     ctaSecondary: "Qué hago",
     flowLabel: "Del requerimiento al despliegue",
     flowSteps: [
@@ -99,10 +99,9 @@ const flowLabelId = "home-flow-label";
         >
           <a
             href="#contact"
-            class="inline-flex items-center justify-center gap-2 rounded-md bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet-ink sm:px-5 sm:py-3"
+            class={buttonClass("primary", "px-4 py-2.5 sm:px-5 sm:py-3")}
           >
-            <span class="min-[360px]:hidden">{c.ctaPrimaryShort}</span>
-            <span class="hidden min-[360px]:inline">{c.ctaPrimaryLong}</span>
+            {c.ctaPrimary}
             <span aria-hidden="true">→</span>
           </a>
           <a

@@ -41,14 +41,15 @@ astro build (pnpm build)  ──>  dist/            static, no runtime
 | `src/components/GoogleAnalytics.astro` | **Defines `window.__e2eLoadGA` only.** Injects no Google script. ID read from env and regex-validated (`src/lib/analytics.ts`). |
 | `src/components/CookieBanner.astro` | Consent UI. Ships `hidden`; JS reveals it only when no stored decision. Sole caller of `__e2eLoadGA`. |
 | `src/lib/analytics.ts` | Shared `CONSENT_STORAGE_KEY` + `isValidMeasurementId`. Single source for both analytics components. |
+| `src/lib/buttons.ts` | **Single source for button colours** (`buttonClass("primary")` / `("onGradient")`). Primary = violet + white; on-gradient = white + `brand-plum` (`#5926ab`). Fixed brand tokens only. Used by `.astro` and the React island. |
 | `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts to Web3Forms; mailto fallback when the access key is missing at build time. |
 | `Hero.astro` | Split hero (1.6fr/1fr): eyebrow + short h1 + positioning sentence as sub-line + primary CTA + "What I do" link, and a flow card (`<ol>` of 5 steps). **Above-the-fold constraint at 320×568 / 375×667 / 390×844.** |
 | `ServicesList.astro` | 5 services as hairline-bordered rows (via `ListRow`); `secondary` flag de-emphasises Team augmentation. No link affordances. |
 | `Heading.astro` | Shared Sora heading: `as` (`h1`/`h2`/`h3`), `size` (`display`/`heading`/`subheading`), `tone` (`ink`/`white`). Used on every page. |
 | `ListRow.astro` | Hairline row (`title` + slot description, optional `secondary`, `innerClass`). Used by the Home service list and About "How I work". |
-| `GradientBand.astro` | The only gradient surface (`bg-brand-gradient-band`). `form` variant = copy + surface card slot, owns `#contact`; `cta` variant = copy + one link. |
+| `GradientBand.astro` | The only gradient surface (`bg-brand-gradient-band`). `form` variant = copy + surface card slot, owns `#contact`; `cta` variant = copy + one link. `contentClass` narrows the panel (About uses `max-w-[65ch]` to match its reading column). |
 | `ContactBand.astro` | Home gradient band: thin wrapper around `GradientBand` (`form` variant) holding the contact copy in EN/ES and the `#contact` anchor; form lives in the slot. |
-| `Header.astro` / `Footer.astro` | Nav: About exists in both locales, Work hidden until the page exists. Language switcher (path-preserving) + theme toggle. Wordmark text hidden below 360px so the nav fits at 320px. Footer holds contact details. |
+| `Header.astro` / `Footer.astro` | Nav: About exists in both locales, Work hidden until the page exists. Language switcher derives the locale from the URL path (not the `locale` prop) and maps both ways, keeping the home trailing slash and appending the hash client-side; plus theme toggle. Wordmark text hidden below 360px so the nav fits at 320px. Footer holds contact details. |
 | `src/styles/global.css` | Tailwind 4 `@theme` tokens (`paper`/`surface`/`ink`/`muted`/`line`/`accent`/`danger` + fixed `brand-*`/`wordmark-*`), self-hosted `@font-face`, two gradient utilities (`bg-brand-gradient`, `bg-brand-gradient-band`), theme-toggle CSS. No `tailwind.config.js` — do not add one. |
 
 ## Data & persistence
@@ -95,10 +96,16 @@ astro build (pnpm build)  ──>  dist/            static, no runtime
   are neither bundled nor type-checked.
 - `/privacy-policy` prose hardcodes the `e2e_analytics_consent` key; renaming
   the constant silently desyncs the legal text.
-- **Buttons must stay `bg-brand-violet` with white text.** `bg-accent` flips to
-  cyan in dark and puts white on cyan, failing contrast. The one exception is
-  the `GradientBand` `cta` link (white on the violet band; a violet button would
-  disappear into the gradient).
+- **Buttons must come from `src/lib/buttons.ts`.** Primary is `bg-brand-violet`
+  with white text (`bg-accent` flips to cyan in dark and fails contrast). The
+  `onGradient` variant is white with `text-brand-plum` (`#5926ab`) for buttons on
+  the violet band (a violet button would disappear into the gradient);
+  `brand-plum` is fixed in both themes and must never resolve to the theme-aware
+  `accent` token.
+- **The language switcher reads the locale from the URL, not the `locale` prop.**
+  A page that forgets `locale` (e.g. `src/pages/es/privacy-policy.astro`, which
+  is still English with `<Header />` and no `lang="es"`) would otherwise link to
+  itself. Fix the page's locale when its content is translated.
 - **Page background is the `paper` token everywhere; only cards and form
   surfaces use `surface`.** Header, footer and every section sit on `paper`; the
   flow card and the contact form card are the raised surfaces.
@@ -139,3 +146,24 @@ Fonts), all text/background pairs meet WCAG AA (buttons = white on
 Known: `pnpm audit` reports 1 high (`http-cache-semantics` ≤4.2.0 via astro,
 dev-server only, **absent from `dist/`**). No sitemap, no JSON-LD, no CSP.
 React runtime costs ~70 KB gzip, deferred until the form scrolls into view.
+
+## Verified state (2026-10-16) — bug-fix pass
+
+`pnpm check` 0 errors · `pnpm build` 7 pages · `pnpm regression` (new,
+`scripts/regression.mjs`: static server + headless Chrome over CDP) 56/56:
+hero CTA `#8127fb`+white and About CTA white+`#5926ab` at DOMContentLoaded /
+load / +1s / after `#contact` hydration, light+dark, EN+ES; hero CTA carries a
+single label (`Start a conversation` / `Iniciar conversación`, fits at 320px and
+stays above the fold); About article and band share width and left edge
+(656px @56px at 1280, 272px @24px at 320); switcher round-trips `/`↔`/es/`,
+`/about`↔`/es/about`, `/privacy-policy`↔`/es/privacy-policy`.
+
+Fix note: the reported "CTA turns to the surface colour after load" was **not
+reproducible** — matched CSS rules showed the only `background-color` rule on
+each button was its own utility (`bg-brand-violet` / `bg-white`), and computed
+styles were stable at every sampled moment locally and on the live site. What
+was real: the two hero CTA labels both lived in the DOM, the About CTA text was
+`brand-violet-ink` (`#6d1fd6`) rather than `#5926ab`, the About band spanned the
+full container instead of the reading column, and the switcher (and nav
+`aria-current`) mis-mapped `/es/`. All button colours now come from one place
+(`src/lib/buttons.ts`).

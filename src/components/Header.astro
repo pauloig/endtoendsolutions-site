@@ -23,19 +23,29 @@ const navItems = {
 };
 
 const items = navItems[locale];
-const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
-const switchHref =
-  locale === "en"
-    ? currentPath === "/"
-      ? "/es/"
-      : currentPath.startsWith("/es/")
-        ? currentPath
-        : `/es${currentPath}`
-    : currentPath.startsWith("/es/")
-      ? currentPath.replace(/^\/es/, "") || "/"
-      : currentPath;
-const switchLabel = locale === "en" ? "ES" : "EN";
-const switchAriaLabel = locale === "en" ? "Cambiar a español" : "Switch to English";
+
+/*
+ * Language switcher.
+ *
+ * The locale is read from the URL, which is authoritative, rather than from
+ * the `locale` prop — otherwise a page that forgets to pass it (e.g. the
+ * English-only Spanish privacy page) sees itself as its own counterpart.
+ *
+ * Normalise the path *without* destroying the locale prefix, then add or strip
+ * `/es` once. The old version stripped the trailing slash first, so `/es/`
+ * became `/es`, which no longer started with `/es/` and was returned as the
+ * "English" counterpart of itself. The two locale home pages keep their
+ * trailing slash ("/" and "/es/"); every other page does not ("/about",
+ * "/es/about"). The hash is appended client-side.
+ */
+const pathname = Astro.url.pathname;
+const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+const pathIsEs = cleanPath === "/es" || cleanPath.startsWith("/es/");
+const enPath = pathIsEs ? cleanPath.replace(/^\/es/, "") || "/" : cleanPath;
+const esPath = pathIsEs ? cleanPath : cleanPath === "/" ? "/es" : `/es${cleanPath}`;
+const switchHref = pathIsEs ? enPath : esPath === "/es" ? "/es/" : esPath;
+const switchLabel = pathIsEs ? "EN" : "ES";
+const switchAriaLabel = pathIsEs ? "Switch to English" : "Cambiar a español";
 const themeLabels =
   locale === "en"
     ? { toDark: "Switch to dark theme", toLight: "Switch to light theme" }
@@ -64,7 +74,9 @@ const themeLabels =
           items
             .filter((item) => !("hidden" in item && item.hidden))
             .map((item) => {
-              const isCurrent = currentPath === item.href;
+              const isCurrent =
+                cleanPath ===
+                (item.href.length > 1 ? item.href.replace(/\/+$/, "") : item.href);
 
               return (
                 <li>
@@ -87,6 +99,7 @@ const themeLabels =
         <li>
           <a
             href={switchHref}
+            data-lang-switch
             aria-label={switchAriaLabel}
             class="ml-1 rounded-md border border-line px-2 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-paper sm:px-2.5"
           >
@@ -174,4 +187,17 @@ const themeLabels =
   }
 
   setupThemeToggle();
+
+  // Keep the current in-page anchor when switching language, so a visitor
+  // reading e.g. /about#how-i-work lands on the same section in the other
+  // language (the hash is not available when build-time rendering the link).
+  function setupLangSwitch() {
+    const link = document.querySelector("[data-lang-switch]");
+    if (!(link instanceof HTMLAnchorElement)) return;
+    if (!window.location.hash) return;
+    if (link.getAttribute("href")?.includes("#")) return;
+    link.setAttribute("href", link.getAttribute("href") + window.location.hash);
+  }
+
+  setupLangSwitch();
 </script>
