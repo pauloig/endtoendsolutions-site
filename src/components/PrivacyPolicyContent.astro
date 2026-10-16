@@ -1,0 +1,62 @@
+---
+/*
+ * Privacy Policy body.
+ *
+ * Renders the structured copy from `src/lib/privacy-policy.ts` for one locale,
+ * so both `/privacy-policy` and `/es/privacy-policy` share the exact same
+ * markup and reading column (`max-w-[65ch]`). Only the wording differs per
+ * locale.
+ */
+
+import Heading from "./Heading.astro";
+import { privacyPolicy } from "../lib/privacy-policy";
+
+interface Props {
+  /** Language of the rendered policy. Defaults to `en`. */
+  locale?: "en" | "es";
+}
+
+const { locale = "en" } = Astro.props;
+const c = privacyPolicy[locale];
+
+const linkClass =
+  "font-medium break-words text-accent underline underline-offset-2 hover:text-accent-ink";
+---
+
+<div class="max-w-[65ch]">
+  <Heading as="h1" size="display">{c.h1}</Heading>
+  <p class="mt-2 text-sm text-muted">
+    {c.lastUpdatedLabel}: <time datetime={c.updated}>{c.updated}</time>
+  </p>
+
+  {/* [PLACEHOLDER: this text is a technical draft. It should be reviewed by a
+      qualified person and adapted to the data controller's jurisdiction
+      (e.g. GDPR/LOPD) before publishing.] */}
+
+  <div class="mt-10 space-y-8 leading-relaxed text-muted">
+    {
+      c.sections.map((section) => (
+        <section>
+          <Heading as="h2" size="subheading">{section.heading}</Heading>
+          {section.paragraphs.map((paragraph) => (
+            <p class="mt-2">
+              {paragraph.map((segment) =>
+                segment.kind === "strong" ? (
+                  <strong class="text-ink">{segment.value}</strong>
+                ) : segment.kind === "code" ? (
+                  <code class="font-mono text-sm text-ink">{segment.value}</code>
+                ) : segment.kind === "link" ? (
+                  <a href={segment.href} class={linkClass}>
+                    {segment.label}
+                  </a>
+                ) : (
+                  segment.value
+                ),
+              )}
+            </p>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+</div>

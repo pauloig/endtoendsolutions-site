@@ -95,9 +95,16 @@ one bug that must not ship.
   Home services and About "How I work"), `GradientBand.astro` (the only gradient
   surface; `form` variant holds the contact form + `#contact` anchor, `cta`
   variant is copy + a single link; `contentClass` narrows the panel, which About
-  uses to match its `max-w-[65ch]` reading column), and **`src/lib/buttons.ts`**
-  (the single source for button colours — see below). Reuse these instead of
-  re-styling.
+  uses to match its `max-w-[65ch]` reading column), `PrivacyPolicyContent.astro`
+  (locale-driven Privacy Policy body, `locale` prop), and
+  **`src/lib/buttons.ts`** (the single source for button colours — see below).
+  Reuse these instead of re-styling.
+- Both privacy pages (`src/pages/privacy-policy.astro`, `src/pages/es/privacy-policy.astro`)
+  are thin wrappers: copy lives in `src/lib/privacy-policy.ts` (`privacyPolicy.en` /
+  `privacyPolicy.es`) and is rendered by `PrivacyPolicyContent.astro`. Only the
+  wording differs per locale, never the structure. The ES page sets `lang="es"`
+  and passes `locale="es"` to `Header`/`Footer`; keep both locales in sync when
+  the legal text changes.
 - All top-level chrome (header, footer, every page section) uses
   `src/components/Container.astro` — `max-w-[1360px]` with `px-6 md:px-10
   lg:px-14` (24/40/56px) — so their edges line up. Adjust widths there, not

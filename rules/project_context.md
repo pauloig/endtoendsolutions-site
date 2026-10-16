@@ -42,6 +42,8 @@ astro build (pnpm build)  ──>  dist/            static, no runtime
 | `src/components/CookieBanner.astro` | Consent UI. Ships `hidden`; JS reveals it only when no stored decision. Sole caller of `__e2eLoadGA`. |
 | `src/lib/analytics.ts` | Shared `CONSENT_STORAGE_KEY` + `isValidMeasurementId`. Single source for both analytics components. |
 | `src/lib/buttons.ts` | **Single source for button colours** (`buttonClass("primary")` / `("onGradient")`). Primary = violet + white; on-gradient = white + `brand-plum` (`#5926ab`). Fixed brand tokens only. Used by `.astro` and the React island. |
+| `src/lib/privacy-policy.ts` | Privacy Policy copy per locale (`privacyPolicy.en` / `.es`): title, description, h1, updated date and structured sections (inline `strong`/`code`/`link` segments). Single source for both privacy pages. |
+| `src/components/PrivacyPolicyContent.astro` | Locale-driven Privacy Policy body (`locale` prop) rendering `src/lib/privacy-policy.ts` inside the `max-w-[65ch]` reading column. Used by both privacy pages. |
 | `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts to Web3Forms; mailto fallback when the access key is missing at build time. |
 | `Hero.astro` | Split hero (1.6fr/1fr): eyebrow + short h1 + positioning sentence as sub-line + primary CTA + "What I do" link, and a flow card (`<ol>` of 5 steps). **Above-the-fold constraint at 320×568 / 375×667 / 390×844.** |
 | `ServicesList.astro` | 5 services as hairline-bordered rows (via `ListRow`); `secondary` flag de-emphasises Team augmentation. No link affordances. |
@@ -94,8 +96,9 @@ astro build (pnpm build)  ──>  dist/            static, no runtime
   rejects v7.
 - `define:vars` on `<script>` implies `is:inline` → the two analytics snippets
   are neither bundled nor type-checked.
-- `/privacy-policy` prose hardcodes the `e2e_analytics_consent` key; renaming
-  the constant silently desyncs the legal text.
+- Privacy Policy prose hardcodes the `e2e_analytics_consent` key in
+  `src/lib/privacy-policy.ts` (both locales); renaming the constant silently
+  desyncs the legal text.
 - **Buttons must come from `src/lib/buttons.ts`.** Primary is `bg-brand-violet`
   with white text (`bg-accent` flips to cyan in dark and fails contrast). The
   `onGradient` variant is white with `text-brand-plum` (`#5926ab`) for buttons on
@@ -103,9 +106,8 @@ astro build (pnpm build)  ──>  dist/            static, no runtime
   `brand-plum` is fixed in both themes and must never resolve to the theme-aware
   `accent` token.
 - **The language switcher reads the locale from the URL, not the `locale` prop.**
-  A page that forgets `locale` (e.g. `src/pages/es/privacy-policy.astro`, which
-  is still English with `<Header />` and no `lang="es"`) would otherwise link to
-  itself. Fix the page's locale when its content is translated.
+  Both privacy pages pass `locale`/`lang` now, but any page that forgets it would
+  link to itself. Fix the page's locale when its content is translated.
 - **Page background is the `paper` token everywhere; only cards and form
   surfaces use `surface`.** Header, footer and every section sit on `paper`; the
   flow card and the contact form card are the raised surfaces.
@@ -164,6 +166,19 @@ each button was its own utility (`bg-brand-violet` / `bg-white`), and computed
 styles were stable at every sampled moment locally and on the live site. What
 was real: the two hero CTA labels both lived in the DOM, the About CTA text was
 `brand-violet-ink` (`#6d1fd6`) rather than `#5926ab`, the About band spanned the
-full container instead of the reading column, and the switcher (and nav
-`aria-current`) mis-mapped `/es/`. All button colours now come from one place
-(`src/lib/buttons.ts`).
+  full container instead of the reading column, and the switcher (and nav
+  `aria-current`) mis-mapped `/es/`. All button colours now come from one place
+  (`src/lib/buttons.ts`).
+
+## Verified state (2026-10-16) — ES privacy pass
+
+`pnpm check` 0 errors (3 baseline hints) · `pnpm build` 7 pages ·
+`pnpm regression` 56/56. `/es/privacy-policy` now renders Spanish with
+`lang="es"`: title `Política de privacidad | End to End Solutions`, Spanish
+description, h1 and six sections (Resumen, Medición del tráfico, Formulario de
+contacto, Tus derechos, Terceros, Contacto), `contacto@` mailto, no English
+policy prose in the output. Both privacy pages are now thin wrappers over
+`src/lib/privacy-policy.ts` + `PrivacyPolicyContent.astro`; the switcher
+round-trips `/privacy-policy` ↔ `/es/privacy-policy`. EN output is unchanged
+apart from the policy body's two `[PLACEHOLDER]` HTML comments now being
+source-only Astro comments (nothing emitted).
