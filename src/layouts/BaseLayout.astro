@@ -25,10 +25,18 @@ const {
   title,
   description,
   ogImage = "/og-image.png",
-  ogImageAlt = `${SITE_NAME} — senior technical partner for web products`,
+  ogImageAlt,
   noindex = false,
   lang = "en",
 } = Astro.props;
+
+const resolvedOgImageAlt =
+  ogImageAlt ??
+  (lang === "es"
+    ? `${SITE_NAME} — socio técnico senior para productos web`
+    : `${SITE_NAME} — senior technical partner for web products`);
+
+const skipLabel = lang === "es" ? "Saltar al contenido principal" : "Skip to main content";
 
 const fullTitle = title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
 
@@ -101,7 +109,7 @@ const hreflangXDefault = new URL("/", Astro.site ?? Astro.url.origin);
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={lang} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:alt" content={resolvedOgImageAlt} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -110,7 +118,7 @@ const hreflangXDefault = new URL("/", Astro.site ?? Astro.url.origin);
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
 
     <GoogleAnalytics measurementId={gaMeasurementId} consentKey={CONSENT_STORAGE_KEY} />
   </head>
@@ -119,11 +127,11 @@ const hreflangXDefault = new URL("/", Astro.site ?? Astro.url.origin);
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand-violet focus:px-4 focus:py-2 focus:text-sm font-medium text-white"
     >
-      Skip to main content
+      {skipLabel}
     </a>
 
     <slot />
 
-    <CookieBanner consentKey={CONSENT_STORAGE_KEY} />
+    <CookieBanner consentKey={CONSENT_STORAGE_KEY} locale={lang} />
   </body>
 </html>

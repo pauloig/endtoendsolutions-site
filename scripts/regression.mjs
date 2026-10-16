@@ -268,7 +268,7 @@ async function main() {
       ["en", `${base}/`],
       ["es", `${base}/es/`],
     ]) {
-      const expect = lang === "en" ? "Start a conversation" : "Iniciar conversación";
+      const expect = lang === "en" ? "Start a conversation" : "Hablemos de tu proyecto";
       for (const theme of ["light", "dark"]) {
         await sampleCta(ctx, base, url, theme, 'a[href$="#contact"]', expect, PRIMARY_BG, PRIMARY_TEXT);
       }

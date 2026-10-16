@@ -29,15 +29,19 @@ const content = {
     email: "contact@endtoendsolutions.dev",
   },
   es: {
-    heading: "Hablemos sobre tu proyecto",
+    heading: "Cuéntame sobre tu proyecto",
     paragraph:
-      "Cuéntame qué estás construyendo, qué te está frenando y qué resultado buscas. Te respondo en un plazo máximo de dos días hábiles.",
-    preferEmail: "¿Prefieres el correo electrónico?",
+      "Cuéntame qué estás construyendo, qué se interpone en tu camino y cómo se vería un buen resultado. Te respondo en un máximo de dos días hábiles.",
+    preferEmail: "¿Prefieres escribir por correo?",
     email: "contacto@endtoendsolutions.dev",
   },
 };
 
 const c = content[locale];
+
+// Only pass `locale` for non-default locales, so the English island props stay
+// byte-identical to before (English pages must not change).
+const formProps = locale === "es" ? { locale } : {};
 ---
 
 <GradientBand
@@ -47,5 +51,5 @@ const c = content[locale];
   paragraph={c.paragraph}
   email={{ label: c.preferEmail, address: c.email }}
 >
-  <ContactForm client:visible />
+  <ContactForm {...formProps} client:visible />
 </GradientBand>

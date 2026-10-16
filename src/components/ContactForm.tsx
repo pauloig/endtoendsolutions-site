@@ -10,11 +10,15 @@ type Messages = {
   send: string;
   sending: string;
   sent: string;
+  success: string;
   error: string;
   required: string;
   invalidEmail: string;
   fallbackPrefix: string;
   fallbackSuffix: string;
+  namePlaceholder: string;
+  emailPlaceholder: string;
+  messagePlaceholder: string;
 };
 
 const MESSAGES: Record<"en" | "es", Messages> = {
@@ -25,25 +29,34 @@ const MESSAGES: Record<"en" | "es", Messages> = {
     send: "Send message",
     sending: "Sending...",
     sent: "Message sent",
+    success: "Message sent",
     error: "Something went wrong. Please try again or email us directly.",
     required: "This field is required",
     invalidEmail: "Please enter a valid email address",
     fallbackPrefix: "The contact form is not configured. Please email",
     fallbackSuffix: "directly.",
+    namePlaceholder: "Ada Lovelace",
+    emailPlaceholder: "you@company.com",
+    messagePlaceholder: "What are you building, and where does it get stuck?",
   },
   es: {
     email: "Correo electrónico",
     name: "Nombre",
     message: "Mensaje",
     send: "Enviar mensaje",
-    sending: "Enviando...",
+    sending: "Enviando…",
     sent: "Mensaje enviado",
+    success:
+      "¡Gracias! Recibí tu mensaje y te responderé en un máximo de dos días hábiles.",
     error:
-      "Algo salió mal. Por favor, inténtalo de nuevo o envíanos un correo electrónico directamente.",
+      "No pude enviar tu mensaje. Inténtalo de nuevo o escríbeme a contacto@endtoendsolutions.dev.",
     required: "Este campo es obligatorio",
-    invalidEmail: "Por favor, introduce un correo electrónico válido",
-    fallbackPrefix: "El formulario de contacto no está configurado. Por favor, envía un correo electrónico a",
+    invalidEmail: "Introduce un correo electrónico válido",
+    fallbackPrefix: "El formulario de contacto no está configurado. Escríbeme a",
     fallbackSuffix: "directamente.",
+    namePlaceholder: "Ada Lovelace",
+    emailPlaceholder: "tu@empresa.com",
+    messagePlaceholder: "¿Qué estás construyendo y qué se interpone en tu camino?",
   },
 };
 
@@ -54,7 +67,16 @@ const fieldClass =
 
 const labelClass = "block text-sm font-medium text-ink";
 
-export default function ContactForm() {
+interface Props {
+  /**
+   * Page locale. Passed in so the server-rendered markup (this island is
+   * `client:visible`, so it is SSR'd at build time where `document` does not
+   * exist) already matches the page language instead of flashing English.
+   */
+  locale?: "en" | "es";
+}
+
+export default function ContactForm({ locale = "en" }: Props) {
   const nameId = useId();
   const emailId = useId();
   const messageId = useId();
@@ -68,9 +90,7 @@ export default function ContactForm() {
   const [emailError, setEmailError] = useState<string>("");
   const [messageError, setMessageError] = useState<string>("");
 
-  // Detect locale from document lang or pathname
-  const docLang = typeof document !== "undefined" ? document.documentElement.lang : "en";
-  const locale = docLang.startsWith("es") ? "es" : "en";
+  // Locale comes from the page via props so SSR and hydration agree.
   const messages = MESSAGES[locale];
 
   const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY || "";
@@ -189,7 +209,7 @@ export default function ContactForm() {
             autoComplete="name"
             required
             disabled={isDisabled}
-            placeholder="Ada Lovelace"
+            placeholder={messages.namePlaceholder}
             className={`mt-1.5 ${fieldClass}`}
             aria-invalid={nameError ? "true" : "false"}
             aria-describedby={nameError ? nameErrorId : undefined}
@@ -212,7 +232,7 @@ export default function ContactForm() {
             autoComplete="email"
             required
             disabled={isDisabled}
-            placeholder="you@company.com"
+            placeholder={messages.emailPlaceholder}
             className={`mt-1.5 ${fieldClass}`}
             aria-invalid={emailError ? "true" : "false"}
             aria-describedby={emailError ? emailErrorId : undefined}
@@ -235,7 +255,7 @@ export default function ContactForm() {
           rows={5}
           required
           disabled={isDisabled}
-          placeholder="What are you building, and where does it get stuck?"
+          placeholder={messages.messagePlaceholder}
           className={`mt-1.5 resize-y ${fieldClass}`}
           aria-invalid={messageError ? "true" : "false"}
           aria-describedby={messageError ? messageErrorId : undefined}
@@ -260,7 +280,7 @@ export default function ContactForm() {
         </button>
 
         <p id={statusId} role="status" aria-live="polite" className="text-sm text-muted">
-          {status === "success" && messages.sent}
+          {status === "success" && messages.success}
           {status === "error" && messages.error}
           {status === "sending" && messages.sending}
           {status === "idle" && ""}

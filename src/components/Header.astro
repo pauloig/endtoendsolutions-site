@@ -50,6 +50,11 @@ const themeLabels =
   locale === "en"
     ? { toDark: "Switch to dark theme", toLight: "Switch to light theme" }
     : { toDark: "Cambiar a tema oscuro", toLight: "Cambiar a tema claro" };
+const logoAlt =
+  locale === "es"
+    ? "End to End Solutions — socio técnico senior para productos web"
+    : "End to End Solutions";
+const navLabel = locale === "es" ? "Principal" : "Main";
 ---
 
 <header
@@ -61,14 +66,14 @@ const themeLabels =
       class="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase transition-colors"
       aria-label="End to End Solutions"
     >
-      <img src="/header-icon.png" alt="End to End Solutions" class="h-6 w-auto" width="24" height="24" />
+      <img src="/header-icon.png" alt={logoAlt} class="h-6 w-auto" width="24" height="24" />
       <span class="theme-toggle-wordmark hidden min-[360px]:inline">
         <span class="text-wordmark-primary">End to End</span>{" "}
         <span class="text-wordmark-secondary">Solutions</span>
       </span>
     </a>
 
-    <nav aria-label="Main">
+    <nav aria-label={navLabel}>
       <ul class="flex items-center gap-1 sm:gap-2">
         {
           items

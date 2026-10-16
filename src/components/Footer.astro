@@ -1,6 +1,28 @@
 ---
 import Container from "./Container.astro";
 
+interface Props {
+  locale?: "en" | "es";
+}
+
+const { locale = "en" } = Astro.props;
+
+const content = {
+  en: {
+    privacy: { label: "Privacy Policy", href: "/privacy-policy" },
+    location: "Remote · worldwide",
+    email: "contact@endtoendsolutions.dev",
+    navLabel: "Footer",
+  },
+  es: {
+    privacy: { label: "Política de privacidad", href: "/es/privacy-policy" },
+    location: "Remoto · en todo el mundo",
+    email: "contacto@endtoendsolutions.dev",
+    navLabel: "Pie de página",
+  },
+};
+
+const c = content[locale];
 const year = new Date().getFullYear();
 ---
 
@@ -15,24 +37,24 @@ const year = new Date().getFullYear();
       <!-- [PLACEHOLDER: datos de contacto definitivos] -->
       <address class="mt-3 text-sm text-muted not-italic">
         <a
-          href="mailto:contact@endtoendsolutions.dev"
+          href={`mailto:${c.email}`}
           class="transition-colors hover:text-accent"
         >
-          contact@endtoendsolutions.dev
+          {c.email}
         </a>
         <br />
-        <span>Remote · worldwide</span>
+        <span>{c.location}</span>
       </address>
     </div>
 
-    <nav aria-label="Footer">
+    <nav aria-label={c.navLabel}>
       <ul class="space-y-2 text-sm">
         <li>
           <a
-            href="/privacy-policy"
+            href={c.privacy.href}
             class="text-muted transition-colors hover:text-accent"
           >
-            Privacy Policy
+            {c.privacy.label}
           </a>
         </li>
         <li>
