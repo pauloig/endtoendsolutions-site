@@ -8,14 +8,15 @@
  * and 640px of width. The CTA itself carries a single label at every width so
  * only one label is ever rendered or read.
  *
- * Layout: split at 1024px and up (about 1.6fr / 1fr, 64px gap, vertically
- * centred). Below 1024px the columns stack, with the flow card after the CTA.
+ * Layout: split at 1024px and up (about 1.35fr / 1fr, 64px gap, vertically
+ * centred). Below 1024px the columns stack, with the stages after the CTA.
  *
  * Below 360px the headline and sub-line drop to
  * 1.625rem and 1rem: the full sizes push the CTA past the fold at 320×568.
  */
 
 import Container from "./Container.astro";
+import HeroStages from "./HeroStages.astro";
 import { buttonClass } from "../lib/buttons";
 
 interface Props {
@@ -33,14 +34,6 @@ const content = {
       "Twenty years of banking, government, payments and SAP integrations. Available for new projects.",
     ctaPrimary: "Start a conversation",
     ctaSecondary: { label: "Hiring? See my experience", href: "/about/" },
-    flowLabel: "From requirement to deployed",
-    flowSteps: [
-      "Requirements",
-      "Architecture",
-      "Build",
-      "Deploy",
-      "Support",
-    ],
   },
   es: {
     headline: "Software que llega a producción y se queda funcionando.",
@@ -53,27 +46,18 @@ const content = {
       label: "¿Buscas talento? Mira mi experiencia",
       href: "/es/about/",
     },
-    flowLabel: "Del requerimiento al despliegue",
-    flowSteps: [
-      "Requerimientos",
-      "Arquitectura",
-      "Desarrollo",
-      "Despliegue",
-      "Soporte",
-    ],
   },
 };
 
 const c = content[locale];
-const flowLabelId = "home-flow-label";
 ---
 
 <section class="border-b border-line bg-paper">
   <Container class="pt-8 pb-10 sm:pt-14 sm:pb-16">
-    <div class="grid items-center gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
+    <div class="grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
       <div>
         <h1
-          class="max-w-[18ch] text-[1.625rem] leading-[1.1] font-semibold tracking-tight text-ink text-balance min-[360px]:text-[clamp(2rem,1.54rem+2.3vw,3.5rem)]"
+          class="max-w-[18ch] text-[1.625rem] leading-[1.1] font-semibold tracking-tight text-ink text-balance min-[360px]:text-[clamp(2rem,1.54rem+2.3vw,3.8rem)]"
         >
           {c.headline}
         </h1>
@@ -106,33 +90,7 @@ const flowLabelId = "home-flow-label";
         </div>
       </div>
 
-      <div
-        role="region"
-        aria-labelledby={flowLabelId}
-        class="w-full rounded-[20px] border border-line bg-surface p-7 lg:max-w-[480px]"
-      >
-        <p
-          id={flowLabelId}
-          class="text-sm font-semibold text-muted"
-        >
-          {c.flowLabel}
-        </p>
-        <ol class="mt-5 space-y-4">
-          {
-            c.flowSteps.map((step, index) => (
-              <li class="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-violet text-xs font-semibold text-white"
-                >
-                  {index + 1}
-                </span>
-                <span class="text-sm font-semibold text-ink">{step}</span>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
+      <HeroStages locale={locale} />
     </div>
   </Container>
 </section>

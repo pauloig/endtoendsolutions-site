@@ -12,7 +12,8 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 2 (LinkedIn) is closed on the drafting side: text in `docs/linkedin.md`, not pasted into the profile yet.
 - Redesign Phase 3 (palette, Plex Sans, motion foundation) is done on the local branch `redesign/phase-3`, not pushed.
 - Redesign Phase 4 (Neura microsite) is done on the local branch `redesign/phase-4`, not pushed.
-- Next: Phase 5 (Home redesign).
+- Redesign Phase 5 (Home redesign) is done on the local branch `redesign/phase-5`, not pushed.
+- Next: Phase 6 (Work page) waits for Paulo's OK on the case text.
 
 ## Pending
 
@@ -43,6 +44,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 5: Home redesign
+
+- Hero with the five stages as tabs and the line that draws once per session; Neura section with the demo between Selected work and How I work; OG image per locale for Home.
+- The hero's visible label "From requirement to deployed" is gone: `docs/copy.md` only defines the accessible name.
+- Measured: Lighthouse mobile 100 in the four categories in both locales, LCP 1.2 s, CLS 0, about 2.1 KB gzip of new scripts (limit 6 KB), CTA above the fold at the three sizes. `pnpm check` 0 errors, regression passes with a new `stages` group.
+- Files: `src/components/` (Hero, HeroStages, StagesLine, NeuraSection), `src/pages/index.astro`, `src/pages/es/index.astro`, `public/og/`, `scripts/regression.mjs`, `docs/`.
+- Next: Phase 6, once the case text is approved.
 
 ## 2026-12-25 · Redesign Phase 4: Neura microsite
 

@@ -1,0 +1,48 @@
+---
+/*
+ * The end-to-end line behind the five stages.
+ *
+ * Each of the four segments has the same length, so the stages fall at 0, 25,
+ * 50, 75 and 100% of the path and the labels can follow the pen. If a segment
+ * changes, the other three must be retuned to match its length.
+ */
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div aria-hidden="true" class:list={["relative", className]}>
+  <svg
+    viewBox="-30 0 180 400"
+    preserveAspectRatio="none"
+    fill="none"
+    class="absolute inset-x-0 top-[10%] h-[80%] w-full overflow-visible text-accent"
+  >
+    <path
+      data-line
+      pathLength="1"
+      d="M60 0C-55.93 25 -55.93 75 60 100C140 275 140 25 60 200C-55.93 225 -55.93 275 60 300C175.93 325 175.93 375 60 400"
+      stroke="currentColor"
+      stroke-width="3"
+      stroke-linecap="round"></path>
+  </svg>
+  <div class="grid h-full auto-rows-fr">
+    {
+      [1, 2, 3, 4, 5].map((number) => (
+        <span data-stage-item class="flex items-center justify-center">
+          <span
+            class:list={[
+              "relative flex h-7 w-7 items-center justify-center rounded-full border-2 bg-surface text-xs font-semibold text-ink",
+              number === 5 ? "border-brand-violet" : "border-accent",
+            ]}
+          >
+            {number}
+          </span>
+        </span>
+      ))
+    }
+  </div>
+</div>

@@ -1,0 +1,47 @@
+---
+import Container from "./Container.astro";
+import Heading from "./Heading.astro";
+import NeuraDemo from "./NeuraDemo.astro";
+
+interface Props {
+  locale?: "en" | "es";
+}
+
+const { locale = "en" } = Astro.props;
+
+const content = {
+  en: {
+    heading: "Neura, my own product",
+    text: "Neura answers Facebook Messenger customers the way a good salesperson would: it explains products, builds the order, quotes shipping and hands it to the team ready to ship. Prices and totals come from the database, never from the model.",
+    stack: "FastAPI, PostgreSQL, React and TypeScript, with Claude and Gemini. MVP ready.",
+    link: { label: "See how Neura works", href: "/neura/" },
+  },
+  es: {
+    heading: "Neura, mi propio producto",
+    text: "Neura atiende a los clientes de Messenger como lo haría un buen vendedor: resuelve dudas, arma el pedido, cotiza el envío y se lo pasa al equipo listo para despachar. Los precios y los totales salen de la base de datos; la IA nunca los inventa.",
+    stack: "FastAPI, PostgreSQL, React y TypeScript, con Claude y Gemini. MVP listo.",
+    link: { label: "Conoce cómo funciona Neura", href: "/es/neura/" },
+  },
+};
+
+const c = content[locale];
+---
+
+<section id="neura" class="scroll-mt-16 border-b border-line">
+  <Container class="py-14 sm:py-16">
+    <div class="grid items-center gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
+      <div>
+        <Heading>{c.heading}</Heading>
+        <p class="mt-3 max-w-[60ch] leading-relaxed text-muted">{c.text}</p>
+        <p class="mt-4 max-w-[60ch] text-sm font-semibold text-ink">{c.stack}</p>
+        <a
+          href={c.link.href}
+          class="mt-5 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
+        >
+          {c.link.label}
+        </a>
+      </div>
+      <NeuraDemo locale={locale} />
+    </div>
+  </Container>
+</section>

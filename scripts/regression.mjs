@@ -9,7 +9,7 @@
  *   pnpm build && node scripts/regression.mjs
  *
  * Set CHROME_BIN if Chrome/Chromium is not on PATH. Pass group names to run
- * only those (seo, colors, links, layout, forms, neura), e.g. to run several
+ * only those (seo, colors, links, layout, forms, stages, neura), e.g. to run several
  * at once: node scripts/regression.mjs layout
  *
  * Colours asserted:
@@ -309,6 +309,35 @@ async function checkContactForm(ctx, base) {
   }
 }
 
+async function checkStages(ctx, base) {
+  console.log("Hero stages");
+  await ctx.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  for (const path of ["/", "/es/"]) {
+    const loaded = ctx.once("Page.loadEventFired");
+    await ctx.send("Page.navigate", { url: `${base}${path}` });
+    await loaded;
+    const result = await ctxEvaluate(ctx, `(async () => {
+      const tabs = [...document.querySelectorAll('[role=tab]')];
+      const panel = document.querySelector('[role=tabpanel]');
+      const selected = () => tabs.map((t) => t.getAttribute('aria-selected') === 'true' ? 1 : 0).join('');
+      const visible = () => [...panel.children].map((p) => getComputedStyle(p).visibility === 'visible' ? 1 : 0).join('');
+      const press = (key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      const start = selected();
+      tabs[2].click();
+      const click = selected();
+      tabs[2].focus();
+      press('ArrowDown');
+      const down = selected() + '/' + visible();
+      press('End'); press('ArrowDown');
+      const wrap = selected() + '/' + visible();
+      return { start, click, down, wrap, focus: document.activeElement === tabs[0], label: panel.getAttribute('aria-labelledby') === tabs[0].id, name: tabs[0].getAttribute('aria-label') };
+    })()`);
+    check(result.start === "10000" && result.click === "00100", `${path} click selects: ${result.start} -> ${result.click}`);
+    check(result.down === "00010/00010" && result.wrap === "10000/10000", `${path} keys select at once: ${result.down}, ${result.wrap}`);
+    check(result.focus && result.label, `${path} focus and panel label follow the tab "${result.name}"`);
+  }
+}
+
 async function checkNeura(ctx, base) {
   console.log("Neura form and demo");
   await ctx.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -452,6 +481,7 @@ async function main() {
 
     if (runs("layout")) await checkLayout(ctx, base);
     if (runs("forms")) await checkContactForm(ctx, base);
+    if (runs("stages")) await checkStages(ctx, base);
     if (runs("neura")) await checkNeura(ctx, base);
 
     console.log("Consent");

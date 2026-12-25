@@ -109,7 +109,9 @@ host with `docker network create edge-net`.
 | `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts topic (radio, `Project` preselected; the values sent are always English), name, email and message to Web3Forms with a hidden honeypot; shows a sent state. `variant="neura"` swaps the topic for name, phone, optional email, business and message, with subject `Neura early access`. Without an access key at build time, renders a mailto fallback. |
 | `src/components/NeuraPage.astro` | Body of `/neura/` and `/es/neura/`; owns `#early-access` (form) and `#how-it-works`. |
 | `src/components/NeuraDemo.astro` | Chat-to-order demo, reusable. Messages sit at their final position; Web Animations play them when 40% is visible, pause off-screen, and stop at the final state under reduced motion. An inline script arms it before first paint. Assistive tech reads a hidden transcript. |
-| `src/components/Hero.astro` | Split hero (1.6fr/1fr). See "Home layout". |
+| `src/components/Hero.astro` | Split hero (1.35fr/1fr). See "Home layout". |
+| `src/components/HeroStages.astro`, `src/components/StagesLine.astro` | Stage tabs with their list fallback, and the SVG line. The four segments share one length so labels follow the pen. |
+| `src/components/NeuraSection.astro` | Home section about Neura; reuses `NeuraDemo`. |
 | `src/components/ServicesList.astro` | "Ways to work with me": three entry points plus a `secondary` row, as `ListRow`s. |
 | `src/components/SelectedWork.astro`, `src/components/HowIWork.astro` | Home sections built on `ListRow`: four generalized projects, and the four principles with a link to About. |
 | `src/lib/structured-data.ts` | JSON-LD `@graph` (Person, Organization, WebSite, WebPage) emitted by `BaseLayout` on every indexable page; `schema="neura"` adds a `SoftwareApplication`. |
@@ -147,13 +149,16 @@ GA firing before consent is the one bug that must not ship.
 ### Home layout
 
 - Split hero. Left: h1 + sub-line + track-record line + primary CTA +
-  a recruiter link to About. Right: a flow card with an `<ol>` of five steps.
-  Below 1024px it stacks with the card after the CTA.
-- Then "Ways to work with me", "Selected work" and "How I work" (hairline rows,
-  two columns at 1024px+), then the gradient contact band holding the form.
+  a recruiter link to About. Right: the five stages (`HeroStages.astro`).
+  Below 1024px it stacks with the stages after the CTA.
+- The stages are vertical tabs from 768px with JavaScript; on phones or without
+  it, a plain `<ol>`. The line draws once per session
+  (`sessionStorage["e2e_line_drawn"]`); any click or key finishes it.
+- Then "Ways to work with me", "Selected work", "Neura" (`NeuraDemo`) and "How I
+  work" (hairline rows, two columns at 1024px+), then the gradient contact band holding the form.
 - **The primary CTA must stay fully above the fold at 320×568, 375×667 and
   390×844, in both locales.**
-  - From 360px: h1 `clamp(2rem,1.54rem+2.3vw,3.5rem)`, sub-line
+  - From 360px: h1 `clamp(2rem,1.54rem+2.3vw,3.8rem)`, sub-line
     `clamp(1.125rem,1.08rem+0.2vw,1.25rem)`.
   - Below 360px: h1 `1.625rem`, sub-line `1rem`. The full sizes
     put the CTA past the fold at 320×568.
@@ -169,7 +174,7 @@ GA firing before consent is the one bug that must not ship.
 - Long-form pages (About, privacy) keep a `max-w-[65ch]` reading column,
   left-aligned to the container edge. The About closing band matches it.
 - **Page background is always `paper`; only cards and form surfaces use
-  `surface`.** Header, footer and every section sit on `paper`; the flow card,
+  `surface`.** Header, footer and every section sit on `paper`; the stages card,
   the contact form card and the cookie banner are the only raised surfaces.
 - The header wordmark text is hidden below 640px (`hidden sm:inline`)
   so the nav fits on phones without horizontal overflow; the logo mark remains.

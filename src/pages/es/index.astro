@@ -4,6 +4,7 @@ import Footer from "../../components/Footer.astro";
 import Header from "../../components/Header.astro";
 import Hero from "../../components/Hero.astro";
 import HowIWork from "../../components/HowIWork.astro";
+import NeuraSection from "../../components/NeuraSection.astro";
 import SelectedWork from "../../components/SelectedWork.astro";
 import ServicesList from "../../components/ServicesList.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -12,6 +13,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 <BaseLayout
   title="Paulo Ismalej | Ingeniero full-stack y arquitecto"
   description="Llevo software del primer requerimiento a producción y lo mantengo funcionando: full-stack, arquitectura y liderazgo técnico desde Guatemala."
+  ogImage="/og/home-es.png"
+  ogImageAlt="Paulo Ismalej, ingeniero full-stack y arquitecto de software"
   lang="es"
 >
   <Header locale="es" />
@@ -22,6 +25,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     <ServicesList locale="es" />
 
     <SelectedWork locale="es" />
+
+    <NeuraSection locale="es" />
 
     <HowIWork locale="es" />
 

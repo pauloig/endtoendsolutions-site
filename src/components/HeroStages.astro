@@ -1,0 +1,297 @@
+---
+/*
+ * The five stages of a project.
+ *
+ * From 768px, with JavaScript, they are a vertical tabs widget next to a line
+ * that draws itself once per session. On phones, or without JavaScript, the
+ * same content is a plain ordered list with the line already complete.
+ */
+
+import StagesLine from "./StagesLine.astro";
+
+interface Props {
+  locale?: "en" | "es";
+}
+
+const { locale = "en" } = Astro.props;
+
+const content = {
+  en: {
+    label: "How a project moves from requirement to support",
+    step: (number: number, name: string) => `Step ${number} of 5: ${name}`,
+    stages: [
+      {
+        name: "Requirements",
+        text: "A written scope with acceptance criteria, so we agree on what done means before any code.",
+      },
+      {
+        name: "Architecture",
+        text: "Each decision goes into a short record with a diagram, so anyone can see why it was built this way.",
+      },
+      {
+        name: "Build",
+        text: "Small steps you can check, each with tests and a clear acceptance criterion.",
+      },
+      {
+        name: "Deploy",
+        text: "Containers, TLS and a release you can repeat without surprises, on your infrastructure.",
+      },
+      {
+        name: "Support",
+        text: "Monitoring, documentation and fixes after launch, for as long as you need them.",
+      },
+    ],
+  },
+  es: {
+    label: "Cómo avanza un proyecto, del requerimiento al soporte",
+    step: (number: number, name: string) => `Paso ${number} de 5: ${name}`,
+    stages: [
+      {
+        name: "Requerimientos",
+        text: "Un alcance por escrito con criterios de aceptación: antes de escribir código, ya acordamos cuándo algo está terminado.",
+      },
+      {
+        name: "Arquitectura",
+        text: "Cada decisión queda en un registro corto con su diagrama, para que cualquiera entienda por qué se hizo así.",
+      },
+      {
+        name: "Desarrollo",
+        text: "Avances pequeños que puedes revisar, cada uno con pruebas y un criterio claro.",
+      },
+      {
+        name: "Despliegue",
+        text: "Contenedores, certificados y un proceso de publicación que se repite sin sorpresas, en tu infraestructura.",
+      },
+      {
+        name: "Soporte",
+        text: "Monitoreo, documentación y correcciones después del lanzamiento, el tiempo que lo necesites.",
+      },
+    ],
+  },
+};
+
+const c = content[locale];
+---
+
+<div
+  data-stages
+  class="w-full rounded-[20px] border border-line bg-surface p-5 sm:p-7 md:max-w-xl lg:max-w-none"
+>
+  <div data-stages-list class="flex gap-4">
+    <StagesLine class="w-14 shrink-0" />
+    <ol aria-label={c.label} class="grid auto-rows-fr">
+      {
+        c.stages.map((stage) => (
+          <li class="flex flex-col justify-center py-2.5">
+            <p class="text-sm font-semibold text-ink">{stage.name}</p>
+            <p class="mt-0.5 text-sm leading-snug text-muted">{stage.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div data-stages-tabs class="hidden">
+    <div class="flex h-70 gap-2">
+      <StagesLine class="w-[6.3rem] shrink-0" />
+      <div
+        role="tablist"
+        aria-orientation="vertical"
+        aria-label={c.label}
+        class="grid flex-1 auto-rows-fr"
+      >
+        {
+          c.stages.map((stage, index) => (
+            <div data-stage-item class="flex items-center">
+              <button
+                type="button"
+                role="tab"
+                id={`stage-tab-${index + 1}`}
+                aria-selected={index === 0 ? "true" : "false"}
+                aria-controls="stage-panel"
+                aria-label={c.step(index + 1, stage.name)}
+                tabindex={index === 0 ? 0 : -1}
+                class="w-full rounded-lg px-4 py-2.5 text-left text-base font-semibold text-muted hover:text-ink aria-selected:bg-accent-soft aria-selected:text-ink aria-selected:inset-ring-2 aria-selected:inset-ring-accent"
+              >
+                {stage.name}
+              </button>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <div
+      role="tabpanel"
+      id="stage-panel"
+      aria-labelledby="stage-tab-1"
+      tabindex="0"
+      class="mt-5 grid border-t border-line pt-5"
+    >
+      {
+        c.stages.map((stage, index) => (
+          <p
+            data-panel
+            data-active={index === 0 ? "" : undefined}
+            class="stage-panel text-base leading-relaxed text-ink"
+          >
+            {stage.text}
+          </p>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  // Runs before the first paint: swaps the list for the tabs and hides the line
+  // if it is about to be drawn.
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    root.setAttribute("data-enhanced", "");
+    try {
+      if (
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        !sessionStorage.getItem("e2e_line_drawn")
+      ) {
+        root.setAttribute("data-armed", "");
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<script>
+  import { DURATION, EASE, RISE, reducedMotion } from "../lib/motion";
+
+  const LABEL_DELAYS = [0, 300, 450, 600, 900];
+
+  function setupStages(root: HTMLElement) {
+    const tabsRoot = root.querySelector<HTMLElement>("[data-stages-tabs]");
+    const panel = root.querySelector<HTMLElement>("[role=tabpanel]");
+    if (!tabsRoot || !panel) return;
+    const tabs = [...tabsRoot.querySelectorAll<HTMLElement>("[role=tab]")];
+    const texts = [...panel.querySelectorAll<HTMLElement>("[data-panel]")];
+
+    let animations: Animation[] = [];
+
+    const finishDrawing = () => {
+      root.removeAttribute("data-armed");
+      animations.forEach((animation) => animation.finish());
+      animations = [];
+    };
+
+    const select = (index: number, instant: boolean) => {
+      finishDrawing();
+      panel.toggleAttribute("data-instant", instant);
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        texts[i].toggleAttribute("data-active", i === index);
+      });
+      panel.setAttribute("aria-labelledby", tabs[index].id);
+    };
+
+    tabs.forEach((tab, index) => {
+      // `detail` is 0 when the click comes from Enter or Space.
+      tab.addEventListener("click", (event) => select(index, event.detail === 0));
+      tab.addEventListener("keydown", (event) => {
+        const target = {
+          ArrowDown: (index + 1) % tabs.length,
+          ArrowUp: (index - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        select(target, true);
+        tabs[target].focus();
+      });
+    });
+
+    if (!root.hasAttribute("data-armed")) return;
+
+    const draw = () => {
+      const line = tabsRoot.querySelector("[data-line]");
+      if (!line) return;
+      animations.push(
+        line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+          duration: DURATION.draw,
+          easing: EASE.draw,
+          fill: "backwards",
+        }),
+      );
+      tabsRoot.querySelectorAll("[data-stage-item]").forEach((item, index) => {
+        animations.push(
+          item.animate(
+            [
+              { opacity: 0, transform: `translateY(${RISE.sm}px)` },
+              { opacity: 1, transform: "none" },
+            ],
+            {
+              delay: LABEL_DELAYS[index % LABEL_DELAYS.length],
+              duration: DURATION.ui,
+              easing: EASE.out,
+              fill: "backwards",
+            },
+          ),
+        );
+      });
+      root.removeAttribute("data-armed");
+      try {
+        sessionStorage.setItem("e2e_line_drawn", "1");
+      } catch (e) {}
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio < 0.5) return;
+        observer.disconnect();
+        if (root.hasAttribute("data-armed")) draw();
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(tabsRoot);
+    tabsRoot.addEventListener("focusin", finishDrawing, { once: true });
+    reducedMotion().addEventListener("change", (event) => {
+      if (event.matches) finishDrawing();
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-stages]").forEach(setupStages);
+</script>
+
+<style>
+  @media (min-width: 48rem) {
+    [data-stages][data-enhanced] [data-stages-list] {
+      display: none;
+    }
+    [data-stages][data-enhanced] [data-stages-tabs] {
+      display: block;
+    }
+  }
+
+  [data-stages-tabs] :global([data-line]) {
+    stroke-dasharray: 1;
+  }
+  [data-armed] [data-stages-tabs] :global([data-line]) {
+    stroke-dashoffset: 1;
+  }
+  [data-armed] [data-stages-tabs] :global([data-stage-item]) {
+    opacity: 0;
+  }
+
+  .stage-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-ui) var(--ease-out),
+      visibility var(--dur-ui);
+  }
+  .stage-panel[data-active] {
+    opacity: 1;
+    visibility: visible;
+  }
+  [data-instant] .stage-panel {
+    transition: none;
+  }
+</style>
