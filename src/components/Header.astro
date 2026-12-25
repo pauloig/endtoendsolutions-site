@@ -63,7 +63,7 @@ const navLabel = locale === "es" ? "Principal" : "Main";
 ---
 
 <header
-  class="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-sm"
+  class="site-header sticky top-0 z-30 bg-paper/85 backdrop-blur-sm"
 >
   <Container class="flex items-center justify-between gap-4 py-3">
     <a
@@ -111,7 +111,7 @@ const navLabel = locale === "es" ? "Principal" : "Main";
             aria-label={switchAriaLabel}
             lang={switchLang}
             hreflang={switchLang}
-            class="ml-1 rounded-md border border-line px-2 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-paper sm:px-2.5"
+            class="ml-1 rounded-md border border-field px-2 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-paper sm:px-2.5"
           >
             {switchLabel}
           </a>
@@ -124,7 +124,7 @@ const navLabel = locale === "es" ? "Principal" : "Main";
             aria-label={themeLabels.toDark}
             data-label-to-dark={themeLabels.toDark}
             data-label-to-light={themeLabels.toLight}
-            class="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md border border-line text-ink transition-colors hover:bg-paper"
+            class="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md border border-field text-ink transition-colors hover:bg-paper"
           >
             <svg
               class="icon-moon"
@@ -191,7 +191,11 @@ const navLabel = locale === "es" ? "Principal" : "Main";
 
     button.addEventListener("click", () => {
       const next = effectiveTheme() === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
+      const root = document.documentElement;
+      root.classList.add("theme-switching");
+      root.setAttribute("data-theme", next);
+      void root.offsetHeight;
+      root.classList.remove("theme-switching");
       try {
         localStorage.setItem("e2e_theme", next);
       } catch (e) {}

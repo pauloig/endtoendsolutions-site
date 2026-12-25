@@ -103,6 +103,7 @@ host with `docker network create edge-net`.
 | `src/components/CookieBanner.astro` | Consent UI. Ships `hidden`; JS reveals it only when no decision is stored, so it can't flash for returning visitors and stays hidden without JS. Sole caller of `__e2eLoadGA`. |
 | `src/lib/analytics.ts` | Shared `CONSENT_STORAGE_KEY` (`e2e_analytics_consent`), `SITE_NAME`, `isValidMeasurementId`. Single source for both analytics components. |
 | `src/lib/buttons.ts` | **Single source for button colours**: `buttonClass("primary")` / `buttonClass("onGradient")`. Used by `.astro` and the React island. |
+| `src/lib/motion.ts` | Motion values for the Web Animations API, mirroring `global.css`. |
 | `src/lib/privacy-policy.ts` | Privacy Policy copy per locale (`privacyPolicy.en` / `.es`): title, description, h1, updated date and structured sections (inline `strong`/`code`/`link` segments). |
 | `src/components/PrivacyPolicyContent.astro` | Locale-driven Privacy Policy body (`locale` prop) rendering `privacy-policy.ts` inside the `max-w-[65ch]` column. |
 | `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts topic (radio, `Project` preselected; the values sent are always English), name, email and message to Web3Forms with a hidden honeypot; shows a sent state. Without an access key at build time, renders a mailto fallback. |
@@ -118,7 +119,7 @@ host with `docker network create edge-net`.
 | `src/components/Header.astro` | Nav, language switcher, theme toggle. See "i18n" and "Theme". |
 | `src/components/Footer.astro` | Contact details, links. Takes `locale`. |
 | `src/pages/*.astro`, `src/pages/es/*.astro` | `index`, `about`, `privacy-policy` per locale; `404.astro` shared. Privacy pages are thin wrappers over `PrivacyPolicyContent`. |
-| `src/styles/global.css` | Tailwind 4 `@theme` tokens, self-hosted `@font-face`, the two gradient utilities, theme-toggle CSS. |
+| `src/styles/global.css` | Tailwind 4 `@theme` tokens, self-hosted `@font-face`, the band gradient utility, motion tokens, header line, theme-toggle CSS. |
 | `scripts/regression.mjs` | `pnpm regression`: serves `dist/` with a static server and drives headless Chrome over CDP (no extra deps, needs `CHROME_BIN`). Asserts SEO tags, sitemap pairs, JSON-LD, CTA colours, About band width/edge, switcher paths, CTA above the fold, no horizontal overflow, form topics and no Google request before consent. Build with `PUBLIC_GA_MEASUREMENT_ID` and `PUBLIC_WEB3FORMS_ACCESS_KEY` set (any test value) to exercise the last two. |
 
 ## Business and design rules
@@ -143,7 +144,7 @@ GA firing before consent is the one bug that must not ship.
 
 ### Home layout
 
-- Split hero. Left: eyebrow + h1 + sub-line + track-record line + primary CTA +
+- Split hero. Left: h1 + sub-line + track-record line + primary CTA +
   a recruiter link to About. Right: a flow card with an `<ol>` of five steps.
   Below 1024px it stacks with the card after the CTA.
 - Then "Ways to work with me", "Selected work" and "How I work" (hairline rows,
@@ -152,7 +153,7 @@ GA firing before consent is the one bug that must not ship.
   390×844, in both locales.**
   - From 360px: h1 `clamp(2rem,1.54rem+2.3vw,3.5rem)`, sub-line
     `clamp(1.125rem,1.08rem+0.2vw,1.25rem)`.
-  - Below 360px: h1 `1.625rem`, sub-line `1rem`, eyebrow hidden. The full sizes
+  - Below 360px: h1 `1.625rem`, sub-line `1rem`. The full sizes
     put the CTA past the fold at 320×568.
   - `pnpm regression` measures it; it does not account for the cookie banner.
 - Every contact button on the site says `Start a conversation` / `Hablemos de tu
@@ -176,30 +177,48 @@ GA firing before consent is the one bug that must not ship.
 
 - Tokens are CSS-first Tailwind v4 in `@theme` (`src/styles/global.css`).
   There is no `tailwind.config.js`; adding one would be wrong.
-- Theme-aware tokens: `paper`, `surface`, `ink`, `muted`, `line`, `accent`,
-  `danger`; `wordmark-primary` / `wordmark-secondary`. They switch via
+- Theme-aware tokens: `paper`, `surface`, `ink`, `muted`, `line`
+  (decorative hairlines only), `field` (every control border, 3:1), `accent`
+  (jade), `accent-ink`, `accent-soft`, `danger`; `wordmark-primary` / `wordmark-secondary`. They switch via
   `:root[data-theme="dark"]` with a `prefers-color-scheme` fallback.
-- Fixed brand tokens (same in both themes): `brand-violet` `#8127fb`,
+- Fixed brand tokens (same in both themes): `brand-violet` `#7b2ff0`,
   `brand-cyan` `#41c6ed`, `brand-blue` `#2a80bb`, `brand-violet-ink` (hover,
-  `#6d1fd6`), `brand-plum` `#5926ab`.
+  `#6721d1`), `brand-violet-light` `#b693ff` (dark heading accents only),
+  `brand-plum` `#1b1830`.
 - **Buttons** come only from `src/lib/buttons.ts`:
   - `primary` = `bg-brand-violet` + white text. `bg-accent` would put white on
-    cyan in dark mode and fail contrast.
+    light jade in dark mode and fail contrast.
   - `onGradient` = white + `text-brand-plum`, for buttons on the violet band
     (a violet button would disappear into the gradient). `brand-plum` must
-    never resolve to the theme-aware `accent`.
-- **Gradients:** only the logo mark, the thin hero accent (`bg-brand-gradient`,
-  cyan → violet at 135°) and the band (`bg-brand-gradient-band`, cyan-free
-  `#5926ab` → `#8127fb`) rendered by `GradientBand.astro`. No other gradient
+    never resolve to the theme-aware `ink`.
+- **Gradients:** only the logo mark and the band (`bg-brand-gradient-band`,
+  `#1b1830` → `#7b2ff0` light, `#2a2350` → `#7b2ff0` dark) rendered by `GradientBand.astro`. No other gradient
   surfaces.
-- Error text uses `text-danger` (`#dc2626` light / `#f87171` dark); plain
+- Error text uses `text-danger` (`#b42318` light / `#f87171` dark); plain
   `text-red-600` fails AA on the dark surface.
-- Contrast: buttons white on `#8127fb` = 5.81:1; band text white on
-  `#5926ab`→`#8127fb` ≥ 5.81:1. All text/background pairs meet WCAG AA.
+- Contrast: buttons and band text, white on `#7b2ff0`, ≥ 6:1; control borders
+  ≥ 3.7:1 light and 4.2:1 dark. All text/background pairs meet WCAG AA.
 - Fonts are self-hosted: `@fontsource-variable/sora` (headings, 500/700) and
-  `@fontsource-variable/inter` (body, 400/600), Latin subset,
-  `font-display: swap`, both `.woff2` preloaded in `BaseLayout.astro`. Never
+  `@fontsource/ibm-plex-sans` (body, 400 and 600 only: use `font-semibold`,
+  not `font-medium`), Latin subset, `font-display: swap`, Sora and Plex 400
+  preloaded in `BaseLayout.astro`. Never
   reintroduce a Google Fonts / CDN `<link>`.
+- Each font has an Arial-based fallback scaled to its measured metrics, so the
+  swap doesn't move text.
+
+### Motion
+
+- Tokens live in `@theme static` in `global.css` and are mirrored in
+  `src/lib/motion.ts` for scripts; change both.
+- Animate only `transform`/`scale` and `opacity` (plus colour on hover); no
+  `ease-in`, no `transition-all`, UI under 300 ms, keyboard changes instant.
+- `hover:` only applies with a fine pointer (`@custom-variant` in `global.css`).
+- Under `prefers-reduced-motion` movement goes and fades stay: `--rise-*` drop
+  to 0, press scale is `motion-safe`, and scripts check `reducedMotion()`.
+- Page changes use CSS cross-document View Transitions. Never add Astro's
+  `<ClientRouter />`: it breaks the inline theme and consent scripts.
+- The header's bottom line is scroll-driven CSS; without support it is always
+  visible.
 
 ### i18n
 
@@ -278,6 +297,8 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-25 | `trailingSlash: "always"`. | Keeps the canonical URLs already live, and nginx serves them with a 200. |
 | 2026-12-25 | `@astrojs/sitemap` for the sitemap. | Lists every page with its en/es pair without manual upkeep. |
 | 2026-12-25 | ES Home title shortened to "Paulo Ismalej \| Ingeniero full-stack y arquitecto". | The original had 61 characters; the limit is under 60. |
+| 2026-12-25 | "Jade y obsidiana" palette, IBM Plex Sans instead of Inter, and shared motion tokens. | A look rooted in Guatemala instead of a template, and one motion language for later phases. |
+| 2026-12-25 | Wordmark blue darkened to `#1f6a9e` in light. | The logo's blue did not reach AA as small text. |
 | 2026-12-25 | LinkedIn text lives in `docs/linkedin.md`; positions before 2022 stay unchanged on the profile. | Keeps the site and LinkedIn telling the same story, and gives later copy changes one place to update. |
 
 ## To confirm

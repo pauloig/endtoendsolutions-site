@@ -99,17 +99,16 @@ Styling is CSS-first Tailwind 4: all tokens live in `@theme` inside
   resolve per theme. Light is the default; `:root[data-theme="dark"]` overrides
   them, and `@media (prefers-color-scheme: dark)` applies them when no explicit
   choice is stored.
-- **Brand tokens** (`brand-violet` `#8127fb`, `brand-cyan` `#41c6ed`,
+- **Brand tokens** (`brand-violet` `#7b2ff0`, `brand-cyan` `#41c6ed`,
   `brand-blue` `#2a80bb`, plus `brand-violet-ink` for hover) are identical in
   both themes. Buttons use `bg-brand-violet` with white text — never `accent`,
-  which flips to cyan in dark.
+  which flips to light jade in dark.
 - **Wordmark** colors come from `wordmark-primary` / `wordmark-secondary` and
   are overridden per theme.
-- **Gradient** `--brand-gradient` (cyan → violet at 135°, exposed as
-  `bg-brand-gradient`) is reserved for the logo mark and the thin hero accent.
+- **Gradient** `bg-brand-gradient-band` is reserved for the contact band.
 
 Fonts are self-hosted through `@fontsource-variable/sora` (headings, 500/700)
-and `@fontsource-variable/inter` (body, 400/600), Latin subset only, with
+and `@fontsource/ibm-plex-sans` (body, 400/600), Latin subset only, with
 `font-display: swap`. The two `.woff2` files are preloaded in `BaseLayout.astro`.
 No request goes to Google Fonts or any CDN.
 

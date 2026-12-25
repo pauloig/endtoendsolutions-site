@@ -16,88 +16,162 @@
 }
 
 @font-face {
-  font-family: "Inter Variable";
+  font-family: "IBM Plex Sans";
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
-    format("woff2-variations");
+  font-weight: 400;
+  src: url("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2")
+    format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
     U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2")
+    format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Arial scaled to the measured width and height of each web font, so text keeps
+   its place when the real font arrives. */
+@font-face {
+  font-family: "IBM Plex Sans Fallback";
+  font-weight: 400;
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 101.14%;
+  ascent-override: 101.34%;
+  descent-override: 27.19%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Fallback";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  size-adjust: 96.82%;
+  ascent-override: 105.87%;
+  descent-override: 28.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Sora Fallback";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  size-adjust: 106.67%;
+  ascent-override: 90.94%;
+  descent-override: 27.19%;
+  line-gap-override: 0%;
+}
+
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 @theme {
   /* Light (default) */
-  --color-paper: #f4f3ef;
+  --color-paper: #eef1ec;
   --color-surface: #ffffff;
-  --color-ink: #111827;
-  --color-muted: #4b5563;
-  --color-line: #e2e0d8;
-  --color-accent: #5926ab;
-  --color-accent-ink: #3f1a7a;
-  --color-accent-soft: #e7e2f8;
-  --color-danger: #dc2626;
+  --color-ink: #1b1830;
+  --color-muted: #4f5564;
+  /* `line` is for decorative hairlines; control borders use `field` (3:1). */
+  --color-line: #d5dbd3;
+  --color-field: #767d74;
+  --color-accent: #0a7558;
+  --color-accent-ink: #075c45;
+  --color-accent-soft: #dcefe7;
+  --color-danger: #b42318;
 
   /* Brand (same in both themes) */
-  --color-brand-violet: #8127fb;
-  --color-brand-violet-ink: #6d1fd6;
+  --color-brand-violet: #7b2ff0;
+  --color-brand-violet-ink: #6721d1;
+  --color-brand-violet-light: #b693ff;
   --color-brand-cyan: #41c6ed;
   --color-brand-blue: #2a80bb;
-  /* Deep violet used as the text colour on white buttons placed over the
-     gradient band. Fixed in both themes: it must never resolve to the
-     theme-aware `accent` token, which turns cyan in dark mode. */
-  --color-brand-plum: #5926ab;
+  /* Text colour of the white buttons placed over the gradient band. Fixed in
+     both themes: it must never resolve to the theme-aware `ink` token, which
+     turns light in dark mode. */
+  --color-brand-plum: #1b1830;
 
   /* Wordmark */
   --color-wordmark-primary: #5926ab;
-  --color-wordmark-secondary: #2a80bb;
+  --color-wordmark-secondary: #1f6a9e;
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system,
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Sora Variable", ui-sans-serif, system-ui, -apple-system,
+  --font-heading: "Sora Variable", "Sora Fallback", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 }
 
+/* Static, so unused values are kept. Mirrored in src/lib/motion.ts. */
+@theme static {
+  --ease-in: initial;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-draw: cubic-bezier(0.37, 0, 0.63, 1);
+  --dur-press: 140ms;
+  --dur-ui: 200ms;
+  --dur-enter: 260ms;
+  --dur-draw: 900ms;
+  --rise-sm: 6px;
+  --rise-md: 8px;
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
 :root {
-  /* Gradients. `--brand-gradient` (cyan -> violet) is for the logo mark and the
-     thin accents only. `--brand-gradient-band` (cyan-free violet -> violet) is
-     for the contact band only. No other gradient surfaces. */
-  --brand-gradient: linear-gradient(135deg, #41c6ed 0%, #8127fb 100%);
-  --brand-gradient-band: linear-gradient(135deg, #5926ab 0%, #8127fb 100%);
+  /* Contact band only. No other gradient surfaces. */
+  --brand-gradient-band: linear-gradient(135deg, #1b1830 0%, #7b2ff0 100%);
 }
 
 :root[data-theme="dark"] {
-  --color-paper: #0e1020;
-  --color-surface: #171a2e;
-  --color-ink: #f3f4f8;
-  --color-muted: #b4b8cc;
-  --color-line: #2a2e48;
-  --color-accent: #41c6ed;
-  --color-accent-ink: #7ad9f5;
-  --color-accent-soft: #1d2040;
+  --color-paper: #13111d;
+  --color-surface: #1d1a2b;
+  --color-ink: #eceaf4;
+  --color-muted: #a9a6ba;
+  --color-line: #2f2b42;
+  --color-field: #807b98;
+  --color-accent: #3fd4a4;
+  --color-accent-ink: #7be6c4;
+  --color-accent-soft: #1f3a33;
   --color-danger: #f87171;
 
   --color-wordmark-primary: #ffffff;
   --color-wordmark-secondary: #41c6ed;
+
+  --brand-gradient-band: linear-gradient(135deg, #2a2350 0%, #7b2ff0 100%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --color-paper: #0e1020;
-    --color-surface: #171a2e;
-    --color-ink: #f3f4f8;
-    --color-muted: #b4b8cc;
-    --color-line: #2a2e48;
-    --color-accent: #41c6ed;
-    --color-accent-ink: #7ad9f5;
-    --color-accent-soft: #1d2040;
+    --color-paper: #13111d;
+    --color-surface: #1d1a2b;
+    --color-ink: #eceaf4;
+    --color-muted: #a9a6ba;
+    --color-line: #2f2b42;
+    --color-field: #807b98;
+    --color-accent: #3fd4a4;
+    --color-accent-ink: #7be6c4;
+    --color-accent-soft: #1f3a33;
     --color-danger: #f87171;
 
     --color-wordmark-primary: #ffffff;
     --color-wordmark-secondary: #41c6ed;
+
+    --brand-gradient-band: linear-gradient(135deg, #2a2350 0%, #7b2ff0 100%);
   }
 }
 
@@ -136,15 +210,40 @@
 }
 
 @layer utilities {
-  .bg-brand-gradient {
-    background-image: var(--brand-gradient);
-  }
   .bg-brand-gradient-band {
     background-image: var(--brand-gradient-band);
   }
 }
 
 @layer components {
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  .site-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background-color: var(--color-line);
+    animation: header-line linear both;
+  }
+
+  /* Kept apart from `animation`: in the same rule the minifier folds the
+     timeline into the shorthand, which browsers reject. */
+  @supports (animation-timeline: scroll()) {
+    .site-header::after {
+      animation-timeline: scroll(root);
+      animation-range: 0 8px;
+    }
+  }
+
+  /* Set by the theme toggle so every colour flips in the same frame. */
+  .theme-switching,
+  .theme-switching * {
+    transition: none !important;
+  }
+
   /* Theme toggle icons: show the icon of the theme you would switch to. */
   #theme-toggle .icon-sun {
     display: none;
@@ -170,17 +269,34 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@keyframes header-line {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur-ui);
+    animation-timing-function: var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rise-sm: 0px;
+    --rise-md: 0px;
+  }
+
+  html {
+    scroll-behavior: auto;
   }
 }

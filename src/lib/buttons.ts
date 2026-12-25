@@ -5,7 +5,7 @@
  * drift apart between pages or between `.astro` and the React island:
  *
  *   - `primary`    — the standard call to action: brand violet with white text.
- *   - `onGradient` — a white button for the gradient band, with deep-violet
+ *   - `onGradient` — a white button for the gradient band, with dark ink
  *                    text (a violet button would disappear into the gradient).
  *
  * Both variants use fixed brand tokens only. They must never use the
@@ -14,7 +14,9 @@
  */
 
 export const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition-colors";
+  "inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold " +
+  "[transition:scale_var(--dur-press)_var(--ease-out),background-color_var(--dur-ui)_var(--ease-out)] " +
+  "motion-safe:active:scale-[0.97]";
 
 export type ButtonVariant = "primary" | "onGradient";
 

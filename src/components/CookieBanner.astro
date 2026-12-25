@@ -56,7 +56,7 @@ const c = content[locale];
         {c.body}{" "}
         <a
           href={c.privacy.href}
-          class="font-medium text-accent underline underline-offset-2 hover:text-accent-ink"
+          class="font-semibold text-accent underline underline-offset-2 hover:text-accent-ink"
           set:html={c.privacy.label}
         />.
       </p>
@@ -65,7 +65,7 @@ const c = content[locale];
       <button
         type="button"
         data-consent-choice="denied"
-        class="flex-1 rounded-md border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-w-[6rem] sm:flex-none"
+        class="flex-1 rounded-md border border-field px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-w-[6rem] sm:flex-none"
       >
         {c.reject}
       </button>

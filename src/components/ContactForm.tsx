@@ -71,11 +71,11 @@ const MESSAGES: Record<"en" | "es", Messages> = {
 };
 
 const fieldClass =
-  "w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-ink " +
-  "placeholder:text-muted/70 focus:border-accent focus:outline-none " +
+  "w-full rounded-md border border-field bg-surface px-3 py-2.5 text-sm text-ink " +
+  "placeholder:text-muted focus:border-accent focus:outline-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-const labelClass = "block text-sm font-medium text-ink";
+const labelClass = "block text-sm font-semibold text-ink";
 
 interface Props {
   /**
@@ -194,7 +194,7 @@ export default function ContactForm({ locale = "en" }: Props) {
       <div className="grid gap-5">
         <p className="text-sm text-muted" aria-live="polite">
           {messages.fallbackPrefix}{" "}
-          <a href={`mailto:${mailto}`} className="font-medium text-accent underline underline-offset-2 hover:text-accent-ink">
+          <a href={`mailto:${mailto}`} className="font-semibold text-accent underline underline-offset-2 hover:text-accent-ink">
             {mailto}
           </a>{" "}
           {messages.fallbackSuffix}
@@ -217,7 +217,7 @@ export default function ContactForm({ locale = "en" }: Props) {
                 name="topic"
                 value={topic}
                 defaultChecked={index === 0}
-                className="h-4 w-4 accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="h-4 w-4 shrink-0 appearance-none rounded-full border border-field bg-surface checked:border-5 checked:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               />
               {messages.topics[topic]}
             </label>

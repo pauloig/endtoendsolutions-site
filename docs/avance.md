@@ -10,7 +10,8 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Not built: the Work page (link hidden) and Neura. One `[PLACEHOLDER]` marker remains: legal review.
 - Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done and pushed (`6ab8bdc`).
 - Redesign Phase 2 (LinkedIn) is closed on the drafting side: text in `docs/linkedin.md`, not pasted into the profile yet.
-- Next: deploy Phase 1, paste the LinkedIn text, then Phase 3 (design and motion foundation).
+- Redesign Phase 3 (palette, Plex Sans, motion foundation) is done on the local branch `redesign/phase-3`, not pushed.
+- Next: Phase 4 (Neura microsite).
 
 ## Pending
 
@@ -41,6 +42,15 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 3: design and motion foundation
+
+- New palette in both themes with the `field` token, IBM Plex Sans instead of Inter with metric-matched fallbacks, motion tokens and `src/lib/motion.ts`, press feedback, CSS View Transitions, scroll-driven header line. No uppercase eyebrows or CTA arrows.
+- Measured: text contrast ≥ 4.5:1 everywhere, control borders ≥ 3.7:1 light and 4.2:1 dark, CLS 0 on Home, no external requests, CTA bottom at 465px (EN) and 489px (ES) at 320×568. `pnpm check` 0 errors, regression passes, including the 4px overflow on `/es/` at 320px that failed before this phase.
+- Removed the hero tagline: it was an eyebrow and is not in `docs/copy.md`.
+- Emil Kowalski's skills are installed at user level (`~/.claude/skills`), not in the repo.
+- Files: `src/styles/global.css`, `src/lib/` (buttons, motion), `src/layouts/BaseLayout.astro`, `src/components/`, `src/pages/404.astro`, `scripts/regression.mjs`, `package.json`, `docs/`, `README.md`, `CLAUDE.md`.
+- Next: Phase 4.
 
 ## 2026-12-25 · Redesign Phase 2: LinkedIn alignment
 

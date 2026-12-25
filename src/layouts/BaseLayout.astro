@@ -4,7 +4,7 @@ import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import { CONSENT_STORAGE_KEY, SITE_NAME } from "../lib/analytics";
 import soraWoff2 from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
 import { structuredData } from "../lib/structured-data";
-import interWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import plexWoff2 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
 import "../styles/global.css";
 
 interface Props {
@@ -80,7 +80,7 @@ const ogLocales = { en: "en_US", es: "es_419" };
     />
     <link
       rel="preload"
-      href={interWoff2}
+      href={plexWoff2}
       as="font"
       type="font/woff2"
       crossorigin
@@ -102,8 +102,8 @@ const ogLocales = { en: "en_US", es: "es_419" };
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1020" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef1ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13111d" media="(prefers-color-scheme: dark)" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:type" content="website" />
@@ -144,7 +144,7 @@ const ogLocales = { en: "en_US", es: "es_419" };
   <body class="flex min-h-dvh flex-col">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand-violet focus:px-4 focus:py-2 focus:text-sm font-medium text-white"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand-violet focus:px-4 focus:py-2 focus:text-sm font-semibold text-white"
     >
       {skipLabel}
     </a>

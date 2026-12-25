@@ -11,8 +11,8 @@
  * Set CHROME_BIN if Chrome/Chromium is not on PATH.
  *
  * Colours asserted:
- *   - primary CTA (hero): #8127fb background, white text, both themes.
- *   - on-gradient CTA (About band): white background, #5926ab text, both themes.
+ *   - primary CTA (hero): #7b2ff0 background, white text, both themes.
+ *   - on-gradient CTA (About band): white background, #1b1830 text, both themes.
  * It also checks the built SEO tags, the sitemap, that the hero CTA stays above
  * the fold on small phones and that nothing contacts Google before consent. The
  * consent check only means something when PUBLIC_GA_MEASUREMENT_ID was set at
@@ -30,10 +30,10 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const DIST = join(ROOT, "dist");
 
-const PRIMARY_BG = "rgb(129, 39, 251)"; // #8127fb
+const PRIMARY_BG = "rgb(123, 47, 240)"; // #7b2ff0
 const PRIMARY_TEXT = "rgb(255, 255, 255)"; // #ffffff
 const ON_GRADIENT_BG = "rgb(255, 255, 255)"; // #ffffff
-const ON_GRADIENT_TEXT = "rgb(89, 38, 171)"; // #5926ab
+const ON_GRADIENT_TEXT = "rgb(27, 24, 48)"; // #1b1830
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -176,7 +176,7 @@ function initRecorder(selector, theme, expectLabel) {
       var cs = getComputedStyle(el);
       window.__samples.push({ label: label, bg: cs.backgroundColor, color: cs.color });
       if (label === "DOMContentLoaded" || label === "load") {
-        var text = el.textContent.replace(/\\s*→\\s*$/, "").trim();
+        var text = el.textContent.trim();
         window.__samples.push({ label: label + ":label", text: text, matches: text === LABEL });
       }
     }

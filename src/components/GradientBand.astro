@@ -12,9 +12,9 @@
  *   - `cta`: copy on the left and a single link on the right (the About page's
  *     closing call to action).
  *
- * The link in the `cta` variant is white with violet text rather than the usual
+ * The link in the `cta` variant is white with dark text rather than the usual
  * `bg-brand-violet` button: a violet button would disappear into the violet
- * gradient, and white-on-violet is the accessible way to keep it legible here.
+ * gradient, and dark-on-white is the accessible way to keep it legible here.
  */
 
 import Container from "./Container.astro";
@@ -68,7 +68,7 @@ const {
                   {email.label}{" "}
                   <a
                     href={`mailto:${email.address}`}
-                    class="ml-1 font-medium text-white underline underline-offset-2 transition-colors hover:text-white/90"
+                    class="ml-1 font-semibold text-white underline underline-offset-2 transition-colors hover:text-white/90 focus-visible:outline-white"
                   >
                     {email.address}
                   </a>
@@ -93,7 +93,6 @@ const {
                 class={buttonClass("onGradient", "shrink-0 px-5 py-3")}
               >
                 {cta.label}
-                <span aria-hidden="true">→</span>
               </a>
             )}
           </div>

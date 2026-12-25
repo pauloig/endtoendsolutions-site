@@ -46,7 +46,8 @@ Module-by-module detail: `docs/especificacion.md` → "Modules".
 - **nginx:** `add_header` in a child `location` replaces every inherited header; use `expires` for caching. Keep `try_files $uri $uri/index.html $uri.html =404` and `error_page 404 /404.html`. `.dockerignore` must not exclude `nginx/`.
 - **All buttons come from `src/lib/buttons.ts`** (`primary` = violet + white, `onGradient` = white + `brand-plum`). Never hand-roll button colours or use `bg-accent` on buttons.
 - **Hero CTA stays above the fold at 320×568, 375×667 and 390×844 in both locales.** Re-measure with `getBoundingClientRect()` if the headline, sub-line or CTA row changes.
-- **Gradients:** only the logo mark, `bg-brand-gradient` (hero accent) and `bg-brand-gradient-band` via `GradientBand.astro`.
+- **Gradients:** only the logo mark and `bg-brand-gradient-band` via `GradientBand.astro`.
+- **Motion:** tokens in `@theme static` (`global.css`), mirrored in `src/lib/motion.ts`; only transform and opacity, no `transition-all`, no `<ClientRouter />`. Control borders use `field`, not `line`.
 - **Page background is `paper`; only cards and form surfaces use `surface`.**
 - No framework JS outside `ContactForm`. No `tailwind.config.js`. No Google Fonts/CDN links.
 - The theme key `localStorage["e2e_theme"]` is shared by `BaseLayout.astro` and `Header.astro`; change both together.
