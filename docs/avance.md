@@ -5,11 +5,11 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 ## Current state
 
 - Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `14f43e7`.
-- Redesign Phase 1 (new copy and SEO basics) is done on branch `redesign/phase-1`, not merged, pushed or deployed. Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
+- Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`), not deployed yet. Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
 - Not built: the Work page (link hidden) and Neura. One `[PLACEHOLDER]` marker remains: legal review.
 - Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done and pushed (`6ab8bdc`).
-- Next: review, merge and deploy Phase 1, then Phase 2 (LinkedIn, no code).
+- Next: deploy Phase 1, then Phase 2 (LinkedIn, no code).
 
 ## Pending
 
@@ -49,7 +49,7 @@ The most recent goes on top.
 - `pnpm regression` grew from 56 to 145 checks.
 - Not run: Rich Results Test and schema.org validator (they need the deployed page), and a real form submission.
 - Files: `src/components/` (Hero, ServicesList, SelectedWork, HowIWork, ContactBand, ContactForm, Header, Footer, CookieBanner), `src/layouts/BaseLayout.astro`, `src/lib/structured-data.ts`, `src/lib/privacy-policy.ts`, `src/pages/`, `astro.config.mjs`, `public/robots.txt`, `scripts/regression.mjs`, `docs/`.
-- Next: review, merge and deploy.
+- Next: deploy, then Phase 2.
 
 ## 2026-12-25 · Redesign Phase 0: housekeeping
 
