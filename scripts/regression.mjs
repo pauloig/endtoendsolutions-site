@@ -8,7 +8,9 @@
  *
  *   pnpm build && node scripts/regression.mjs
  *
- * Set CHROME_BIN if Chrome/Chromium is not on PATH.
+ * Set CHROME_BIN if Chrome/Chromium is not on PATH. Pass group names to run
+ * only those (seo, colors, links, layout, forms, neura), e.g. to run several
+ * at once: node scripts/regression.mjs layout
  *
  * Colours asserted:
  *   - primary CTA (hero): #7b2ff0 background, white text, both themes.
@@ -47,6 +49,9 @@ const MIME = {
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
 };
+
+const groups = process.argv.slice(2);
+const runs = (group) => groups.length === 0 || groups.includes(group);
 
 const failures = [];
 const check = (condition, message) => {
@@ -231,7 +236,7 @@ const ctxEvaluate = async (ctx, expression) => {
 };
 
 const SITE = "https://endtoendsolutions.dev";
-const PAGES = ["/", "/about/", "/privacy-policy/"];
+const PAGES = ["/", "/about/", "/neura/", "/privacy-policy/"];
 
 async function checkSeo() {
   console.log("SEO tags and sitemap");
@@ -257,7 +262,8 @@ async function checkSeo() {
 
       const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
       const types = graph.map((node) => node["@type"]).join(", ");
-      check(types === "Person, Organization, WebSite, WebPage" && graph[3].inLanguage === lang, `${path} JSON-LD: ${types}`);
+      const expectedTypes = `Person, Organization, WebSite, WebPage${page === "/neura/" ? ", SoftwareApplication" : ""}`;
+      check(types === expectedTypes && graph[3].inLanguage === lang, `${path} JSON-LD: ${types}`);
 
       const entry = entries.find((e) => e.includes(`<loc>${url}</loc>`)) ?? "";
       check(entry.includes(`hreflang="en" href="${en}"`) && entry.includes(`hreflang="es" href="${es}"`), `${path} sitemap pair`);
@@ -272,16 +278,15 @@ async function checkLayout(ctx, base) {
   console.log("Hero CTA above the fold and no horizontal overflow");
   for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 900]]) {
     await ctx.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 });
-    for (const path of ["/", "/es/", "/about/", "/es/about/"]) {
+    for (const path of ["/", "/es/", "/about/", "/es/about/", "/neura/", "/es/neura/"]) {
       const loaded = ctx.once("Page.loadEventFired");
       await ctx.send("Page.navigate", { url: `${base}${path}` });
       await loaded;
       const box = await ctxEvaluate(ctx, `document.fonts.ready.then(() => ({
-        bottom: Math.round(document.querySelector('main a[href$="#contact"]').getBoundingClientRect().bottom),
+        bottom: Math.round(document.querySelector('main a[href$="#contact"], main a[href="#early-access"]').getBoundingClientRect().bottom),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       }))`);
-      const isHome = path === "/" || path === "/es/";
-      if (isHome) check(box.bottom <= height, `${path} ${width}x${height}: CTA bottom at ${box.bottom}px`);
+      if (!path.includes("about")) check(box.bottom <= height, `${path} ${width}x${height}: CTA bottom at ${box.bottom}px`);
       check(box.overflow <= 0, `${path} ${width}x${height}: overflow ${box.overflow}px`);
     }
   }
@@ -304,6 +309,39 @@ async function checkContactForm(ctx, base) {
   }
 }
 
+async function checkNeura(ctx, base) {
+  console.log("Neura form and demo");
+  await ctx.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  for (const path of ["/neura/", "/es/neura/"]) {
+    const loaded = ctx.once("Page.loadEventFired");
+    await ctx.send("Page.navigate", { url: `${base}${path}` });
+    await loaded;
+    const demo = await ctxEvaluate(ctx, `(async () => {
+      const root = document.querySelector('[data-demo]');
+      const button = root.querySelector('[data-demo-toggle]');
+      const opacities = () => [...root.querySelectorAll('[data-step]')].map((e) => Number(getComputedStyle(e).opacity));
+      const height = root.offsetHeight;
+      const start = opacities().at(-1);
+      const pause = button.textContent.trim();
+      const deadline = Date.now() + 10000;
+      while (button.textContent.trim() === pause && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
+      return { start, end: opacities().every((o) => o === 1), pause, replay: button.textContent.trim(), stable: root.offsetHeight === height };
+    })()`);
+    check(demo.start === 0 && demo.end, `${path} demo plays to the final state`);
+    check(demo.stable, `${path} demo keeps its height`);
+    check(demo.pause !== demo.replay, `${path} demo button: ${demo.pause} / ${demo.replay}`);
+
+    const names = await ctxEvaluate(ctx, `(async () => {
+      document.querySelector('#early-access').scrollIntoView({ behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 600));
+      const form = document.querySelector('#early-access form');
+      return form && [...form.elements].filter((e) => e.name && e.name !== 'botcheck').map((e) => e.name + (e.required ? '' : '?')).join(', ');
+    })()`);
+    if (names === null) console.log(`  skip ${path}: built without a Web3Forms key`);
+    else check(names === "name, phone, email?, business, message", `${path} fields: ${names}`);
+  }
+}
+
 async function main() {
   const chrome = await findChrome();
   if (!chrome) {
@@ -311,7 +349,7 @@ async function main() {
     process.exit(2);
   }
 
-  await checkSeo();
+  if (runs("seo")) await checkSeo();
 
   const server = await startServer();
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -352,62 +390,69 @@ async function main() {
       mobile: false,
     });
 
-    console.log("Primary CTA (hero)");
-    for (const [lang, url] of [
-      ["en", `${base}/`],
-      ["es", `${base}/es/`],
-    ]) {
-      const expect = lang === "en" ? "Start a conversation" : "Hablemos de tu proyecto";
-      for (const theme of ["light", "dark"]) {
-        await sampleCta(ctx, base, url, theme, 'main a[href$="#contact"]', expect, PRIMARY_BG, PRIMARY_TEXT);
+    if (runs("colors")) {
+      console.log("Primary CTA (hero)");
+      for (const [lang, url] of [
+        ["en", `${base}/`],
+        ["es", `${base}/es/`],
+      ]) {
+        const expect = lang === "en" ? "Start a conversation" : "Hablemos de tu proyecto";
+        for (const theme of ["light", "dark"]) {
+          await sampleCta(ctx, base, url, theme, 'main a[href$="#contact"]', expect, PRIMARY_BG, PRIMARY_TEXT);
+        }
+      }
+
+      console.log("On-gradient CTA (About band) + band width");
+      for (const [lang, url] of [
+        ["en", `${base}/about/`],
+        ["es", `${base}/es/about/`],
+      ]) {
+        const expect = lang === "en" ? "Start a conversation" : "Hablemos de tu proyecto";
+        for (const theme of ["light", "dark"]) {
+          await sampleCta(ctx, base, url, theme, 'main a[href$="#contact"]', expect, ON_GRADIENT_BG, ON_GRADIENT_TEXT);
+        }
+        const aboutLoaded = ctx.once("Page.loadEventFired");
+        await ctx.send("Page.navigate", { url });
+        await aboutLoaded;
+        const geo = await ctxEvaluate(
+          ctx,
+          `(() => {
+            const a = document.querySelector('article').getBoundingClientRect();
+            const b = document.querySelector('.bg-brand-gradient-band').getBoundingClientRect();
+            return { ax: Math.round(a.x), aw: Math.round(a.width), bx: Math.round(b.x), bw: Math.round(b.width) };
+          })()`,
+        );
+        check(
+          geo.ax === geo.bx && geo.aw === geo.bw,
+          `${url.replace(base, "")} band matches reading column (article ${geo.aw}px @${geo.ax} vs band ${geo.bw}px @${geo.bx})`,
+        );
       }
     }
 
-    console.log("On-gradient CTA (About band) + band width");
-    for (const [lang, url] of [
-      ["en", `${base}/about/`],
-      ["es", `${base}/es/about/`],
-    ]) {
-      const expect = lang === "en" ? "Start a conversation" : "Hablemos de tu proyecto";
-      for (const theme of ["light", "dark"]) {
-        await sampleCta(ctx, base, url, theme, 'main a[href$="#contact"]', expect, ON_GRADIENT_BG, ON_GRADIENT_TEXT);
+    if (runs("links")) {
+      console.log("Language switcher round-trip");
+      const switches = [
+        ["/", "/es/"],
+        ["/es/", "/"],
+        ["/about/", "/es/about/"],
+        ["/es/about/", "/about/"],
+        ["/neura/", "/es/neura/"],
+        ["/es/neura/", "/neura/"],
+        ["/privacy-policy/", "/es/privacy-policy/"],
+        ["/es/privacy-policy/", "/privacy-policy/"],
+      ];
+      for (const [from, to] of switches) {
+        const swLoaded = ctx.once("Page.loadEventFired");
+        await ctx.send("Page.navigate", { url: `${base}${from}` });
+        await swLoaded;
+        const href = await ctxEvaluate(ctx, `document.querySelector('[data-lang-switch]')?.getAttribute('href')`);
+        check(href === to, `${from} -> ${href} (expected ${to})`);
       }
-      const aboutLoaded = ctx.once("Page.loadEventFired");
-      await ctx.send("Page.navigate", { url });
-      await aboutLoaded;
-      const geo = await ctxEvaluate(
-        ctx,
-        `(() => {
-          const a = document.querySelector('article').getBoundingClientRect();
-          const b = document.querySelector('.bg-brand-gradient-band').getBoundingClientRect();
-          return { ax: Math.round(a.x), aw: Math.round(a.width), bx: Math.round(b.x), bw: Math.round(b.width) };
-        })()`,
-      );
-      check(
-        geo.ax === geo.bx && geo.aw === geo.bw,
-        `${url.replace(base, "")} band matches reading column (article ${geo.aw}px @${geo.ax} vs band ${geo.bw}px @${geo.bx})`,
-      );
     }
 
-    console.log("Language switcher round-trip");
-    const switches = [
-      ["/", "/es/"],
-      ["/es/", "/"],
-      ["/about/", "/es/about/"],
-      ["/es/about/", "/about/"],
-      ["/privacy-policy/", "/es/privacy-policy/"],
-      ["/es/privacy-policy/", "/privacy-policy/"],
-    ];
-    for (const [from, to] of switches) {
-      const swLoaded = ctx.once("Page.loadEventFired");
-      await ctx.send("Page.navigate", { url: `${base}${from}` });
-      await swLoaded;
-      const href = await ctxEvaluate(ctx, `document.querySelector('[data-lang-switch]')?.getAttribute('href')`);
-      check(href === to, `${from} -> ${href} (expected ${to})`);
-    }
-
-    await checkLayout(ctx, base);
-    await checkContactForm(ctx, base);
+    if (runs("layout")) await checkLayout(ctx, base);
+    if (runs("forms")) await checkContactForm(ctx, base);
+    if (runs("neura")) await checkNeura(ctx, base);
 
     console.log("Consent");
     const loaderReady = await ctxEvaluate(ctx, "typeof window.__e2eLoadGA === 'function'");

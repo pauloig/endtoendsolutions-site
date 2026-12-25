@@ -7,10 +7,43 @@ type Status = "idle" | "sending" | "success" | "error";
 const TOPICS = ["Project", "Role", "Neura"] as const;
 type Topic = (typeof TOPICS)[number];
 
+type Variant = "contact" | "neura";
+type FieldName = "name" | "phone" | "email" | "business" | "message";
+
+type Field = {
+  name: FieldName;
+  type?: "text" | "tel" | "email";
+  autoComplete?: string;
+  optional?: boolean;
+};
+
+const FIELDS: Record<Variant, Field[]> = {
+  contact: [
+    { name: "name", autoComplete: "name" },
+    { name: "email", type: "email", autoComplete: "email" },
+  ],
+  neura: [
+    { name: "name", autoComplete: "name" },
+    { name: "phone", type: "tel", autoComplete: "tel" },
+    { name: "email", type: "email", autoComplete: "email", optional: true },
+    { name: "business", autoComplete: "organization" },
+  ],
+};
+
+const SUBJECTS: Record<Variant, string> = {
+  contact: "New contact from endtoendsolutions.dev",
+  neura: "Neura early access",
+};
+
 type Messages = {
   name: string;
+  phone: string;
   email: string;
+  business: string;
   message: string;
+  optional: string;
+  neuraSend: string;
+  neuraSuccess: string;
   send: string;
   sending: string;
   sent: string;
@@ -30,7 +63,12 @@ type Messages = {
 const MESSAGES: Record<"en" | "es", Messages> = {
   en: {
     name: "Name",
+    phone: "WhatsApp or phone",
     email: "Email",
+    business: "Your page or business",
+    optional: "(optional)",
+    neuraSend: "Request early access",
+    neuraSuccess: "Got it, your request is in. I'll reply within two business days.",
     message: "Message",
     send: "Send message",
     sending: "Sending...",
@@ -50,6 +88,11 @@ const MESSAGES: Record<"en" | "es", Messages> = {
   es: {
     email: "Correo electrónico",
     name: "Nombre",
+    phone: "WhatsApp o teléfono",
+    business: "Tu página o negocio",
+    optional: "(opcional)",
+    neuraSend: "Quiero probar Neura",
+    neuraSuccess: "Listo, recibí tu solicitud. Te escribo en un máximo de dos días hábiles.",
     message: "Mensaje",
     send: "Enviar mensaje",
     sending: "Enviando…",
@@ -84,73 +127,50 @@ interface Props {
    * exist) already matches the page language instead of flashing English.
    */
   locale?: "en" | "es";
+  variant?: Variant;
 }
 
-export default function ContactForm({ locale = "en" }: Props) {
-  const nameId = useId();
-  const emailId = useId();
-  const messageId = useId();
+export default function ContactForm({ locale = "en", variant = "contact" }: Props) {
+  const formId = useId();
   const statusId = useId();
-  const nameErrorId = useId();
-  const emailErrorId = useId();
-  const messageErrorId = useId();
 
   const [status, setStatus] = useState<Status>("idle");
-  const [nameError, setNameError] = useState<string>("");
-  const [emailError, setEmailError] = useState<string>("");
-  const [messageError, setMessageError] = useState<string>("");
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
 
   // Locale comes from the page via props so SSR and hydration agree.
   const messages = MESSAGES[locale];
+  const isNeura = variant === "neura";
+  const fields = FIELDS[variant];
+  const placeholders: Partial<Record<FieldName, string>> = isNeura
+    ? {}
+    : {
+        name: messages.namePlaceholder,
+        email: messages.emailPlaceholder,
+        message: messages.messagePlaceholder,
+      };
 
   const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY || "";
 
   const validateForm = (form: HTMLFormElement): boolean => {
-    let isValid = true;
     const formData = new FormData(form);
+    const found: Partial<Record<FieldName, string>> = {};
 
-    const name = (formData.get("name") as string)?.trim() || "";
-    const email = (formData.get("email") as string)?.trim() || "";
-    const message = (formData.get("message") as string)?.trim() || "";
-
-    if (!name) {
-      setNameError(messages.required);
-      isValid = false;
-    } else {
-      setNameError("");
-    }
-
-    if (!email) {
-      setEmailError(messages.required);
-      isValid = false;
-    } else {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(email)) {
-        setEmailError(messages.invalidEmail);
-        isValid = false;
-      } else {
-        setEmailError("");
+    for (const field of [...fields, { name: "message" } as Field]) {
+      const value = String(formData.get(field.name) ?? "").trim();
+      if (!value) {
+        if (!field.optional) found[field.name] = messages.required;
+      } else if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        found[field.name] = messages.invalidEmail;
       }
     }
 
-    if (!message) {
-      setMessageError(messages.required);
-      isValid = false;
-    } else {
-      setMessageError("");
-    }
-
-    return isValid;
+    setErrors(found);
+    return Object.keys(found).length === 0;
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-
-    // Reset errors
-    setNameError("");
-    setEmailError("");
-    setMessageError("");
 
     if (!validateForm(form)) {
       return;
@@ -166,7 +186,7 @@ export default function ContactForm({ locale = "en" }: Props) {
     try {
       const formData = new FormData(form);
       formData.append("access_key", accessKey);
-      formData.append("subject", "New contact from endtoendsolutions.dev");
+      formData.append("subject", SUBJECTS[variant]);
 
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -203,96 +223,76 @@ export default function ContactForm({ locale = "en" }: Props) {
     );
   }
 
+  const controlProps = (name: FieldName) => ({
+    id: `${formId}-${name}`,
+    name,
+    disabled: isDisabled,
+    placeholder: placeholders[name],
+    "aria-invalid": Boolean(errors[name]),
+    "aria-describedby": errors[name] ? `${formId}-${name}-error` : undefined,
+  });
+
+  const errorMessage = (name: FieldName) =>
+    errors[name] && (
+      <p id={`${formId}-${name}-error`} className="mt-1 text-xs text-danger" aria-live="polite">
+        {errors[name]}
+      </p>
+    );
+
   return (
     <form onSubmit={handleSubmit} className="grid gap-5" aria-describedby={statusId} noValidate>
       <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
 
-      <fieldset disabled={isDisabled}>
-        <legend className={labelClass}>{messages.topic}</legend>
-        <div className="mt-1.5 flex flex-wrap gap-x-6">
-          {TOPICS.map((topic, index) => (
-            <label key={topic} className="inline-flex items-center gap-2 py-1.5 text-sm text-ink">
-              <input
-                type="radio"
-                name="topic"
-                value={topic}
-                defaultChecked={index === 0}
-                className="h-4 w-4 shrink-0 appearance-none rounded-full border border-field bg-surface checked:border-5 checked:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              />
-              {messages.topics[topic]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {!isNeura && (
+        <fieldset disabled={isDisabled}>
+          <legend className={labelClass}>{messages.topic}</legend>
+          <div className="mt-1.5 flex flex-wrap gap-x-6">
+            {TOPICS.map((topic, index) => (
+              <label key={topic} className="inline-flex items-center gap-2 py-1.5 text-sm text-ink">
+                <input
+                  type="radio"
+                  name="topic"
+                  value={topic}
+                  defaultChecked={index === 0}
+                  className="h-4 w-4 shrink-0 appearance-none rounded-full border border-field bg-surface checked:border-5 checked:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                />
+                {messages.topics[topic]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor={nameId} className={labelClass}>
-            {messages.name}
-          </label>
-          <input
-            id={nameId}
-            name="name"
-            type="text"
-            autoComplete="name"
-            required
-            disabled={isDisabled}
-            placeholder={messages.namePlaceholder}
-            className={`mt-1.5 ${fieldClass}`}
-            aria-invalid={nameError ? "true" : "false"}
-            aria-describedby={nameError ? nameErrorId : undefined}
-          />
-          {nameError && (
-            <p id={nameErrorId} className="mt-1 text-xs text-danger" aria-live="polite">
-              {nameError}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor={emailId} className={labelClass}>
-            {messages.email}
-          </label>
-          <input
-            id={emailId}
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            disabled={isDisabled}
-            placeholder={messages.emailPlaceholder}
-            className={`mt-1.5 ${fieldClass}`}
-            aria-invalid={emailError ? "true" : "false"}
-            aria-describedby={emailError ? emailErrorId : undefined}
-          />
-          {emailError && (
-            <p id={emailErrorId} className="mt-1 text-xs text-danger" aria-live="polite">
-              {emailError}
-            </p>
-          )}
-        </div>
+        {fields.map((field) => (
+          <div key={field.name}>
+            <label htmlFor={`${formId}-${field.name}`} className={labelClass}>
+              {messages[field.name]}
+              {field.optional && ` ${messages.optional}`}
+            </label>
+            <input
+              {...controlProps(field.name)}
+              type={field.type ?? "text"}
+              autoComplete={field.autoComplete}
+              required={!field.optional}
+              className={`mt-1.5 ${fieldClass}`}
+            />
+            {errorMessage(field.name)}
+          </div>
+        ))}
       </div>
 
       <div>
-        <label htmlFor={messageId} className={labelClass}>
+        <label htmlFor={`${formId}-message`} className={labelClass}>
           {messages.message}
         </label>
         <textarea
-          id={messageId}
-          name="message"
-          rows={5}
+          {...controlProps("message")}
+          rows={isNeura ? 4 : 5}
           required
-          disabled={isDisabled}
-          placeholder={messages.messagePlaceholder}
           className={`mt-1.5 resize-y ${fieldClass}`}
-          aria-invalid={messageError ? "true" : "false"}
-          aria-describedby={messageError ? messageErrorId : undefined}
         />
-        {messageError && (
-          <p id={messageErrorId} className="mt-1 text-xs text-danger" aria-live="polite">
-            {messageError}
-          </p>
-        )}
+        {errorMessage("message")}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -304,11 +304,11 @@ export default function ContactForm({ locale = "en" }: Props) {
             "px-5 py-3 disabled:cursor-not-allowed disabled:opacity-60",
           )}
         >
-          {status === "sending" ? messages.sending : status === "success" ? messages.sent : messages.send}
+          {status === "sending" ? messages.sending : status === "success" ? messages.sent : isNeura ? messages.neuraSend : messages.send}
         </button>
 
         <p id={statusId} role="status" aria-live="polite" className="text-sm text-muted">
-          {status === "success" && messages.success}
+          {status === "success" && (isNeura ? messages.neuraSuccess : messages.success)}
           {status === "error" && messages.error}
           {status === "sending" && messages.sending}
           {status === "idle" && ""}

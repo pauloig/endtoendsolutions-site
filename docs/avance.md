@@ -7,11 +7,12 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `14f43e7`.
 - Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`), not deployed yet. Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
-- Not built: the Work page (link hidden) and Neura. One `[PLACEHOLDER]` marker remains: legal review.
+- Not built: the Work page (link hidden). One `[PLACEHOLDER]` marker remains: legal review.
 - Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done and pushed (`6ab8bdc`).
 - Redesign Phase 2 (LinkedIn) is closed on the drafting side: text in `docs/linkedin.md`, not pasted into the profile yet.
 - Redesign Phase 3 (palette, Plex Sans, motion foundation) is done on the local branch `redesign/phase-3`, not pushed.
-- Next: Phase 4 (Neura microsite).
+- Redesign Phase 4 (Neura microsite) is done on the local branch `redesign/phase-4`, not pushed.
+- Next: Phase 5 (Home redesign).
 
 ## Pending
 
@@ -23,6 +24,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 - Create the GA4 property and set its ID in the server `.env`; add the Search Console TXT record and submit the sitemap.
 - Deploy Phase 1, then paste `docs/linkedin.md` into LinkedIn (EN main profile, ES second language).
+- After deploying Phase 4: send one early-access request per language and check the subject `Neura early access`.
 - After deploying Phase 1: run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
@@ -32,7 +34,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Check whether the duplicated brand assets in `public/` and `public/brand/` are both referenced; remove the unused set.
 - Add a CSP.
 - On a first visit the cookie banner covers the hero CTA at 320×568 and 375×667 until the visitor answers it (not at 390×844); consider a more compact banner.
-- Add the form topic to the data listed in the privacy policy (Phase 4 already edits that text for the phone number).
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
@@ -42,6 +43,17 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 4: Neura microsite
+
+- `/neura/` and `/es/neura/` with the chat demo, early-access form, OG image per locale and `SoftwareApplication` JSON-LD. Neura is in the nav.
+- The wordmark next to the logo now shows from 640px, because the extra nav link did not fit on phones.
+- The privacy policy lists phone, business name and form topic, in both locales; its date is now 2026-12-25.
+- Plex 600 is preloaded: without it the demo shifted (CLS 0.11) on devices without Arial, such as Android.
+- Measured: Lighthouse mobile 100 in the four categories on both pages, LCP 1.1 s, CLS 0; `pnpm check` 0 errors; regression passes, now split into groups that can run in parallel.
+- Not run: a real submission (it uses the monthly Web3Forms quota).
+- Files: `src/components/` (NeuraPage, NeuraDemo, ContactForm, Header), `src/pages/neura.astro`, `src/pages/es/neura.astro`, `src/layouts/BaseLayout.astro`, `src/lib/` (structured-data, privacy-policy), `public/og/`, `scripts/regression.mjs`, `docs/`.
+- Next: Phase 5.
 
 ## 2026-12-25 · Redesign Phase 3: design and motion foundation
 

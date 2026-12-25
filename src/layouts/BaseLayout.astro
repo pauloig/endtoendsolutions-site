@@ -5,6 +5,7 @@ import { CONSENT_STORAGE_KEY, SITE_NAME } from "../lib/analytics";
 import soraWoff2 from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
 import { structuredData } from "../lib/structured-data";
 import plexWoff2 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
+import plexSemiboldWoff2 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url";
 import "../styles/global.css";
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
   hasTranslation?: boolean;
   /** Language of the page. */
   lang?: "en" | "es";
+  /** Extra JSON-LD node for pages about a product. */
+  schema?: "neura";
 }
 
 const {
@@ -32,6 +35,7 @@ const {
   noindex = false,
   hasTranslation = true,
   lang = "en",
+  schema,
 } = Astro.props;
 
 const resolvedOgImageAlt =
@@ -85,6 +89,13 @@ const ogLocales = { en: "en_US", es: "es_419" };
       type="font/woff2"
       crossorigin
     />
+    <link
+      rel="preload"
+      href={plexSemiboldWoff2}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
     {
       hasAlternates && (
@@ -134,7 +145,7 @@ const ogLocales = { en: "en_US", es: "es_419" };
         <script
           is:inline
           type="application/ld+json"
-          set:html={structuredData({ url: canonicalUrl.href, title, description, lang })}
+          set:html={structuredData({ url: canonicalUrl.href, title, description, lang, schema })}
         />
       )
     }

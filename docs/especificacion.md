@@ -98,7 +98,7 @@ host with `docker network create edge-net`.
 
 | Path | Responsibility |
 | :-- | :-- |
-| `src/layouts/BaseLayout.astro` | Document shell. Per-page `title`/`description` props, canonical, OG + Twitter cards, skip-link, preloads the two font `.woff2`, inline no-flash theme script, mounts GA + banner. |
+| `src/layouts/BaseLayout.astro` | Document shell. Per-page `title`/`description` props, canonical, OG + Twitter cards, skip-link, preloads the three font `.woff2`, inline no-flash theme script, mounts GA + banner. |
 | `src/components/GoogleAnalytics.astro` | **Defines `window.__e2eLoadGA` only** (typed in `src/env.d.ts`). Injects no Google script. ID read from env and regex-validated (`src/lib/analytics.ts`); missing or malformed (`G-XXXXXXX`) keeps it inert. |
 | `src/components/CookieBanner.astro` | Consent UI. Ships `hidden`; JS reveals it only when no decision is stored, so it can't flash for returning visitors and stays hidden without JS. Sole caller of `__e2eLoadGA`. |
 | `src/lib/analytics.ts` | Shared `CONSENT_STORAGE_KEY` (`e2e_analytics_consent`), `SITE_NAME`, `isValidMeasurementId`. Single source for both analytics components. |
@@ -106,11 +106,13 @@ host with `docker network create edge-net`.
 | `src/lib/motion.ts` | Motion values for the Web Animations API, mirroring `global.css`. |
 | `src/lib/privacy-policy.ts` | Privacy Policy copy per locale (`privacyPolicy.en` / `.es`): title, description, h1, updated date and structured sections (inline `strong`/`code`/`link` segments). |
 | `src/components/PrivacyPolicyContent.astro` | Locale-driven Privacy Policy body (`locale` prop) rendering `privacy-policy.ts` inside the `max-w-[65ch]` column. |
-| `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts topic (radio, `Project` preselected; the values sent are always English), name, email and message to Web3Forms with a hidden honeypot; shows a sent state. Without an access key at build time, renders a mailto fallback. |
+| `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts topic (radio, `Project` preselected; the values sent are always English), name, email and message to Web3Forms with a hidden honeypot; shows a sent state. `variant="neura"` swaps the topic for name, phone, optional email, business and message, with subject `Neura early access`. Without an access key at build time, renders a mailto fallback. |
+| `src/components/NeuraPage.astro` | Body of `/neura/` and `/es/neura/`; owns `#early-access` (form) and `#how-it-works`. |
+| `src/components/NeuraDemo.astro` | Chat-to-order demo, reusable. Messages sit at their final position; Web Animations play them when 40% is visible, pause off-screen, and stop at the final state under reduced motion. An inline script arms it before first paint. Assistive tech reads a hidden transcript. |
 | `src/components/Hero.astro` | Split hero (1.6fr/1fr). See "Home layout". |
 | `src/components/ServicesList.astro` | "Ways to work with me": three entry points plus a `secondary` row, as `ListRow`s. |
 | `src/components/SelectedWork.astro`, `src/components/HowIWork.astro` | Home sections built on `ListRow`: four generalized projects, and the four principles with a link to About. |
-| `src/lib/structured-data.ts` | JSON-LD `@graph` (Person, Organization, WebSite, WebPage) emitted by `BaseLayout` on every indexable page. |
+| `src/lib/structured-data.ts` | JSON-LD `@graph` (Person, Organization, WebSite, WebPage) emitted by `BaseLayout` on every indexable page; `schema="neura"` adds a `SoftwareApplication`. |
 | `src/components/ContactBand.astro` | Home gradient band: thin wrapper around `GradientBand` (`form` variant) holding the contact copy in EN/ES and the `#contact` anchor; the form goes in the slot. |
 | `src/components/Container.astro` | Page width/padding: `max-w-[1360px]`, `px-6 md:px-10 lg:px-14` (24/40/56px). Used by header, footer and every section so edges line up. |
 | `src/components/Heading.astro` | Sora headings: `as` (`h1`/`h2`/`h3`), `size` (`display`/`heading`/`subheading`), `tone` (`ink`/`white`). Used on every page. |
@@ -118,7 +120,7 @@ host with `docker network create edge-net`.
 | `src/components/GradientBand.astro` | The only gradient surface (`bg-brand-gradient-band`). `form` variant = copy + surface card slot, owns `#contact`; `cta` variant = copy + one link. `contentClass` narrows the panel (About uses `max-w-[65ch]`). |
 | `src/components/Header.astro` | Nav, language switcher, theme toggle. See "i18n" and "Theme". |
 | `src/components/Footer.astro` | Contact details, links. Takes `locale`. |
-| `src/pages/*.astro`, `src/pages/es/*.astro` | `index`, `about`, `privacy-policy` per locale; `404.astro` shared. Privacy pages are thin wrappers over `PrivacyPolicyContent`. |
+| `src/pages/*.astro`, `src/pages/es/*.astro` | `index`, `about`, `neura`, `privacy-policy` per locale; `404.astro` shared. Privacy pages are thin wrappers over `PrivacyPolicyContent`. |
 | `src/styles/global.css` | Tailwind 4 `@theme` tokens, self-hosted `@font-face`, the band gradient utility, motion tokens, header line, theme-toggle CSS. |
 | `scripts/regression.mjs` | `pnpm regression`: serves `dist/` with a static server and drives headless Chrome over CDP (no extra deps, needs `CHROME_BIN`). Asserts SEO tags, sitemap pairs, JSON-LD, CTA colours, About band width/edge, switcher paths, CTA above the fold, no horizontal overflow, form topics and no Google request before consent. Build with `PUBLIC_GA_MEASUREMENT_ID` and `PUBLIC_WEB3FORMS_ACCESS_KEY` set (any test value) to exercise the last two. |
 
@@ -169,8 +171,8 @@ GA firing before consent is the one bug that must not ship.
 - **Page background is always `paper`; only cards and form surfaces use
   `surface`.** Header, footer and every section sit on `paper`; the flow card,
   the contact form card and the cookie banner are the only raised surfaces.
-- The header wordmark text is hidden below 360px (`hidden min-[360px]:inline`)
-  so the nav fits at 320px without horizontal overflow; the logo mark remains.
+- The header wordmark text is hidden below 640px (`hidden sm:inline`)
+  so the nav fits on phones without horizontal overflow; the logo mark remains.
 - Everything except the contact form is `.astro` with no framework JS.
 
 ### Colour, theme and type
@@ -200,7 +202,7 @@ GA firing before consent is the one bug that must not ship.
   ≥ 3.7:1 light and 4.2:1 dark. All text/background pairs meet WCAG AA.
 - Fonts are self-hosted: `@fontsource-variable/sora` (headings, 500/700) and
   `@fontsource/ibm-plex-sans` (body, 400 and 600 only: use `font-semibold`,
-  not `font-medium`), Latin subset, `font-display: swap`, Sora and Plex 400
+  not `font-medium`), Latin subset, `font-display: swap`, all three
   preloaded in `BaseLayout.astro`. Never
   reintroduce a Google Fonts / CDN `<link>`.
 - Each font has an Arial-based fallback scaled to its measured metrics, so the
@@ -233,7 +235,7 @@ GA firing before consent is the one bug that must not ship.
   (`/about/`), so links, canonical, hreflang and sitemap match byte for byte.
 - `BaseLayout` uses `title` exactly as given. `x-default` is the English URL of
   the same page. `noindex` pages and `hasTranslation={false}` emit no alternates.
-- Header links: About exists in both locales (`/about/`, `/es/about/`). Work is
+- Header links: About exists in both locales (`/about/`, `/es/about/`), and so does Neura (`/neura/`, `/es/neura/`). Work is
   hidden until the page exists.
 - Both privacy pages are thin wrappers; copy lives in `privacy-policy.ts`.
   Keep both locales in sync when the legal text changes.

@@ -1,0 +1,23 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import NeuraPage from "../components/NeuraPage.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Neura: AI sales assistant for Messenger"
+  description="Neura answers your page's messages, builds orders and quotes shipping with your catalog's real prices. Built in Guatemala."
+  ogImage="/og/neura-en.png"
+  ogImageAlt="Neura, AI sales assistant for Messenger"
+  lang="en"
+  schema="neura"
+>
+  <Header locale="en" />
+
+  <main id="main">
+    <NeuraPage locale="en" />
+  </main>
+
+  <Footer locale="en" />
+</BaseLayout>

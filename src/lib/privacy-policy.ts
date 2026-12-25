@@ -33,7 +33,7 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
     description:
       "How End to End Solutions handles data on this site: Google Analytics traffic measurement, cookies, and contact form submissions.",
     h1: "Privacy Policy",
-    updated: "2026-10-04",
+    updated: "2026-12-25",
     lastUpdatedLabel: "Last updated",
     sections: [
       {
@@ -85,14 +85,14 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
             {
               kind: "text",
               value:
-                "If you submit the contact form we keep the name, email address and message you provide so that we can reply. This information is used only to answer your enquiry and is not sold or shared for marketing.",
+                "If you submit a form we keep what you enter in it so that we can reply: your name, email address, message and what it is about and, in the Neura early-access form, your phone number and the name of your page or business. This information is used only to answer your enquiry and is not sold or shared for marketing.",
             },
           ],
           [
             {
               kind: "text",
               value:
-                "Name, email and message are processed through Web3Forms (a third-party processor), forwarded by email, and used only to reply to your inquiry. They are retained only as long as necessary to handle your message or to comply with legal obligations.",
+                "These details are processed through Web3Forms (a third-party processor), forwarded by email, and used only to reply to your inquiry. They are retained only as long as necessary to handle your message or to comply with legal obligations.",
             },
           ],
         ],
@@ -141,7 +141,7 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
     description:
       "Cómo trata End to End Solutions los datos en este sitio: medición de tráfico con Google Analytics, cookies y envíos del formulario de contacto.",
     h1: "Política de privacidad",
-    updated: "2026-10-04",
+    updated: "2026-12-25",
     lastUpdatedLabel: "Última actualización",
     sections: [
       {
@@ -193,14 +193,14 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
             {
               kind: "text",
               value:
-                "Si envías el formulario de contacto, guardamos el nombre, la dirección de correo y el mensaje que proporcionas para poder responderte. Esta información se usa solo para atender tu consulta y no se vende ni se comparte con fines de marketing.",
+                "Si envías un formulario, guardamos lo que escribes en él para poder responderte: tu nombre, tu correo, tu mensaje y de qué se trata y, en el formulario para probar Neura, tu teléfono y el nombre de tu página o negocio. Esta información se usa solo para atender tu consulta y no se vende ni se comparte con fines de marketing.",
             },
           ],
           [
             {
               kind: "text",
               value:
-                "El nombre, el correo y el mensaje se procesan a través de Web3Forms (un proveedor externo), se reenvían por correo electrónico y se usan solo para responder a tu consulta. Se conservan únicamente el tiempo necesario para gestionar tu mensaje o para cumplir con obligaciones legales.",
+                "Estos datos se procesan a través de Web3Forms (un proveedor externo), se reenvían por correo electrónico y se usan solo para responder a tu consulta. Se conservan únicamente el tiempo necesario para gestionar tu mensaje o para cumplir con obligaciones legales.",
             },
           ],
         ],

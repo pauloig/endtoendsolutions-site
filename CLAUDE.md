@@ -17,7 +17,7 @@ Astro 7 site, EN at `/` and ES at `/es/`, live at `endtoendsolutions.dev`.
 | `pnpm dev` | **Returns immediately**: Astro 7 runs a background daemon. Don't wrap it in `&`/`nohup`. Manage it with `npx astro dev status` / `logs` / `stop`. |
 | `pnpm check` | `astro check`. Run before every commit. |
 | `pnpm build` | Static output to `dist/`. |
-| `pnpm regression` | After `pnpm build`: headless Chrome checks SEO tags, CTA colours and fold, overflow, switcher paths, form and consent. Needs `CHROME_BIN`. |
+| `pnpm regression` | After `pnpm build`: headless Chrome checks SEO tags, CTA colours and fold, overflow, switcher paths, form and consent. Needs `CHROME_BIN`. Pass group names (`layout`, `neura`...) to run only those. |
 | `pnpm preview` | Serves `dist/` (no nginx 404 handling). |
 | `docker compose -f docker-compose.prod.yml up --build` | Production image. Needs the external `edge-net` network. |
 
@@ -27,7 +27,7 @@ No database, nothing to migrate.
 
 ## Structure
 
-- `src/pages/` — EN pages; `src/pages/es/` — ES pages (Home, About, Privacy; 404 shared).
+- `src/pages/` — EN pages; `src/pages/es/` — ES pages (Home, About, Neura, Privacy; 404 shared).
 - `src/components/` — `.astro` components; `ContactForm.tsx` is the only React island.
 - `src/lib/` — `analytics.ts` (consent key), `buttons.ts` (button colours), `privacy-policy.ts` (legal copy per locale).
 - `src/styles/global.css` — Tailwind 4 `@theme` tokens, fonts, gradients.

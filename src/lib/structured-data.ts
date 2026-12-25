@@ -10,9 +10,21 @@ interface PageData {
   title: string;
   description: string;
   lang: "en" | "es";
+  schema?: "neura";
 }
 
-export function structuredData({ url, title, description, lang }: PageData): string {
+export function structuredData({ url, title, description, lang, schema }: PageData): string {
+  const software = {
+    "@type": "SoftwareApplication",
+    "@id": `${SITE_URL}/#neura`,
+    name: "Neura",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    url,
+    description,
+    author: { "@id": PERSON_ID },
+  };
+
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -57,6 +69,7 @@ export function structuredData({ url, title, description, lang }: PageData): str
         inLanguage: lang,
         isPartOf: { "@id": WEBSITE_ID },
       },
+      ...(schema === "neura" ? [software] : []),
     ],
   };
 

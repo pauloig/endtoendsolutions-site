@@ -1,0 +1,347 @@
+---
+import ContactForm from "./ContactForm";
+import Container from "./Container.astro";
+import GradientBand from "./GradientBand.astro";
+import Heading from "./Heading.astro";
+import ListRow from "./ListRow.astro";
+import NeuraDemo from "./NeuraDemo.astro";
+import { buttonClass } from "../lib/buttons";
+
+interface Props {
+  locale?: "en" | "es";
+}
+
+const { locale = "en" } = Astro.props;
+
+const repo = "https://github.com/pauloig/neura-showcase";
+
+const content = {
+  en: {
+    badge: "MVP ready",
+    h1: "Your page keeps selling after you log off.",
+    sub: "Neura answers your Messenger chats the way your best salesperson would: it handles questions, recommends products, builds the order, quotes shipping and leaves it ready to ship.",
+    cta: "Request early access",
+    howLink: "See how it works",
+    problem: {
+      heading: "Customers don't wait",
+      text: "A customer asks about price and shipping at 11 p.m. If nobody answers, by morning they've bought somewhere else. Neura replies right away, with your catalog and your rates.",
+    },
+    how: {
+      heading: "How it works",
+      steps: [
+        "A customer messages your page, often straight from an ad.",
+        "Neura checks your catalog, prices and shipping rates.",
+        "It answers, recommends and builds the order, and confirms only when the customer agrees.",
+        "Your team gets the order on the board, ready to pack, with a Telegram alert.",
+      ],
+    },
+    what: {
+      heading: "What it does",
+      groups: [
+        {
+          title: "Sell",
+          items: [
+            "Answers questions about products, prices, variants, shipping, payments and hours.",
+            "Recommends from what the customer needs.",
+            "Recognizes a product from a photo and knows which one the customer saw in an ad.",
+            "Handles variants, bundles and offers, with stock per variant.",
+          ],
+        },
+        {
+          title: "Organize",
+          items: [
+            "A board with stages, labels and rules.",
+            "Remembers returning customers, their phone numbers, addresses and purchase history.",
+            "Imports your Meta ads and links them to your products.",
+            "Alerts your team on Telegram and sends you a daily summary.",
+          ],
+        },
+        {
+          title: "Get paid",
+          items: [
+            "An order queue with packing sheet, label and statuses, failed deliveries and returns.",
+            "Tracks each order through delivery, payment collection and the courier's deposit.",
+          ],
+        },
+      ],
+    },
+    trust: {
+      heading: "Why you can trust it",
+      rows: [
+        {
+          title: "It doesn't make up prices.",
+          text: "Prices, totals, variants and stock come from your database, and the system calculates the total.",
+        },
+        {
+          title: "Your team has the last word.",
+          text: "When someone on your team replies, Neura steps back in that conversation.",
+        },
+        {
+          title: "It fits how you sell.",
+          text: "Catalog, tone, hours and stages are set up from the web, no code needed.",
+        },
+        {
+          title: "AI costs stay in check.",
+          text: "Each page has a daily spending limit, and the system checks every amount before an order is confirmed.",
+        },
+      ],
+    },
+    faq: {
+      heading: "Questions sellers ask",
+      rows: [
+        {
+          title: "Do I need to know tech?",
+          text: "No. Your catalog, prices and shipping rates are set up from the web.",
+        },
+        {
+          title: "Does it work with my current page?",
+          text: "Yes. Neura connects to your Facebook page and answers its Messenger chats.",
+        },
+        {
+          title: "How much does it cost?",
+          text: "There's no public price yet. Write to me and I'll tell you how it would work for your business.",
+        },
+      ],
+    },
+    form: {
+      heading: "Try Neura on your page",
+      text: "Tell me what you sell and where your customers message you. I'll let you know when there's room to try it.",
+    },
+    built: {
+      heading: "How it's built",
+      text: "Meta sends each message to a webhook. An orchestrator loads that page's catalog, the conversation and the open order, calls the AI model with tools that query the database, and replies. Alerts and board updates go out through an outbox with retries. FastAPI, PostgreSQL, React and TypeScript; each page chooses Claude or Gemini. 479 backend tests and 102 web tests.",
+      link: "See the public repo",
+    },
+    madeIn: "Made in Guatemala by Paulo Ismalej.",
+    home: "/",
+  },
+  es: {
+    badge: "MVP listo",
+    h1: "Tu página sigue vendiendo aunque tú ya hayas cerrado.",
+    sub: "Neura contesta tus mensajes de Messenger como lo haría tu mejor vendedor: resuelve dudas, recomienda, arma el pedido, cotiza el envío y te lo deja listo para despachar.",
+    cta: "Quiero probar Neura",
+    howLink: "Ver cómo funciona",
+    problem: {
+      heading: "Tus clientes no esperan",
+      text: "Un cliente escribe a las 11 de la noche para preguntar precio y envío. Si nadie le contesta, en la mañana ya le compró a otro. Neura responde en el momento, con tu catálogo y tus tarifas.",
+    },
+    how: {
+      heading: "Cómo funciona",
+      steps: [
+        "El cliente le escribe a tu página, muchas veces desde un anuncio.",
+        "Neura revisa tu catálogo, tus precios y tus tarifas de envío.",
+        "Responde, recomienda y arma el pedido, y lo confirma solo cuando el cliente acepta.",
+        "Tu equipo recibe el pedido en el tablero, listo para empacar, con un aviso en Telegram.",
+      ],
+    },
+    what: {
+      heading: "Qué hace",
+      groups: [
+        {
+          title: "Vender",
+          items: [
+            "Responde sobre productos, precios, variantes, envíos, pagos y horarios.",
+            "Recomienda según lo que el cliente necesita.",
+            "Reconoce un producto por foto y sabe cuál vio el cliente en el anuncio.",
+            "Maneja variantes, combos y ofertas con existencias por variante.",
+          ],
+        },
+        {
+          title: "Organizar",
+          items: [
+            "Tablero con etapas, etiquetas y reglas.",
+            "Recuerda a los clientes que regresan, sus teléfonos, direcciones e historial de compras.",
+            "Importa tus anuncios de Meta y los asocia a tus productos.",
+            "Avisa a tu equipo por Telegram y cada día te manda un resumen.",
+          ],
+        },
+        {
+          title: "Cobrar",
+          items: [
+            "Cola de pedidos con hoja de preparación, etiqueta y estados, entregas fallidas y devoluciones.",
+            "Sigue cada pedido hasta que se entrega, se cobra y la empresa de envíos te deposita.",
+          ],
+        },
+      ],
+    },
+    trust: {
+      heading: "Por qué puedes confiar en Neura",
+      rows: [
+        {
+          title: "No inventa precios.",
+          text: "Precios, totales, variantes y existencias salen de tu base de datos, y el total lo calcula el sistema.",
+        },
+        {
+          title: "Tu equipo tiene la última palabra.",
+          text: "Si alguien de tu equipo responde, Neura se hace a un lado en esa conversación.",
+        },
+        {
+          title: "Se ajusta a tu negocio.",
+          text: "Catálogo, tono, horarios y etapas se configuran desde la web, sin tocar código.",
+        },
+        {
+          title: "El gasto de IA no se dispara.",
+          text: "Cada página tiene un límite diario, y antes de confirmar un pedido el sistema revisa cada monto.",
+        },
+      ],
+    },
+    faq: {
+      heading: "Preguntas frecuentes",
+      rows: [
+        {
+          title: "¿Necesito saber de tecnología?",
+          text: "No. Tu catálogo, tus precios y tus envíos se configuran desde la web.",
+        },
+        {
+          title: "¿Funciona con mi página actual?",
+          text: "Sí. Neura se conecta a tu página de Facebook y atiende sus mensajes de Messenger.",
+        },
+        {
+          title: "¿Cuánto cuesta?",
+          text: "Todavía no hay precio público. Escríbeme y te cuento cómo funcionaría para tu negocio.",
+        },
+      ],
+    },
+    form: {
+      heading: "Prueba Neura en tu página",
+      text: "Cuéntame qué vendes y por dónde te escriben tus clientes. Te aviso cuando haya cupo para probarlo.",
+    },
+    built: {
+      heading: "Cómo está construido",
+      text: "Meta envía cada mensaje a un webhook. Un orquestador carga el catálogo, la conversación y el pedido de esa página, llama al modelo de IA con herramientas que consultan la base de datos y responde. Las alertas y los cambios en el tablero salen por una cola con reintentos. FastAPI, PostgreSQL, React y TypeScript; cada página elige Claude o Gemini. 479 pruebas en el backend y 102 en la web.",
+      link: "Ver el repositorio público",
+    },
+    madeIn: "Hecho en Guatemala por Paulo Ismalej.",
+    home: "/es/",
+  },
+};
+
+const c = content[locale];
+const linkClass =
+  "inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink";
+---
+
+<section class="border-b border-line">
+  <Container class="pt-8 pb-10 sm:pt-14 sm:pb-16">
+    <div class="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+      <div>
+        <p
+          class="w-fit rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-ink"
+        >
+          {c.badge}
+        </p>
+        <Heading
+          as="h1"
+          size="display"
+          class="mt-3 max-w-[20ch] leading-tight text-balance lg:text-5xl"
+        >
+          {c.h1}
+        </Heading>
+        <p class="mt-4 max-w-[60ch] text-base leading-relaxed text-pretty text-muted sm:text-lg">
+          {c.sub}
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href="#early-access" class={buttonClass("primary", "px-5 py-3")}>
+            {c.cta}
+          </a>
+          <a href="#how-it-works" class={linkClass}>{c.howLink}</a>
+        </div>
+      </div>
+      <NeuraDemo locale={locale} />
+    </div>
+  </Container>
+</section>
+
+<section class="border-b border-line">
+  <Container class="py-14 sm:py-16">
+    <Heading>{c.problem.heading}</Heading>
+    <p class="mt-3 max-w-[65ch] leading-relaxed text-muted">{c.problem.text}</p>
+  </Container>
+</section>
+
+<section id="how-it-works" class="scroll-mt-16 border-b border-line">
+  <Container class="py-14 sm:py-16">
+    <Heading>{c.how.heading}</Heading>
+    <ol class="mt-8 grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        c.how.steps.map((step, index) => (
+          <li class="flex gap-3">
+            <span
+              aria-hidden="true"
+              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-ink"
+            >
+              {index + 1}
+            </span>
+            <p class="pt-0.5 text-sm leading-relaxed text-ink">{step}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Container>
+</section>
+
+<section class="border-b border-line">
+  <Container class="py-14 sm:py-16">
+    <Heading>{c.what.heading}</Heading>
+    <div class="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-3">
+      {
+        c.what.groups.map((group) => (
+          <div>
+            <Heading as="h3" size="subheading">
+              {group.title}
+            </Heading>
+            <ul class="mt-3">
+              {group.items.map((item) => (
+                <li class="border-t border-line py-3 text-sm leading-relaxed text-muted">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </Container>
+</section>
+
+{
+  [c.trust, c.faq].map((section) => (
+    <section class="border-b border-line">
+      <Container class="py-14 sm:py-16">
+        <Heading>{section.heading}</Heading>
+        <ul class="mt-8 grid gap-x-12 lg:grid-cols-2">
+          {section.rows.map((row) => (
+            <ListRow title={row.title} innerClass="lg:grid-cols-1 lg:gap-2">
+              {row.text}
+            </ListRow>
+          ))}
+        </ul>
+      </Container>
+    </section>
+  ))
+}
+
+<GradientBand
+  id="early-access"
+  variant="form"
+  heading={c.form.heading}
+  paragraph={c.form.text}
+>
+  <ContactForm locale={locale} variant="neura" client:visible />
+</GradientBand>
+
+<section class="border-t border-line">
+  <Container class="py-14 sm:py-16">
+    <Heading>{c.built.heading}</Heading>
+    <p class="mt-3 max-w-[65ch] leading-relaxed text-muted">{c.built.text}</p>
+    <a href={repo} class:list={["mt-4", linkClass]}>{c.built.link}</a>
+    <p class="mt-10 text-sm text-muted">
+      <a
+        href={c.home}
+        class="underline underline-offset-4 transition-colors hover:text-accent"
+      >
+        {c.madeIn}
+      </a>
+    </p>
+  </Container>
+</section>
