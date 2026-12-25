@@ -14,6 +14,7 @@ const content = {
     heading: "Twenty years in systems that couldn't fail",
     intro:
       "Banking, a national civil registry, payments across four Latin American countries, SAP integrations and industrial logistics. Client names stay private. The work doesn't have to.",
+    link: { label: "See the case studies", href: "/work/" },
     projects: [
       {
         title: "Payments APIs in four countries",
@@ -41,6 +42,7 @@ const content = {
     heading: "Veinte años en sistemas que no se podían caer",
     intro:
       "Banca, un registro civil nacional, pagos en cuatro países de América Latina, integraciones con SAP y logística industrial. Los nombres de los clientes son confidenciales; lo que construí, no.",
+    link: { label: "Ver los casos", href: "/es/work/" },
     projects: [
       {
         title: "APIs de pagos en cuatro países",
@@ -85,5 +87,12 @@ const c = content[locale];
         ))
       }
     </ul>
+
+    <a
+      href={c.link.href}
+      class="mt-4 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
+    >
+      {c.link.label}
+    </a>
   </Container>
 </section>

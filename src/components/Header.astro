@@ -12,12 +12,12 @@ const navItems = {
   en: [
     { label: "About", href: "/about/" },
     { label: "Neura", href: "/neura/" },
-    { label: "Work", href: "/work/", hidden: true },
+    { label: "Work", href: "/work/" },
   ],
   es: [
     { label: "Sobre mí", href: "/es/about/" },
     { label: "Neura", href: "/es/neura/" },
-    { label: "Trabajo", href: "/es/work/", hidden: true },
+    { label: "Trabajo", href: "/es/work/" },
   ],
 };
 
@@ -62,6 +62,7 @@ const logoAlt =
     ? "End to End Solutions — socio técnico senior para productos web"
     : "End to End Solutions";
 const navLabel = locale === "es" ? "Principal" : "Main";
+const menuLabel = locale === "es" ? "Menú" : "Menu";
 ---
 
 <header
@@ -80,31 +81,58 @@ const navLabel = locale === "es" ? "Principal" : "Main";
       </span>
     </a>
 
-    <nav aria-label={navLabel}>
+    <nav aria-label={navLabel} class="relative">
       <ul class="flex items-center gap-1 sm:gap-2">
+        <li class="sm:hidden">
+          <details id="site-menu">
+            <summary
+              class="flex h-8 cursor-pointer list-none items-center rounded-md border border-field px-2.5 text-xs font-semibold text-ink transition-colors hover:bg-paper [&::-webkit-details-marker]:hidden"
+            >
+              {menuLabel}
+            </summary>
+            <ul class="absolute top-full right-0 mt-3 w-48 rounded-lg border border-line bg-surface p-2 shadow-lg">
+              {
+                items.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      aria-current={pathname === item.href ? "page" : undefined}
+                      class:list={[
+                        "block rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-paper",
+                        pathname === item.href
+                          ? "font-semibold text-ink"
+                          : "text-muted hover:text-ink",
+                      ]}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </details>
+        </li>
         {
-          items
-            .filter((item) => !("hidden" in item && item.hidden))
-            .map((item) => {
-              const isCurrent = pathname === item.href;
+          items.map((item) => {
+            const isCurrent = pathname === item.href;
 
-              return (
-                <li>
-                  <a
-                    href={item.href}
-                    aria-current={isCurrent ? "page" : undefined}
-                    class:list={[
-                      "rounded-md px-2 py-1.5 text-sm transition-colors sm:px-3",
-                      isCurrent
-                        ? "font-semibold text-ink"
-                        : "text-muted hover:text-ink",
-                    ]}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              );
-            })
+            return (
+              <li class="hidden sm:block">
+                <a
+                  href={item.href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  class:list={[
+                    "rounded-md px-2 py-1.5 text-sm transition-colors sm:px-3",
+                    isCurrent
+                      ? "font-semibold text-ink"
+                      : "text-muted hover:text-ink",
+                  ]}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })
         }
         <li>
           <a
@@ -159,7 +187,7 @@ const navLabel = locale === "es" ? "Principal" : "Main";
             </svg>
           </button>
         </li>
-        <li class="ml-1 hidden md:block">
+        <li class="ml-1 hidden lg:block">
           <a href={contact.href} class={buttonClass("primary", "px-4 py-2")}>
             {contact.label}
           </a>
@@ -208,6 +236,24 @@ const navLabel = locale === "es" ? "Principal" : "Main";
   }
 
   setupThemeToggle();
+
+  function setupMenu() {
+    const menu = document.getElementById("site-menu");
+    if (!(menu instanceof HTMLDetailsElement)) return;
+
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    });
+  }
+
+  setupMenu();
 
   // Keep the current in-page anchor when switching language, so a visitor
   // reading e.g. /about#how-i-work lands on the same section in the other

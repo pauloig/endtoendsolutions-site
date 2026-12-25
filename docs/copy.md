@@ -36,6 +36,7 @@ Intro: Banking, a national civil registry, payments across four Latin American c
 - Payment grouping for SAP: A .NET 8 API on Oracle that groups an industrial company's payments before they reach SAP, with React screens for the team.
 - A national civil registry: Led a team of eight developers on a government platform deployed to more than 400 branches.
 - Payroll and time tracking: Payroll and time-tracking systems for US clients, built with Django, PostgreSQL and Docker.
+Link: See the case studies
 
 ### Neura
 H2: Neura, my own product
@@ -102,6 +103,7 @@ Intro: Banca, un registro civil nacional, pagos en cuatro países de América La
 - Agrupación de pagos hacia SAP: Una API en .NET 8 sobre Oracle que agrupa los pagos de una empresa industrial antes de enviarlos a SAP, con pantallas en React para el equipo.
 - Un registro civil nacional: Lideré a ocho desarrolladores en una plataforma de gobierno implementada en más de 400 sedes.
 - Planillas y control de horas: Sistemas de planilla y control de horas para clientes en Estados Unidos, con Django, PostgreSQL y Docker.
+Enlace: Ver los casos
 
 ### Neura
 H2: Neura, mi propio producto
@@ -135,8 +137,9 @@ Campos: Nombre, Correo electrónico, Mensaje
 Botón: Enviar mensaje
 
 ## Navigation
-EN: About, Neura, Work (hidden until it exists), header button Start a conversation
-ES: Sobre mí, Neura, Trabajo (oculto hasta que exista), botón Hablemos de tu proyecto
+EN: About, Neura, Work, header button Start a conversation
+ES: Sobre mí, Neura, Trabajo, botón Hablemos de tu proyecto
+Phone menu button: Menu / Menú
 
 ## Language suggestion bar
 Shown in the language it offers, only after the cookie choice.
@@ -185,7 +188,7 @@ Botón: Quiero probar Neura
 Éxito: Listo, recibí tu solicitud. Te escribo en un máximo de dos días hábiles.
 
 H2: Cómo está construido
-Texto: Meta envía cada mensaje a un webhook. Un orquestador carga el catálogo, la conversación y el pedido de esa página, llama al modelo de IA con herramientas que consultan la base de datos y responde. Las alertas y los cambios en el tablero salen por una cola con reintentos. FastAPI, PostgreSQL, React y TypeScript; cada página elige Claude o Gemini. 479 pruebas en el backend y 102 en la web.
+Texto: Meta envía cada mensaje a un webhook. Un orquestador carga el catálogo, la conversación y el pedido de esa página, llama al modelo de IA con herramientas que consultan la base de datos y responde. Las alertas y los cambios en el tablero salen por una cola con reintentos. FastAPI, PostgreSQL, React y TypeScript; cada página elige Claude o Gemini. Más de 650 pruebas en el backend y más de 100 en la web.
 Enlace: Ver el repositorio público (github.com/pauloig/neura-showcase)
 Pie: Hecho en Guatemala por Paulo Ismalej.
 
@@ -231,9 +234,71 @@ Button: Request early access
 Success: Got it, your request is in. I'll reply within two business days.
 
 H2: How it's built
-Text: Meta sends each message to a webhook. An orchestrator loads that page's catalog, the conversation and the open order, calls the AI model with tools that query the database, and replies. Alerts and board updates go out through an outbox with retries. FastAPI, PostgreSQL, React and TypeScript; each page chooses Claude or Gemini. 479 backend tests and 102 web tests.
+Text: Meta sends each message to a webhook. An orchestrator loads that page's catalog, the conversation and the open order, calls the AI model with tools that query the database, and replies. Alerts and board updates go out through an outbox with retries. FastAPI, PostgreSQL, React and TypeScript; each page chooses Claude or Gemini. 650+ backend tests and 100+ web tests.
 Link: See the public repo (github.com/pauloig/neura-showcase)
 Footer: Made in Guatemala by Paulo Ismalej.
+
+## Work — EN (/work)
+Title: Work: case studies by Paulo Ismalej
+Description: Case studies of systems I've designed, built and deployed: the problem, the decisions and the result.
+H1: Work, explained from the inside
+Intro: What the problem was, what I decided and why, and how it turned out.
+Case card: title and first line of the case. Link: Read the case
+Closing band: same as About.
+
+## Work — ES (/es/work)
+Title: Trabajo: casos de Paulo Ismalej
+Description: Casos de sistemas que diseñé, construí y puse en producción: el problema, las decisiones y el resultado.
+H1: Mi trabajo, explicado por dentro
+Intro: Cuál era el problema, qué decidí y por qué, y cómo quedó.
+Tarjeta: título y primera línea del caso. Enlace: Leer el caso
+Banda final: la misma de Sobre mí.
+
+## Neura case — EN (/work/neura)
+Title: Case study: Neura, an AI sales assistant
+Description: How I built an AI sales assistant for Messenger that never makes up a price: the problem, the key decisions and the result.
+H1: Neura: an AI sales assistant that never makes up a price
+Sub: My own product. MVP ready, tested with a real Facebook page.
+
+H2: Problem
+Text: Small shops that sell on Messenger lose sales when nobody can reply fast enough, and a generic chatbot might invent a price or a total, which is the one thing a seller can't afford.
+
+H2: Solution
+Text: Neura works like a good salesperson. It answers questions, recommends products, builds the order, quotes shipping by department and municipality, and confirms only once the customer agrees. Then it hands everything to the team on a kanban board, with Telegram alerts.
+
+H2: Decisions
+- Prices, stock and totals come only from tools that query the database. The server does the math, never the model.
+- When a person replies from Meta Business Suite or the dashboard, Neura steps back in that conversation.
+- Multi-page from day one: catalog, tone, hours and AI models are set per page from the web, with no code changes.
+- The AI provider is swappable per page, with Claude and Gemini supported today.
+
+H2: Result
+Text: A fully async FastAPI and PostgreSQL backend with 650+ tests, and a React and TypeScript dashboard with 100+. It runs as two containers, the app and the database.
+Link: See how Neura works
+Closing band: same as About.
+
+## Neura case — ES (/es/work/neura)
+Title: Caso: Neura, asistente de ventas con IA
+Description: Cómo construí un asistente de ventas con IA para Messenger que no inventa precios: el problema, las decisiones y el resultado.
+H1: Neura: un asistente de ventas con IA que no inventa precios
+Sub: Producto propio. MVP listo, probado con una página real de Facebook.
+
+H2: Problema
+Texto: Las tiendas pequeñas que venden por Messenger pierden ventas porque nadie alcanza a responder a tiempo, y un chatbot genérico puede inventar un precio o un total, que es justo lo que no se puede permitir.
+
+H2: Solución
+Texto: Neura atiende como un buen vendedor: resuelve dudas, recomienda, arma el pedido, cotiza el envío por departamento y municipio, y lo confirma solo cuando el cliente acepta. Después le pasa todo al equipo en un tablero tipo kanban, con avisos por Telegram.
+
+H2: Decisiones
+- Precios, inventario y totales salen solo de herramientas que consultan la base de datos; el servidor calcula, el modelo no.
+- Si una persona responde desde Meta Business Suite o desde el tablero, Neura se calla en esa conversación.
+- Varias páginas desde el primer día: catálogo, tono, horarios y modelos de IA se configuran desde la web, sin tocar código.
+- El proveedor de IA se cambia por página: hoy funciona con Claude y con Gemini.
+
+H2: Resultado
+Texto: Un backend asíncrono en FastAPI y PostgreSQL con más de 650 pruebas, y un tablero en React y TypeScript con más de 100. Corre en dos contenedores: la app y la base de datos.
+Enlace: Ver cómo funciona Neura
+Banda final: la misma de Sobre mí.
 
 ## About
 Body: unchanged (current about.astro and es/about.astro).

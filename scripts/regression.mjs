@@ -9,7 +9,7 @@
  *   pnpm build && node scripts/regression.mjs
  *
  * Set CHROME_BIN if Chrome/Chromium is not on PATH. Pass group names to run
- * only those (seo, colors, links, layout, forms, stages, language,
+ * only those (seo, colors, links, header, layout, forms, stages, language,
  * neura), e.g. to run several at once: node scripts/regression.mjs layout
  *
  * Colours asserted:
@@ -236,7 +236,7 @@ const ctxEvaluate = async (ctx, expression) => {
 };
 
 const SITE = "https://endtoendsolutions.dev";
-const PAGES = ["/", "/about/", "/neura/", "/privacy-policy/"];
+const PAGES = ["/", "/about/", "/neura/", "/work/", "/work/neura/", "/privacy-policy/"];
 
 async function checkSeo() {
   console.log("SEO tags and sitemap");
@@ -278,7 +278,7 @@ async function checkLayout(ctx, base) {
   console.log("Hero CTA above the fold and no horizontal overflow");
   for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 900]]) {
     await ctx.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 });
-    for (const path of ["/", "/es/", "/about/", "/es/about/", "/neura/", "/es/neura/"]) {
+    for (const path of ["/", "/es/", "/about/", "/es/about/", "/neura/", "/es/neura/", "/work/", "/es/work/", "/work/neura/", "/es/work/neura/"]) {
       const loaded = ctx.once("Page.loadEventFired");
       await ctx.send("Page.navigate", { url: `${base}${path}` });
       await loaded;
@@ -286,9 +286,61 @@ async function checkLayout(ctx, base) {
         bottom: Math.round(document.querySelector('main a[href$="#contact"], main a[href="#early-access"]').getBoundingClientRect().bottom),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       }))`);
-      if (!path.includes("about")) check(box.bottom <= height, `${path} ${width}x${height}: CTA bottom at ${box.bottom}px`);
+      if (!/about|work/.test(path)) check(box.bottom <= height, `${path} ${width}x${height}: CTA bottom at ${box.bottom}px`);
       check(box.overflow <= 0, `${path} ${width}x${height}: overflow ${box.overflow}px`);
     }
+  }
+}
+
+async function checkHeader(ctx, base) {
+  console.log("Header fits on one line and phone menu");
+  for (const width of [320, 360, 375, 390, 639, 640, 768, 820, 1023, 1024, 1280]) {
+    await ctx.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: width < 768 });
+    for (const path of ["/work/", "/es/work/"]) {
+      const loaded = ctx.once("Page.loadEventFired");
+      await ctx.send("Page.navigate", { url: `${base}${path}` });
+      await loaded;
+      const header = await ctxEvaluate(ctx, `document.fonts.ready.then(() => {
+        const logo = document.querySelector('header img');
+        const lines = (e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          return new Set([...range.getClientRects()].map((b) => Math.round(b.top))).size;
+        };
+        const links = [...document.querySelectorAll('header nav a')].filter((a) => a.checkVisibility());
+        return {
+          split: links.filter((a) => lines(a) > 1).map((a) => a.textContent.trim()).join(', '),
+          links: links.length,
+          logo: Math.abs(logo.offsetWidth / logo.offsetHeight - logo.naturalWidth / logo.naturalHeight) < 0.1,
+          height: document.querySelector('header').offsetHeight,
+        };
+      })`);
+      const expected = width < 640 ? 1 : width < 1024 ? 4 : 5;
+      check(header.links === expected && !header.split, `${path} ${width}px: ${header.links} links, split: ${header.split || "none"}`);
+      check(header.logo && header.height <= 62, `${path} ${width}px: logo keeps its shape, header ${header.height}px`);
+    }
+  }
+
+  await ctx.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
+  for (const [path, expected] of [["/", "About, Neura, Work"], ["/es/", "Sobre mí, Neura, Trabajo"]]) {
+    const loaded = ctx.once("Page.loadEventFired");
+    await ctx.send("Page.navigate", { url: `${base}${path}` });
+    await loaded;
+    const menu = await ctxEvaluate(ctx, `(() => {
+      const menu = document.querySelector('#site-menu');
+      const summary = menu.querySelector('summary');
+      summary.click();
+      const links = [...menu.querySelectorAll('a')];
+      const inside = links.every((a) => { const b = a.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.height >= 40; });
+      const names = links.filter((a) => a.checkVisibility()).map((a) => a.textContent.trim()).join(', ');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      const escape = !menu.open && document.activeElement === summary;
+      summary.click();
+      document.querySelector('main').click();
+      return { names, inside, escape, outside: !menu.open };
+    })()`);
+    check(menu.names === expected && menu.inside, `${path} menu: ${menu.names}`);
+    check(menu.escape && menu.outside, `${path} menu closes with Escape and with a tap outside`);
   }
 }
 
@@ -516,6 +568,10 @@ async function main() {
         ["/es/about/", "/about/"],
         ["/neura/", "/es/neura/"],
         ["/es/neura/", "/neura/"],
+        ["/work/", "/es/work/"],
+        ["/es/work/", "/work/"],
+        ["/work/neura/", "/es/work/neura/"],
+        ["/es/work/neura/", "/work/neura/"],
         ["/privacy-policy/", "/es/privacy-policy/"],
         ["/es/privacy-policy/", "/privacy-policy/"],
       ];
@@ -528,6 +584,7 @@ async function main() {
       }
     }
 
+    if (runs("header")) await checkHeader(ctx, base);
     if (runs("layout")) await checkLayout(ctx, base);
     if (runs("forms")) await checkContactForm(ctx, base);
     if (runs("stages")) await checkStages(ctx, base);

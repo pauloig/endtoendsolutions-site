@@ -579,6 +579,8 @@ Commit: feat: redesigned Home with end-to-end line and Neura demo
 
 **Phase 6: Work page**
 
+Done on 2026-12-25 with Neura as the first case instead of the event platform; see `docs/especificacion.md`, "Decisions".
+
 ```text
 Goal: Publish the Work section with its first generalized case.
 Context: The first case is my event-confirmation and live-discount platform (NestJS, Prisma/PostgreSQL, React 19, TanStack Query, React Hook Form + Zod, shared discount engine as a pure function, 12 ADRs, Docker). It must be fully generalized: no original company name, logo, colours or data anywhere, including alt text, metadata and commit messages.

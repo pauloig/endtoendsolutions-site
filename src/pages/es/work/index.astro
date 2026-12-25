@@ -1,0 +1,20 @@
+---
+import Footer from "../../../components/Footer.astro";
+import Header from "../../../components/Header.astro";
+import WorkList from "../../../components/WorkList.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Trabajo: casos de Paulo Ismalej"
+  description="Casos de sistemas que diseñé, construí y puse en producción: el problema, las decisiones y el resultado."
+  lang="es"
+>
+  <Header locale="es" />
+
+  <main id="main" class="flex-1">
+    <WorkList locale="es" />
+  </main>
+
+  <Footer locale="es" />
+</BaseLayout>

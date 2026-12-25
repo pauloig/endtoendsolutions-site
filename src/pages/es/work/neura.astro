@@ -1,0 +1,22 @@
+---
+import Footer from "../../../components/Footer.astro";
+import Header from "../../../components/Header.astro";
+import NeuraCase from "../../../components/NeuraCase.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Caso: Neura, asistente de ventas con IA"
+  description="Cómo construí un asistente de ventas con IA para Messenger que no inventa precios: el problema, las decisiones y el resultado."
+  ogImage="/og/neura-es.png"
+  ogImageAlt="Neura, asistente de ventas con IA para Messenger"
+  lang="es"
+>
+  <Header locale="es" />
+
+  <main id="main" class="flex-1">
+    <NeuraCase locale="es" />
+  </main>
+
+  <Footer locale="es" />
+</BaseLayout>

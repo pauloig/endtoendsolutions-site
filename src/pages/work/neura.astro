@@ -1,0 +1,22 @@
+---
+import Footer from "../../components/Footer.astro";
+import Header from "../../components/Header.astro";
+import NeuraCase from "../../components/NeuraCase.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Case study: Neura, an AI sales assistant"
+  description="How I built an AI sales assistant for Messenger that never makes up a price: the problem, the key decisions and the result."
+  ogImage="/og/neura-en.png"
+  ogImageAlt="Neura, AI sales assistant for Messenger"
+  lang="en"
+>
+  <Header locale="en" />
+
+  <main id="main" class="flex-1">
+    <NeuraCase locale="en" />
+  </main>
+
+  <Footer locale="en" />
+</BaseLayout>

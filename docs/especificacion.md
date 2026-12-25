@@ -109,23 +109,25 @@ host with `docker network create edge-net`.
 | `src/components/PrivacyPolicyContent.astro` | Locale-driven Privacy Policy body (`locale` prop) rendering `privacy-policy.ts` inside the `max-w-[65ch]` column. |
 | `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts topic (radio, `Project` preselected; the values sent are always English), name, email and message to Web3Forms with a hidden honeypot; shows a sent state. `variant="neura"` swaps the topic for name, phone, optional email, business and message, with subject `Neura early access`. Without an access key at build time, renders a mailto fallback. |
 | `src/components/NeuraPage.astro` | Body of `/neura/` and `/es/neura/`; owns `#early-access` (form) and `#how-it-works`. |
+| `src/components/WorkList.astro` | Body of `/work/` and `/es/work/`: the list of cases. A new case is one entry per locale in `cases`. |
+| `src/components/NeuraCase.astro` | Body of `/work/neura/` and `/es/work/neura/`: problem, solution, decisions and result. |
 | `src/components/NeuraDemo.astro` | Chat-to-order demo, reusable. Messages sit at their final position; Web Animations play them when 40% is visible, pause off-screen, and stop at the final state under reduced motion. An inline script arms it before first paint. Assistive tech reads a hidden transcript. |
 | `src/components/Hero.astro` | Split hero (1.35fr/1fr). See "Home layout". |
 | `src/components/HeroStages.astro`, `src/components/StagesLine.astro` | Stage tabs with their list fallback, and the SVG line. The four segments share one length so labels follow the pen. |
 | `src/components/NeuraSection.astro` | Home section about Neura; reuses `NeuraDemo`. |
 | `src/components/ServicesList.astro` | "Ways to work with me": three entry points plus a `secondary` row, as `ListRow`s. |
-| `src/components/SelectedWork.astro`, `src/components/HowIWork.astro` | Home sections built on `ListRow`: four generalized projects, and the four principles with a link to About. |
+| `src/components/SelectedWork.astro`, `src/components/HowIWork.astro` | Home sections built on `ListRow`: four generalized projects with a link to `/work/`, and the four principles with a link to About. |
 | `src/lib/structured-data.ts` | JSON-LD `@graph` (Person, Organization, WebSite, WebPage) emitted by `BaseLayout` on every indexable page; `schema="neura"` adds a `SoftwareApplication`. |
 | `src/components/ContactBand.astro` | Home gradient band: thin wrapper around `GradientBand` (`form` variant) holding the contact copy in EN/ES and the `#contact` anchor; the form goes in the slot. |
 | `src/components/Container.astro` | Page width/padding: `max-w-[1360px]`, `px-6 md:px-10 lg:px-14` (24/40/56px). Used by header, footer and every section so edges line up. |
 | `src/components/Heading.astro` | Sora headings: `as` (`h1`/`h2`/`h3`), `size` (`display`/`heading`/`subheading`), `tone` (`ink`/`white`). Used on every page. |
 | `src/components/ListRow.astro` | Hairline row (`title` + slot description, optional `secondary`, `innerClass`). Home services and About "How I work". |
 | `src/components/GradientBand.astro` | The only gradient surface (`bg-brand-gradient-band`). `form` variant = copy + surface card slot, owns `#contact`; `cta` variant = copy + one link. `contentClass` narrows the panel (About uses `max-w-[65ch]`). |
-| `src/components/Header.astro` | Nav, language switcher, theme toggle. See "i18n" and "Theme". |
+| `src/components/Header.astro` | Nav (a `<details>` menu below 640px), language switcher, theme toggle. See "i18n" and "Theme". |
 | `src/components/Footer.astro` | Contact details, links. Takes `locale`. |
-| `src/pages/*.astro`, `src/pages/es/*.astro` | `index`, `about`, `neura`, `privacy-policy` per locale; `404.astro` shared. Privacy pages are thin wrappers over `PrivacyPolicyContent`. |
+| `src/pages/*.astro`, `src/pages/es/*.astro` | `index`, `about`, `neura`, `work/index`, `work/neura`, `privacy-policy` per locale; `404.astro` shared. Privacy pages are thin wrappers over `PrivacyPolicyContent`. |
 | `src/styles/global.css` | Tailwind 4 `@theme` tokens, self-hosted `@font-face`, the band gradient utility, motion tokens, header line, theme-toggle CSS. |
-| `scripts/regression.mjs` | `pnpm regression`: serves `dist/` with a static server and drives headless Chrome over CDP (no extra deps, needs `CHROME_BIN`). Asserts SEO tags, sitemap pairs, JSON-LD, CTA colours, About band width/edge, switcher paths, CTA above the fold, no horizontal overflow, form topics and no Google request before consent. Build with `PUBLIC_GA_MEASUREMENT_ID` and `PUBLIC_WEB3FORMS_ACCESS_KEY` set (any test value) to exercise the last two. |
+| `scripts/regression.mjs` | `pnpm regression`: serves `dist/` with a static server and drives headless Chrome over CDP (no extra deps, needs `CHROME_BIN`). Asserts SEO tags, sitemap pairs, JSON-LD, CTA colours, About band width/edge, switcher paths, CTA above the fold, no horizontal overflow, header on one line and phone menu, form topics and no Google request before consent. Build with `PUBLIC_GA_MEASUREMENT_ID` and `PUBLIC_WEB3FORMS_ACCESS_KEY` set (any test value) to exercise the last two. |
 
 ## Business and design rules
 
@@ -165,7 +167,7 @@ GA firing before consent is the one bug that must not ship.
     put the CTA past the fold at 320×568.
   - `pnpm regression` measures it; it does not account for the cookie banner.
 - Every contact button on the site says `Start a conversation` / `Hablemos de tu
-  proyecto`. The header one shows from 768px up.
+  proyecto`. The header one shows from 1024px up.
 
 ### Layout system
 
@@ -181,6 +183,8 @@ GA firing before consent is the one bug that must not ship.
   the contact form card and the cookie banner are the only raised surfaces.
 - The header wordmark text is hidden below 640px (`hidden sm:inline`)
   so the nav fits on phones without horizontal overflow; the logo mark remains.
+- Below 640px the nav links live in a `Menu` button (`<details id="site-menu">`);
+  it closes with Escape or a tap outside, and opens without JavaScript.
 - Everything except the contact form is `.astro` with no framework JS.
 
 ### Colour, theme and type
@@ -247,8 +251,8 @@ GA firing before consent is the one bug that must not ship.
   (`/about/`), so links, canonical, hreflang and sitemap match byte for byte.
 - `BaseLayout` uses `title` exactly as given. `x-default` is the English URL of
   the same page. `noindex` pages and `hasTranslation={false}` emit no alternates.
-- Header links: About exists in both locales (`/about/`, `/es/about/`), and so does Neura (`/neura/`, `/es/neura/`). Work is
-  hidden until the page exists.
+- Header links: About, Neura and Work, with the same slugs in both locales.
+- `/neura/` sells the product to shops; `/work/neura/` tells clients and recruiters how it was built. Keep their titles and H1s different.
 - Both privacy pages are thin wrappers; copy lives in `privacy-policy.ts`.
   Keep both locales in sync when the legal text changes.
 
@@ -313,6 +317,8 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-25 | ES Home title shortened to "Paulo Ismalej \| Ingeniero full-stack y arquitecto". | The original had 61 characters; the limit is under 60. |
 | 2026-12-25 | "Jade y obsidiana" palette, IBM Plex Sans instead of Inter, and shared motion tokens. | A look rooted in Guatemala instead of a template, and one motion language for later phases. |
 | 2026-12-25 | Wordmark blue darkened to `#1f6a9e` in light. | The logo's blue did not reach AA as small text. |
+| 2026-12-25 | Neura is the first case, at `/work/neura/`, instead of the event-confirmation platform. | Paulo's choice; it is a real product of his own, with nothing to anonymize. |
+| 2026-12-25 | Phone menu below 640px; header contact button from 1024px. | A third link did not fit: the logo shrank and "Sobre mí" split in two lines. |
 | 2026-12-25 | LinkedIn text lives in `docs/linkedin.md`; positions before 2022 stay unchanged on the profile. | Keeps the site and LinkedIn telling the same story, and gives later copy changes one place to update. |
 
 ## To confirm
@@ -320,5 +326,4 @@ brand assets (OG image, favicon, logo) together.
 - Whether production currently runs the latest commit (`14f43e7`) or an older build.
 - Whether GA and Web3Forms keys are set in the production build.
 - Legal review of the privacy policy and the cookie banner text.
-- Scope and content of the Work page.
 - Whether the duplicated brand assets in `public/` and `public/brand/` are both referenced.

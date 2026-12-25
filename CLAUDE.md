@@ -27,7 +27,7 @@ No database, nothing to migrate.
 
 ## Structure
 
-- `src/pages/` — EN pages; `src/pages/es/` — ES pages (Home, About, Neura, Privacy; 404 shared).
+- `src/pages/` — EN pages; `src/pages/es/` — ES pages (Home, About, Neura, Work, Privacy; 404 shared).
 - `src/components/` — `.astro` components; `ContactForm.tsx` is the only React island.
 - `src/lib/` — `analytics.ts` (consent key), `buttons.ts` (button colours), `privacy-policy.ts` (legal copy per locale).
 - `src/styles/global.css` — Tailwind 4 `@theme` tokens, fonts, gradients.

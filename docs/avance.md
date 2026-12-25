@@ -7,20 +7,20 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `14f43e7`.
 - Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`), not deployed yet. Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
-- Not built: the Work page (link hidden). One `[PLACEHOLDER]` marker remains: legal review.
+- One `[PLACEHOLDER]` marker remains: legal review.
 - Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done and pushed (`6ab8bdc`).
 - Redesign Phase 2 (LinkedIn) is closed on the drafting side: text in `docs/linkedin.md`, not pasted into the profile yet.
 - Redesign Phase 3 (palette, Plex Sans, motion foundation) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 4 (Neura microsite) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
-- Redesign Phase 7 (launch checks) is done except for the Work pages, and pushed to `main` (`6eaf453`), not deployed yet.
-- Next: Phase 6 (Work page) waits for Paulo's OK on the case text.
+- Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`), not deployed yet.
+- Redesign Phase 6 (Work) is done on branch `redesign/phase-6`, not merged, pushed or deployed. All redesign phases are now built.
+- Next: merge Phase 6 into `main`, then deploy.
 
 ## Pending
 
 **Paulo (content and decisions)**
 - Legal review of the privacy policy and the cookie banner text.
-- Scope and content of the Work page.
 - Decide whether the privacy policy should also list the functional browser storage: `e2e_theme`, `e2e_lang_hint` and `e2e_line_drawn`. They hold preferences and are never sent.
 - Confirm which commit production runs and whether the GA and Web3Forms keys are set in the production build.
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
@@ -32,7 +32,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 **Claude (technical, when approved)**
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
-- Build the Work page in EN and ES, then unhide the header link, link Selected work to it and add its pages to the regression.
+- More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
 - Update `README.md`: it still describes `nginx.prod.conf`, `nginx.local.conf`, `entrypoint.sh`, certbot, `favicon.svg` and `hello@example.com`, all removed or changed.
 - Check whether the duplicated brand assets in `public/` and `public/brand/` are both referenced; remove the unused set.
 - Add a CSP.
@@ -46,6 +46,16 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 6: Work pages with the Neura case
+
+- `/work/` and `/work/neura/` with their `/es/` pairs; text written by Paulo, saved in `docs/copy.md`. Selected work on Home links to the list.
+- Decision (Paulo): Neura is the first case instead of the event-confirmation platform.
+- Test counts now read "650+" and "100+" on the case and on the Neura page (Neura's log: 685 backend and 111 web).
+- The third nav link did not fit on phones or tablets: menu button below 640px, header contact button from 1024px.
+- Verified: `pnpm check` 0 errors, 13 pages, every regression group passes, including the new `header` group. Lighthouse not run on the new pages.
+- Files: `src/components/` (WorkList, NeuraCase, NeuraPage, Header, SelectedWork), `src/pages/work/`, `src/pages/es/work/`, `scripts/regression.mjs`, `docs/`, `CLAUDE.md`.
+- Next: merge, then deploy.
 
 ## 2026-12-25 · Redesign Phase 7: launch checks (without the Work pages)
 
