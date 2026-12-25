@@ -9,7 +9,8 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
 - Not built: the Work page (link hidden) and Neura. One `[PLACEHOLDER]` marker remains: legal review.
 - Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done and pushed (`6ab8bdc`).
-- Next: deploy Phase 1, then Phase 2 (LinkedIn, no code).
+- Redesign Phase 2 (LinkedIn) is closed on the drafting side: text in `docs/linkedin.md`, not pasted into the profile yet.
+- Next: deploy Phase 1, paste the LinkedIn text, then Phase 3 (design and motion foundation).
 
 ## Pending
 
@@ -20,6 +21,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
 - Create the GA4 property and set its ID in the server `.env`; add the Search Console TXT record and submit the sitemap.
+- Deploy Phase 1, then paste `docs/linkedin.md` into LinkedIn (EN main profile, ES second language).
 - After deploying Phase 1: run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
@@ -39,6 +41,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 2: LinkedIn alignment
+
+- Drafted headline, About and the End to End Solutions experience entry in EN and ES from `docs/copy.md` and the About page. No code changed.
+- Decision (Paulo): positions before 2022 stay as they are on LinkedIn.
+- Found: production still served the old Home title on this date, so Phase 1 was not deployed. The profile should change after the deploy, so both tell the same story.
+- Files: `docs/linkedin.md` (new), `docs/avance.md`.
+- Next: deploy Phase 1, paste the text, then Phase 3.
 
 ## 2026-12-25 · Redesign Phase 1: new copy, recruiter path and SEO basics
 

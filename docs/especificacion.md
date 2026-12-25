@@ -278,6 +278,7 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-25 | `trailingSlash: "always"`. | Keeps the canonical URLs already live, and nginx serves them with a 200. |
 | 2026-12-25 | `@astrojs/sitemap` for the sitemap. | Lists every page with its en/es pair without manual upkeep. |
 | 2026-12-25 | ES Home title shortened to "Paulo Ismalej \| Ingeniero full-stack y arquitecto". | The original had 61 characters; the limit is under 60. |
+| 2026-12-25 | LinkedIn text lives in `docs/linkedin.md`; positions before 2022 stay unchanged on the profile. | Keeps the site and LinkedIn telling the same story, and gives later copy changes one place to update. |
 
 ## To confirm
 
