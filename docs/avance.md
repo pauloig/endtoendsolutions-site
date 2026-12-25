@@ -14,8 +14,8 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 4 (Neura microsite) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`), not deployed yet.
-- Redesign Phase 6 (Work) is done on branch `redesign/phase-6`, not merged, pushed or deployed. All redesign phases are now built.
-- Next: merge Phase 6 into `main`, then deploy.
+- Redesign Phase 6 (Work) is done and pushed to `main`, not deployed yet. All redesign phases are now built.
+- Next: deploy, then the technical items in Pending.
 
 ## Pending
 
@@ -55,7 +55,7 @@ The most recent goes on top.
 - The third nav link did not fit on phones or tablets: menu button below 640px, header contact button from 1024px.
 - Verified: `pnpm check` 0 errors, 13 pages, every regression group passes, including the new `header` group. Lighthouse not run on the new pages.
 - Files: `src/components/` (WorkList, NeuraCase, NeuraPage, Header, SelectedWork), `src/pages/work/`, `src/pages/es/work/`, `scripts/regression.mjs`, `docs/`, `CLAUDE.md`.
-- Next: merge, then deploy.
+- Next: deploy.
 
 ## 2026-12-25 · Redesign Phase 7: launch checks (without the Work pages)
 
