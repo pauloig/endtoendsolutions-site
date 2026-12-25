@@ -1,5 +1,4 @@
 # robots.txt
-# [PLACEHOLDER: review before going to production]
 
 User-agent: *
 Allow: /

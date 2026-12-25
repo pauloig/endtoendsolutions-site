@@ -29,7 +29,7 @@ export interface PrivacyPolicyContent {
  */
 export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
   en: {
-    title: "[PLACEHOLDER: SEO title] Privacy Policy",
+    title: "Privacy Policy",
     description:
       "How End to End Solutions handles data on this site: Google Analytics traffic measurement, cookies, and contact form submissions.",
     h1: "Privacy Policy",
@@ -126,7 +126,6 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
         paragraphs: [
           [
             { kind: "text", value: "Questions about this policy: " },
-            // [PLACEHOLDER: final contact address]
             {
               kind: "link",
               href: "mailto:contact@endtoendsolutions.dev",
@@ -235,7 +234,6 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
         paragraphs: [
           [
             { kind: "text", value: "Preguntas sobre esta política: " },
-            // [PLACEHOLDER: final contact address]
             {
               kind: "link",
               href: "mailto:contacto@endtoendsolutions.dev",

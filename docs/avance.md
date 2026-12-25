@@ -6,19 +6,21 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 - Live in production at `endtoendsolutions.dev` behind `../edge-proxy`. Last verified build: commit `14f43e7` (2026-10-16), `pnpm check` 0 errors, 7 pages, `pnpm regression` 56/56.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form, light/dark theme, shared design system.
-- Not built: the Work page (link hidden). 19 `[PLACEHOLDER]` markers still need final copy.
+- Not built: the Work page (link hidden). Two `[PLACEHOLDER]` markers remain: legal review and sitemap line.
 - 2026-12-25: agent context migrated from opencode to Claude Code (`CLAUDE.md`, `docs/`, `.claude/settings.json`).
-- Next: decide the next phase (content placeholders, Work page or SEO hardening) with Paulo.
+- Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done locally; `main` is not pushed yet.
+- Next: push `main`, then Phase 1 (new copy and SEO on today's design).
 
 ## Pending
 
 **Paulo (content and decisions)**
-- Final copy for the `[PLACEHOLDER]` markers (`rg -n "PLACEHOLDER" src public`): hero eyebrow/headline/value proposition, contact section heading/text/response time/address, footer contact details and LinkedIn/portfolio link, SEO titles (privacy, 404), 404 tone, cookie banner and privacy legal review, final header links, `robots.txt` review.
+- Legal review of the privacy policy and the cookie banner text.
 - Scope and content of the Work page.
 - Confirm which commit production runs and whether the GA and Web3Forms keys are set in the production build.
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
 **Claude (technical, when approved)**
+- Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - Build the Work page in EN and ES, then unhide the header link.
 - Update `README.md`: it still describes `nginx.prod.conf`, `nginx.local.conf`, `entrypoint.sh`, certbot, `favicon.svg` and `hello@example.com`, all removed or changed.
 - Check whether the duplicated brand assets in `public/` and `public/brand/` are both referenced; remove the unused set.
@@ -31,6 +33,16 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 0: housekeeping
+
+- Merged `origin/docs/redesign-plan` (adds `docs/redesign-plan.md` and `docs/copy.md`), no conflicts.
+- Removed 17 of 19 `[PLACEHOLDER]` markers: Hero (3), Header (2), Footer (2), ContactBand (3), CookieBanner (1), `privacy-policy.ts` (3), `404.astro` (2), `robots.txt` (1). Kept the legal review one and the sitemap one.
+- Two of them were inside live titles; the EN privacy page and the 404 now read `Privacy Policy` and `Page not found` (plus the site suffix).
+- Decision: the plan's `AGENTS.md` instructions apply to `CLAUDE.md`, since `AGENTS.md` no longer exists.
+- Found: Tailwind scans `docs/`, so words in the new docs add a few unused rules to the CSS. No page uses them.
+- Files: the ones above, `CLAUDE.md`, `docs/especificacion.md`, `docs/avance.md`.
+- Next: push `main`, then Phase 1.
 
 ## 2026-12-25 · Onboarding to Claude Code
 

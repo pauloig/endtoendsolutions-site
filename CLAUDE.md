@@ -57,7 +57,9 @@ Module-by-module detail: `docs/especificacion.md` → "Modules".
 - Commits: Conventional Commits in English; types in use are `feat`, `fix`, `content`, `style`, `chore`, `docs`.
 - Components take a `locale` prop and keep their copy in a `content` dictionary. Keep EN and ES in sync; only wording differs, never structure.
 - Reuse `Container`, `Heading`, `ListRow`, `GradientBand` instead of re-styling. Widths change in `Container.astro`, not per section.
-- `[PLACEHOLDER: ...]` markers are deliberate deliverables. List them with `rg -n "PLACEHOLDER" src public`.
+- docs/copy.md is the source of truth for all page copy; copy changes start there.
+- docs/redesign-plan.md holds the redesign phases and their prompts; work one phase at a time.
+- `[PLACEHOLDER: ...]` markers flag work still open (`rg -n "PLACEHOLDER" src public`); remove one only when its item is done.
 - Browser tests must scroll to `#contact` before the form hydrates (`client:visible`).
 - Brand assets (`og-image.png`, `favicon.ico`, logo) are replaced together.
 

@@ -224,8 +224,9 @@ GA firing before consent is the one bug that must not ship.
 
 ### Content placeholders
 
-`[PLACEHOLDER: ...]` markers are intentional deliverables, not leftovers.
-`rg -n "PLACEHOLDER" src public` lists them. `public/og-image.png` (1200×630)
+`[PLACEHOLDER: ...]` markers flag work still open. Two remain: the legal review
+in `PrivacyPolicyContent.astro` and the sitemap line in `robots.txt`. Page copy
+comes from `docs/copy.md`. `public/og-image.png` (1200×630)
 and `favicon.ico` are generated placeholders, not hand-drawn art; replace the
 brand assets (OG image, favicon, logo) together.
 
@@ -270,11 +271,12 @@ brand assets (OG image, favicon, logo) together.
 | 2026-10-16 | All button colours from `src/lib/buttons.ts`; one CTA label at every width. | Duplicate labels and colour drift were real bugs. |
 | 2026-10-16 | Privacy copy centralised in `privacy-policy.ts`, rendered by `PrivacyPolicyContent`. | Both locales share structure; only wording differs. |
 | 2026-12-25 | Migrated agent context from opencode (`AGENTS.md`, `rules/project_context.md`) to Claude Code (`CLAUDE.md`, `docs/`, `.claude/settings.json`). | Align with the conventions used on this machine. |
+| 2026-12-25 | `docs/copy.md` is the source of truth for page copy; `docs/redesign-plan.md` holds the redesign phases. | One place to change copy, and one phase shipped at a time. |
 
 ## To confirm
 
 - Whether production currently runs the latest commit (`14f43e7`) or an older build.
 - Whether GA and Web3Forms keys are set in the production build.
-- Final copy for every `[PLACEHOLDER]` (hero, contact, legal, SEO titles).
+- Legal review of the privacy policy and the cookie banner text.
 - Scope and content of the Work page.
 - Whether the duplicated brand assets in `public/` and `public/brand/` are both referenced.
