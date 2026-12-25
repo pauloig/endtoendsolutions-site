@@ -10,10 +10,10 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Not built: the Work page (link hidden). One `[PLACEHOLDER]` marker remains: legal review.
 - Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done and pushed (`6ab8bdc`).
 - Redesign Phase 2 (LinkedIn) is closed on the drafting side: text in `docs/linkedin.md`, not pasted into the profile yet.
-- Redesign Phase 3 (palette, Plex Sans, motion foundation) is done on the local branch `redesign/phase-3`, not pushed.
-- Redesign Phase 4 (Neura microsite) is done on the local branch `redesign/phase-4`, not pushed.
-- Redesign Phase 5 (Home redesign) is done on the local branch `redesign/phase-5`, not pushed.
-- Redesign Phase 7 (launch checks) is done except for the Work pages, on the local branch `redesign/phase-7`, not pushed. It contains phases 2 to 5.
+- Redesign Phase 3 (palette, Plex Sans, motion foundation) is done and pushed to `main`, not deployed yet.
+- Redesign Phase 4 (Neura microsite) is done and pushed to `main`, not deployed yet.
+- Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
+- Redesign Phase 7 (launch checks) is done except for the Work pages, and pushed to `main` (`6eaf453`), not deployed yet.
 - Next: Phase 6 (Work page) waits for Paulo's OK on the case text.
 
 ## Pending
