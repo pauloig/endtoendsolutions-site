@@ -6,5 +6,4 @@ Allow: /
 # Internal pages that should not be indexed.
 Disallow: /404
 
-# [PLACEHOLDER: add the Sitemap line once sitemap.xml exists, for example by
-# installing @astrojs/sitemap.]
+Sitemap: https://endtoendsolutions.dev/sitemap-index.xml

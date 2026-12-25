@@ -18,70 +18,56 @@ const { locale = "en" } = Astro.props;
 
 const content = {
   en: {
-    heading: "How I can help",
-    positioning:
-      "Hands-on engineering and architecture for teams that need a senior perspective without committing to a permanent hire.",
-    intro: "Engagements start where the risk is highest and end when it is paid off.",
+    heading: "Ways to work with me",
+    intro: "Start wherever your project is today.",
     services: [
       {
-        title: "Full-stack development",
+        title: "Build it end to end",
         description:
-          "Feature work and product iteration end to end, from data model to interface, in the stack your project already uses.",
+          "From the first conversation to a deployed, documented system. Full-stack, in the stack you already use or the one that fits best.",
       },
       {
-        title: "Technical architecture & system design",
+        title: "Lead the architecture",
         description:
-          "Decisions that hold up as the product grows: boundaries, data flows, integrations and a pragmatic migration path.",
+          "Architecture and technical leadership for a team that already exists: boundaries, integrations, reviews and a migration path that holds up.",
       },
       {
-        title: "Fractional / interim technical leadership",
+        title: "Review and advise",
         description:
-          "Direction, reviews and mentoring for teams that need senior judgement without a full-time senior hire.",
+          "An outside read on a codebase, a design or a decision: the risks, the shortcuts and what to change first.",
       },
       {
-        title: "Code & architecture review",
-        description:
-          "An outside read on an existing codebase or proposal: risks, shortcuts and the changes worth making now.",
-      },
-      {
-        title: "Team augmentation",
+        title: "Extra hands for a launch",
         secondary: true,
         description:
-          "Extra senior capacity for a sprint or a launch window, working inside your team's rituals and tooling.",
+          "Senior capacity for a sprint or a launch window, inside your team's tools and rituals.",
       },
     ],
   },
   es: {
-    heading: "Cómo puedo ayudarte",
-    positioning:
-      "Ingeniería y arquitectura prácticas para equipos que necesitan criterio senior sin sumar un puesto fijo.",
-    intro: "Cada trabajo arranca donde el riesgo es mayor y termina cuando ese riesgo queda resuelto.",
+    heading: "Cómo podemos trabajar",
+    intro: "Empezamos donde está hoy tu proyecto.",
     services: [
       {
-        title: "Desarrollo full-stack",
+        title: "Construirlo de principio a fin",
         description:
-          "Funcionalidades e iteración de producto de punta a punta, del modelo de datos a la interfaz, sobre el stack que ya usa tu proyecto.",
+          "Desde la primera conversación hasta un sistema desplegado y documentado. Full-stack, con el stack que ya usas o con el que mejor encaje.",
       },
       {
-        title: "Arquitectura técnica y diseño de sistemas",
+        title: "Liderar la arquitectura",
         description:
-          "Decisiones que aguantan el crecimiento del producto: límites entre componentes, flujo de datos, integraciones y un plan de migración realista.",
+          "Arquitectura y liderazgo técnico para un equipo que ya existe: límites entre componentes, integraciones, revisiones y un plan de migración que aguante.",
       },
       {
-        title: "Liderazgo técnico parcial o interino",
+        title: "Revisar y asesorar",
         description:
-          "Dirección, revisiones y mentoría para equipos que necesitan criterio senior sin contratar a alguien de tiempo completo.",
+          "Una mirada externa a tu código, a un diseño o a una decisión: qué riesgos hay, qué atajos se tomaron y qué conviene cambiar primero.",
       },
       {
-        title: "Revisión de código y arquitectura",
-        description:
-          "Una mirada externa a tu código o a una propuesta: riesgos, atajos y qué conviene cambiar ahora.",
-      },
-      {
-        title: "Refuerzo de equipo",
+        title: "Refuerzo para un lanzamiento",
         secondary: true,
         description:
-          "Capacidad senior extra para un sprint o un lanzamiento, trabajando dentro de los rituales y herramientas de tu equipo.",
+          "Un desarrollador senior más para un sprint o una fecha clave, con las herramientas y la forma de trabajar de tu equipo.",
       },
     ],
   },
@@ -94,9 +80,6 @@ const c = content[locale];
   <Container class="py-14 sm:py-16">
     <Heading>{c.heading}</Heading>
     <p class="mt-3 max-w-2xl text-muted">
-      {c.positioning}
-    </p>
-    <p class="mt-2 max-w-2xl text-muted">
       {c.intro}
     </p>
 

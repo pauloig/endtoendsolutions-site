@@ -13,7 +13,11 @@
  * Colours asserted:
  *   - primary CTA (hero): #8127fb background, white text, both themes.
  *   - on-gradient CTA (About band): white background, #5926ab text, both themes.
- * They must hold at load, one second later and after the contact form has been
+ * It also checks the built SEO tags, the sitemap, that the hero CTA stays above
+ * the fold on small phones and that nothing contacts Google before consent. The
+ * consent check only means something when PUBLIC_GA_MEASUREMENT_ID was set at
+ * build time, and the contact form checks need PUBLIC_WEB3FORMS_ACCESS_KEY.
+ * The colours must hold at load, one second later and after the contact form has been
  * scrolled into view — i.e. they must not drift after hydration.
  */
 import { createServer } from "node:http";
@@ -126,7 +130,7 @@ async function connect(port) {
       if (msg.error) reject(new Error(JSON.stringify(msg.error)));
       else resolve(msg.result);
     } else if (msg.method) {
-      for (const l of listeners.get(msg.method) || []) l();
+      for (const l of listeners.get(msg.method) || []) l(msg.params);
     }
   });
 
@@ -149,7 +153,12 @@ async function connect(port) {
       listeners.get(method).add(handler);
     });
 
-  return { send, once, close: () => ws.close() };
+  const on = (method, handler) => {
+    if (!listeners.has(method)) listeners.set(method, new Set());
+    listeners.get(method).add(handler);
+  };
+
+  return { send, once, on, close: () => ws.close() };
 }
 
 function initRecorder(selector, theme, expectLabel) {
@@ -221,12 +230,88 @@ const ctxEvaluate = async (ctx, expression) => {
   return res.result.value;
 };
 
+const SITE = "https://endtoendsolutions.dev";
+const PAGES = ["/", "/about/", "/privacy-policy/"];
+
+async function checkSeo() {
+  console.log("SEO tags and sitemap");
+  const sitemap = await readFile(join(DIST, "sitemap-0.xml"), "utf8");
+  const entries = sitemap.split("<url>").slice(1);
+  check(entries.length === PAGES.length * 2, `sitemap lists ${entries.length} pages`);
+
+  for (const page of PAGES) {
+    const en = `${SITE}${page}`;
+    const es = `${SITE}/es${page}`;
+    for (const [lang, url] of [["en", en], ["es", es]]) {
+      const path = url.replace(SITE, "");
+      const html = await readFile(join(DIST, path, "index.html"), "utf8");
+      const title = html.match(/<title>(.*?)<\/title>/)[1];
+      const description = html.match(/<meta name="description" content="(.*?)"/)[1];
+      check(title.length < 60, `${path} title: ${title.length} characters`);
+      check(description.length < 155, `${path} description: ${description.length} characters`);
+      check(html.includes(`<link rel="canonical" href="${url}"`), `${path} canonical`);
+      for (const [code, href] of [["en", en], ["es", es], ["x-default", en]]) {
+        check(html.includes(`<link rel="alternate" hreflang="${code}" href="${href}"`), `${path} hreflang ${code}`);
+      }
+      check(html.includes(`property="og:locale" content="${lang === "en" ? "en_US" : "es_419"}"`), `${path} og:locale`);
+
+      const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
+      const types = graph.map((node) => node["@type"]).join(", ");
+      check(types === "Person, Organization, WebSite, WebPage" && graph[3].inLanguage === lang, `${path} JSON-LD: ${types}`);
+
+      const entry = entries.find((e) => e.includes(`<loc>${url}</loc>`)) ?? "";
+      check(entry.includes(`hreflang="en" href="${en}"`) && entry.includes(`hreflang="es" href="${es}"`), `${path} sitemap pair`);
+    }
+  }
+
+  const notFound = await readFile(join(DIST, "404.html"), "utf8");
+  check(!/rel="(alternate|canonical)"/.test(notFound), "404 has no alternates or canonical");
+}
+
+async function checkLayout(ctx, base) {
+  console.log("Hero CTA above the fold and no horizontal overflow");
+  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [768, 1024], [1280, 900]]) {
+    await ctx.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 });
+    for (const path of ["/", "/es/", "/about/", "/es/about/"]) {
+      const loaded = ctx.once("Page.loadEventFired");
+      await ctx.send("Page.navigate", { url: `${base}${path}` });
+      await loaded;
+      const box = await ctxEvaluate(ctx, `document.fonts.ready.then(() => ({
+        bottom: Math.round(document.querySelector('main a[href$="#contact"]').getBoundingClientRect().bottom),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }))`);
+      const isHome = path === "/" || path === "/es/";
+      if (isHome) check(box.bottom <= height, `${path} ${width}x${height}: CTA bottom at ${box.bottom}px`);
+      check(box.overflow <= 0, `${path} ${width}x${height}: overflow ${box.overflow}px`);
+    }
+  }
+}
+
+async function checkContactForm(ctx, base) {
+  console.log("Contact form topics");
+  for (const [path, expected] of [["/", "A project, A role, Neura"], ["/es/", "Un proyecto, Un puesto, Neura"]]) {
+    const loaded = ctx.once("Page.loadEventFired");
+    await ctx.send("Page.navigate", { url: `${base}${path}` });
+    await loaded;
+    const topics = await ctxEvaluate(ctx, `(async () => {
+      document.querySelector('#contact').scrollIntoView();
+      await new Promise((r) => setTimeout(r, 600));
+      if (!document.querySelector('#contact form')) return null;
+      return [...document.querySelectorAll('#contact [name="topic"]')].map((i) => i.labels[0].textContent.trim()).join(', ');
+    })()`);
+    if (topics === null) console.log(`  skip ${path}: built without a Web3Forms key`);
+    else check(topics === expected, `${path} topics: ${topics}`);
+  }
+}
+
 async function main() {
   const chrome = await findChrome();
   if (!chrome) {
     console.error("No Chrome/Chromium found. Set CHROME_BIN to run the regression.");
     process.exit(2);
   }
+
+  await checkSeo();
 
   const server = await startServer();
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -255,6 +340,10 @@ async function main() {
     await ctx.send("DOM.enable");
     await ctx.send("CSS.enable");
     await ctx.send("Network.enable");
+    const googleRequests = [];
+    ctx.on("Network.requestWillBeSent", ({ request }) => {
+      if (/googletagmanager|google-analytics/.test(request.url)) googleRequests.push(request.url);
+    });
     await ctx.send("Network.setCacheDisabled", { cacheDisabled: true });
     await ctx.send("Emulation.setDeviceMetricsOverride", {
       width: 1280,
@@ -270,7 +359,7 @@ async function main() {
     ]) {
       const expect = lang === "en" ? "Start a conversation" : "Hablemos de tu proyecto";
       for (const theme of ["light", "dark"]) {
-        await sampleCta(ctx, base, url, theme, 'a[href$="#contact"]', expect, PRIMARY_BG, PRIMARY_TEXT);
+        await sampleCta(ctx, base, url, theme, 'main a[href$="#contact"]', expect, PRIMARY_BG, PRIMARY_TEXT);
       }
     }
 
@@ -279,9 +368,9 @@ async function main() {
       ["en", `${base}/about/`],
       ["es", `${base}/es/about/`],
     ]) {
-      const expect = lang === "en" ? "Let's talk" : "Hablemos";
+      const expect = lang === "en" ? "Start a conversation" : "Hablemos de tu proyecto";
       for (const theme of ["light", "dark"]) {
-        await sampleCta(ctx, base, url, theme, 'a[href$="#contact"]', expect, ON_GRADIENT_BG, ON_GRADIENT_TEXT);
+        await sampleCta(ctx, base, url, theme, 'main a[href$="#contact"]', expect, ON_GRADIENT_BG, ON_GRADIENT_TEXT);
       }
       const aboutLoaded = ctx.once("Page.loadEventFired");
       await ctx.send("Page.navigate", { url });
@@ -304,10 +393,10 @@ async function main() {
     const switches = [
       ["/", "/es/"],
       ["/es/", "/"],
-      ["/about", "/es/about"],
-      ["/es/about", "/about"],
-      ["/privacy-policy", "/es/privacy-policy"],
-      ["/es/privacy-policy", "/privacy-policy"],
+      ["/about/", "/es/about/"],
+      ["/es/about/", "/about/"],
+      ["/privacy-policy/", "/es/privacy-policy/"],
+      ["/es/privacy-policy/", "/privacy-policy/"],
     ];
     for (const [from, to] of switches) {
       const swLoaded = ctx.once("Page.loadEventFired");
@@ -316,6 +405,14 @@ async function main() {
       const href = await ctxEvaluate(ctx, `document.querySelector('[data-lang-switch]')?.getAttribute('href')`);
       check(href === to, `${from} -> ${href} (expected ${to})`);
     }
+
+    await checkLayout(ctx, base);
+    await checkContactForm(ctx, base);
+
+    console.log("Consent");
+    const loaderReady = await ctxEvaluate(ctx, "typeof window.__e2eLoadGA === 'function'");
+    if (!loaderReady) console.log("  note: built without a GA ID, so this check proves little");
+    check(googleRequests.length === 0, `requests to Google before consent: ${googleRequests.length}`);
   } finally {
     try {
       ctx?.close();

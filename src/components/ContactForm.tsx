@@ -3,6 +3,10 @@ import { buttonClass } from "../lib/buttons";
 
 type Status = "idle" | "sending" | "success" | "error";
 
+// Sent as is to Web3Forms, so the inbox reads the same for both locales.
+const TOPICS = ["Project", "Role", "Neura"] as const;
+type Topic = (typeof TOPICS)[number];
+
 type Messages = {
   name: string;
   email: string;
@@ -19,6 +23,8 @@ type Messages = {
   namePlaceholder: string;
   emailPlaceholder: string;
   messagePlaceholder: string;
+  topic: string;
+  topics: Record<Topic, string>;
 };
 
 const MESSAGES: Record<"en" | "es", Messages> = {
@@ -38,6 +44,8 @@ const MESSAGES: Record<"en" | "es", Messages> = {
     namePlaceholder: "Ada Lovelace",
     emailPlaceholder: "you@company.com",
     messagePlaceholder: "What are you building, and where does it get stuck?",
+    topic: "What is this about?",
+    topics: { Project: "A project", Role: "A role", Neura: "Neura" },
   },
   es: {
     email: "Correo electrónico",
@@ -56,7 +64,9 @@ const MESSAGES: Record<"en" | "es", Messages> = {
     fallbackSuffix: "directamente.",
     namePlaceholder: "Ada Lovelace",
     emailPlaceholder: "tu@empresa.com",
-    messagePlaceholder: "¿Qué estás construyendo y qué se interpone en tu camino?",
+    messagePlaceholder: "¿Qué estás construyendo y qué te está frenando?",
+    topic: "¿De qué se trata?",
+    topics: { Project: "Un proyecto", Role: "Un puesto", Neura: "Neura" },
   },
 };
 
@@ -196,6 +206,24 @@ export default function ContactForm({ locale = "en" }: Props) {
   return (
     <form onSubmit={handleSubmit} className="grid gap-5" aria-describedby={statusId} noValidate>
       <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
+
+      <fieldset disabled={isDisabled}>
+        <legend className={labelClass}>{messages.topic}</legend>
+        <div className="mt-1.5 flex flex-wrap gap-x-6">
+          {TOPICS.map((topic, index) => (
+            <label key={topic} className="inline-flex items-center gap-2 py-1.5 text-sm text-ink">
+              <input
+                type="radio"
+                name="topic"
+                value={topic}
+                defaultChecked={index === 0}
+                className="h-4 w-4 accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              />
+              {messages.topics[topic]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>

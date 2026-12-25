@@ -29,7 +29,7 @@ export interface PrivacyPolicyContent {
  */
 export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
   en: {
-    title: "Privacy Policy",
+    title: "Privacy Policy | End to End Solutions",
     description:
       "How End to End Solutions handles data on this site: Google Analytics traffic measurement, cookies, and contact form submissions.",
     h1: "Privacy Policy",

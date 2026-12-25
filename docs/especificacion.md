@@ -105,9 +105,11 @@ host with `docker network create edge-net`.
 | `src/lib/buttons.ts` | **Single source for button colours**: `buttonClass("primary")` / `buttonClass("onGradient")`. Used by `.astro` and the React island. |
 | `src/lib/privacy-policy.ts` | Privacy Policy copy per locale (`privacyPolicy.en` / `.es`): title, description, h1, updated date and structured sections (inline `strong`/`code`/`link` segments). |
 | `src/components/PrivacyPolicyContent.astro` | Locale-driven Privacy Policy body (`locale` prop) rendering `privacy-policy.ts` inside the `max-w-[65ch]` column. |
-| `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts name/email/message to Web3Forms with a hidden honeypot; shows a sent state. Without an access key at build time, renders a mailto fallback. |
+| `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts topic (radio, `Project` preselected; the values sent are always English), name, email and message to Web3Forms with a hidden honeypot; shows a sent state. Without an access key at build time, renders a mailto fallback. |
 | `src/components/Hero.astro` | Split hero (1.6fr/1fr). See "Home layout". |
-| `src/components/ServicesList.astro` | 5 services as hairline rows via `ListRow`: Full-stack development; Technical architecture & system design; Fractional / interim technical leadership; Code & architecture review; Team augmentation (`secondary`, de-emphasised). No link affordances. |
+| `src/components/ServicesList.astro` | "Ways to work with me": three entry points plus a `secondary` row, as `ListRow`s. |
+| `src/components/SelectedWork.astro`, `src/components/HowIWork.astro` | Home sections built on `ListRow`: four generalized projects, and the four principles with a link to About. |
+| `src/lib/structured-data.ts` | JSON-LD `@graph` (Person, Organization, WebSite, WebPage) emitted by `BaseLayout` on every indexable page. |
 | `src/components/ContactBand.astro` | Home gradient band: thin wrapper around `GradientBand` (`form` variant) holding the contact copy in EN/ES and the `#contact` anchor; the form goes in the slot. |
 | `src/components/Container.astro` | Page width/padding: `max-w-[1360px]`, `px-6 md:px-10 lg:px-14` (24/40/56px). Used by header, footer and every section so edges line up. |
 | `src/components/Heading.astro` | Sora headings: `as` (`h1`/`h2`/`h3`), `size` (`display`/`heading`/`subheading`), `tone` (`ink`/`white`). Used on every page. |
@@ -117,7 +119,7 @@ host with `docker network create edge-net`.
 | `src/components/Footer.astro` | Contact details, links. Takes `locale`. |
 | `src/pages/*.astro`, `src/pages/es/*.astro` | `index`, `about`, `privacy-policy` per locale; `404.astro` shared. Privacy pages are thin wrappers over `PrivacyPolicyContent`. |
 | `src/styles/global.css` | Tailwind 4 `@theme` tokens, self-hosted `@font-face`, the two gradient utilities, theme-toggle CSS. |
-| `scripts/regression.mjs` | `pnpm regression`: serves `dist/` with a static server and drives headless Chrome over CDP (no extra deps, needs `CHROME_BIN`). Asserts CTA colours, About band width/edge and switcher paths. |
+| `scripts/regression.mjs` | `pnpm regression`: serves `dist/` with a static server and drives headless Chrome over CDP (no extra deps, needs `CHROME_BIN`). Asserts SEO tags, sitemap pairs, JSON-LD, CTA colours, About band width/edge, switcher paths, CTA above the fold, no horizontal overflow, form topics and no Google request before consent. Build with `PUBLIC_GA_MEASUREMENT_ID` and `PUBLIC_WEB3FORMS_ACCESS_KEY` set (any test value) to exercise the last two. |
 
 ## Business and design rules
 
@@ -141,22 +143,20 @@ GA firing before consent is the one bug that must not ship.
 
 ### Home layout
 
-- Split hero. Left: eyebrow + short h1 + the positioning sentence as sub-line +
-  primary CTA + a "What I do" text link to `#services`. Right: a flow card with
-  an `<ol>` of five steps. Below 1024px it stacks with the card after the CTA.
-- Then the service list (hairline rows, two columns at 1024px+), then the
-  gradient contact band holding the form.
+- Split hero. Left: eyebrow + h1 + sub-line + track-record line + primary CTA +
+  a recruiter link to About. Right: a flow card with an `<ol>` of five steps.
+  Below 1024px it stacks with the card after the CTA.
+- Then "Ways to work with me", "Selected work" and "How I work" (hairline rows,
+  two columns at 1024px+), then the gradient contact band holding the form.
 - **The primary CTA must stay fully above the fold at 320×568, 375×667 and
   390×844, in both locales.**
-  - h1: `clamp(2rem,1.54rem+2.3vw,3.5rem)`, `max-w-[18ch]`; two lines from
-    1024px up, three at 320px, in both locales. The floor is `2rem`, not
-    `2.25rem`: at 320px the content column is 272px and `2.25rem` wraps the
-    headline to four lines.
-  - Sub-line: `clamp(1.125rem,1.08rem+0.2vw,1.25rem)`, `max-w-[60ch]`.
-  - Verified by measuring `getBoundingClientRect()`; re-check after
-    lengthening the headline, sub-line or CTA row.
-  - The CTA carries a single label at every width (`Start a conversation` /
-    `Iniciar conversación`), no responsive short/long pair.
+  - From 360px: h1 `clamp(2rem,1.54rem+2.3vw,3.5rem)`, sub-line
+    `clamp(1.125rem,1.08rem+0.2vw,1.25rem)`.
+  - Below 360px: h1 `1.625rem`, sub-line `1rem`, eyebrow hidden. The full sizes
+    put the CTA past the fold at 320×568.
+  - `pnpm regression` measures it; it does not account for the cookie banner.
+- Every contact button on the site says `Start a conversation` / `Hablemos de tu
+  proyecto`. The header one shows from 768px up.
 
 ### Layout system
 
@@ -208,10 +208,13 @@ GA firing before consent is the one bug that must not ship.
   never structure. Spanish copy uses the *tú* register.
 - Every ES page sets `lang="es"` and passes `locale="es"` to `Header`/`Footer`.
 - **The language switcher derives the current locale from the URL path, not
-  the `locale` prop**, and maps both ways while keeping the home trailing
-  slash (`/` ↔ `/es/`); the in-page hash is appended client-side. A page that
-  forgets its locale would link to itself.
-- Header links: About exists in both locales (`/about`, `/es/about`). Work is
+  the `locale` prop**, and adds or removes `/es`; the in-page hash is appended
+  client-side. The shared 404 links to `/es/`.
+- `trailingSlash: "always"`: write internal links with the final slash
+  (`/about/`), so links, canonical, hreflang and sitemap match byte for byte.
+- `BaseLayout` uses `title` exactly as given. `x-default` is the English URL of
+  the same page. `noindex` pages and `hasTranslation={false}` emit no alternates.
+- Header links: About exists in both locales (`/about/`, `/es/about/`). Work is
   hidden until the page exists.
 - Both privacy pages are thin wrappers; copy lives in `privacy-policy.ts`.
   Keep both locales in sync when the legal text changes.
@@ -224,8 +227,8 @@ GA firing before consent is the one bug that must not ship.
 
 ### Content placeholders
 
-`[PLACEHOLDER: ...]` markers flag work still open. Two remain: the legal review
-in `PrivacyPolicyContent.astro` and the sitemap line in `robots.txt`. Page copy
+`[PLACEHOLDER: ...]` markers flag work still open. One remains: the legal review
+in `PrivacyPolicyContent.astro`. Page copy
 comes from `docs/copy.md`. `public/og-image.png` (1200×630)
 and `favicon.ico` are generated placeholders, not hand-drawn art; replace the
 brand assets (OG image, favicon, logo) together.
@@ -247,7 +250,7 @@ brand assets (OG image, favicon, logo) together.
 
 ## Key user flows
 
-1. **Land on Home** → split hero, CTA above the fold → `#services` → `#contact`.
+1. **Land on Home** → split hero, CTA above the fold → `#services` → `#selected-work` → `#how-i-work` → `#contact`.
 2. **Consent** → banner → Accept stores `granted` and injects GA4; Reject
    stores `denied` and never contacts Google. Later visits skip the banner.
 3. **Unknown URL** → nginx real 404 → friendly 404 page → Home.
@@ -272,6 +275,9 @@ brand assets (OG image, favicon, logo) together.
 | 2026-10-16 | Privacy copy centralised in `privacy-policy.ts`, rendered by `PrivacyPolicyContent`. | Both locales share structure; only wording differs. |
 | 2026-12-25 | Migrated agent context from opencode (`AGENTS.md`, `rules/project_context.md`) to Claude Code (`CLAUDE.md`, `docs/`, `.claude/settings.json`). | Align with the conventions used on this machine. |
 | 2026-12-25 | `docs/copy.md` is the source of truth for page copy; `docs/redesign-plan.md` holds the redesign phases. | One place to change copy, and one phase shipped at a time. |
+| 2026-12-25 | `trailingSlash: "always"`. | Keeps the canonical URLs already live, and nginx serves them with a 200. |
+| 2026-12-25 | `@astrojs/sitemap` for the sitemap. | Lists every page with its en/es pair without manual upkeep. |
+| 2026-12-25 | ES Home title shortened to "Paulo Ismalej \| Ingeniero full-stack y arquitecto". | The original had 61 characters; the limit is under 60. |
 
 ## To confirm
 

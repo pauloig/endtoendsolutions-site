@@ -9,13 +9,13 @@ const { locale = "en" } = Astro.props;
 
 const content = {
   en: {
-    privacy: { label: "Privacy Policy", href: "/privacy-policy" },
+    privacy: { label: "Privacy Policy", href: "/privacy-policy/" },
     location: "Remote · worldwide",
     email: "contact@endtoendsolutions.dev",
     navLabel: "Footer",
   },
   es: {
-    privacy: { label: "Política de privacidad", href: "/es/privacy-policy" },
+    privacy: { label: "Política de privacidad", href: "/es/privacy-policy/" },
     location: "Remoto · en todo el mundo",
     email: "contacto@endtoendsolutions.dev",
     navLabel: "Pie de página",
@@ -58,7 +58,7 @@ const year = new Date().getFullYear();
         </li>
         <li>
           <a
-            href="http://linkedin.com/in/pauloig"
+            href="https://www.linkedin.com/in/pauloig"
             class="text-muted transition-colors hover:text-accent"
           >
             LinkedIn

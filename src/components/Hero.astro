@@ -10,14 +10,9 @@
  *
  * Layout: split at 1024px and up (about 1.6fr / 1fr, 64px gap, vertically
  * centred). Below 1024px the columns stack, with the flow card after the CTA.
- * The headline is short and uses a fluid clamp() so it stays on two lines from
- * 1024px up (three at 320px). The positioning sentence that used to be the
- * headline is now the sub-line, so the primary CTA keeps a large margin above
- * the fold at 320×568.
  *
- * The h1 floor is 2rem, not the 2.25rem that would be ideal: at 320px the
- * content column is 272px wide and 2.25rem wraps this headline to four lines,
- * past the three-line target.
+ * Below 360px the eyebrow is hidden and the headline and sub-line drop to
+ * 1.625rem and 1rem: the full sizes push the CTA past the fold at 320×568.
  */
 
 import Container from "./Container.astro";
@@ -32,11 +27,13 @@ const { locale = "en" } = Astro.props;
 const content = {
   en: {
     tagline: "Senior technical partner",
-    headline: "Senior judgment, hands-on delivery.",
+    headline: "Software that reaches production, and stays there.",
     subheadline:
-      "A senior technical partner who can embed as a developer, lead architecture decisions, or scale into a small team when the project needs it.",
+      "I'm Paulo Ismalej, a senior full-stack engineer and architect. I join your project as a developer, as its architect, or as the person who owns the whole build, from the first requirement to support.",
+    trackRecord:
+      "Twenty years of banking, government, payments and SAP integrations. Available for new projects.",
     ctaPrimary: "Start a conversation",
-    ctaSecondary: "What I do",
+    ctaSecondary: { label: "Hiring? See my experience", href: "/about/" },
     flowLabel: "From requirement to deployed",
     flowSteps: [
       "Requirements",
@@ -48,11 +45,16 @@ const content = {
   },
   es: {
     tagline: "Socio técnico senior",
-    headline: "Criterio senior, manos a la obra.",
+    headline: "Software que llega a producción y se queda funcionando.",
     subheadline:
-      "Un socio técnico senior que se suma a tu equipo como desarrollador, lidera decisiones de arquitectura o arma un equipo pequeño cuando el proyecto lo necesita.",
+      "Soy Paulo Ismalej, ingeniero full-stack y arquitecto de software. Me sumo a tu proyecto como desarrollador, como arquitecto o como responsable de todo el proyecto, del primer requerimiento al soporte.",
+    trackRecord:
+      "Veinte años en banca, gobierno, pagos e integraciones con SAP. Con disponibilidad para proyectos nuevos.",
     ctaPrimary: "Hablemos de tu proyecto",
-    ctaSecondary: "Qué hago",
+    ctaSecondary: {
+      label: "¿Buscas talento? Mira mi experiencia",
+      href: "/es/about/",
+    },
     flowLabel: "Del requerimiento al despliegue",
     flowSteps: [
       "Requerimientos",
@@ -73,22 +75,26 @@ const flowLabelId = "home-flow-label";
     <div class="grid items-center gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
       <div>
         <p
-          class="flex items-center gap-2 text-[0.7rem] font-semibold tracking-[0.18em] text-accent uppercase min-[360px]:text-xs"
+          class="hidden items-center gap-2 text-xs font-semibold tracking-[0.18em] text-accent uppercase min-[360px]:flex"
         >
           <span aria-hidden="true" class="h-px w-6 bg-brand-gradient"></span>
           {c.tagline}
         </p>
 
         <h1
-          class="mt-3 max-w-[18ch] text-[clamp(2rem,1.54rem+2.3vw,3.5rem)] leading-[1.1] font-semibold tracking-tight text-ink text-balance min-[360px]:mt-4"
+          class="max-w-[18ch] text-[1.625rem] leading-[1.1] font-semibold tracking-tight text-ink text-balance min-[360px]:mt-4 min-[360px]:text-[clamp(2rem,1.54rem+2.3vw,3.5rem)]"
         >
           {c.headline}
         </h1>
 
         <p
-          class="mt-3 max-w-[60ch] text-[clamp(1.125rem,1.08rem+0.2vw,1.25rem)] leading-relaxed text-pretty text-muted sm:mt-4"
+          class="mt-3 max-w-[60ch] text-base leading-normal text-pretty text-muted min-[360px]:text-[clamp(1.125rem,1.08rem+0.2vw,1.25rem)] min-[360px]:leading-relaxed sm:mt-4"
         >
           {c.subheadline}
+        </p>
+
+        <p class="mt-3 max-w-[60ch] text-sm leading-normal font-medium text-ink">
+          {c.trackRecord}
         </p>
 
         <div
@@ -102,10 +108,10 @@ const flowLabelId = "home-flow-label";
             <span aria-hidden="true">→</span>
           </a>
           <a
-            href="#services"
+            href={c.ctaSecondary.href}
             class="inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
           >
-            {c.ctaSecondary}
+            {c.ctaSecondary.label}
           </a>
         </div>
       </div>

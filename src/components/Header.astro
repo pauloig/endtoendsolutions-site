@@ -1,5 +1,6 @@
 ---
 import Container from "./Container.astro";
+import { buttonClass } from "../lib/buttons";
 
 interface Props {
   locale?: "en" | "es";
@@ -9,14 +10,12 @@ const { locale = "en" } = Astro.props;
 
 const navItems = {
   en: [
-    { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
-    { label: "Work", href: "/work", hidden: true },
+    { label: "About", href: "/about/" },
+    { label: "Work", href: "/work/", hidden: true },
   ],
   es: [
-    { label: "Inicio", href: "/es/" },
-    { label: "Sobre mí", href: "/es/about" },
-    { label: "Proyectos", href: "/es/work", hidden: true },
+    { label: "Sobre mí", href: "/es/about/" },
+    { label: "Trabajo", href: "/es/work/", hidden: true },
   ],
 };
 
@@ -29,21 +28,29 @@ const items = navItems[locale];
  * the `locale` prop — otherwise a page that forgets to pass it (e.g. the
  * English-only Spanish privacy page) sees itself as its own counterpart.
  *
- * Normalise the path *without* destroying the locale prefix, then add or strip
- * `/es` once. The old version stripped the trailing slash first, so `/es/`
- * became `/es`, which no longer started with `/es/` and was returned as the
- * "English" counterpart of itself. The two locale home pages keep their
- * trailing slash ("/" and "/es/"); every other page does not ("/about",
- * "/es/about"). The hash is appended client-side.
+ * Every page URL ends in a slash (`trailingSlash: "always"`), so the
+ * counterpart is the same path with `/es` added or removed. The shared 404 has
+ * no Spanish version and links to the Spanish home instead. The hash is
+ * appended client-side.
  */
-const pathname = Astro.url.pathname;
-const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
-const pathIsEs = cleanPath === "/es" || cleanPath.startsWith("/es/");
-const enPath = pathIsEs ? cleanPath.replace(/^\/es/, "") || "/" : cleanPath;
-const esPath = pathIsEs ? cleanPath : cleanPath === "/" ? "/es" : `/es${cleanPath}`;
-const switchHref = pathIsEs ? enPath : esPath === "/es" ? "/es/" : esPath;
+const pathname = Astro.url.pathname.replace(/\/*$/, "/");
+const pathIsEs = pathname.startsWith("/es/");
+const is404 = pathname.startsWith("/404");
+const switchHref = pathIsEs
+  ? pathname.replace(/^\/es/, "")
+  : is404
+    ? "/es/"
+    : `/es${pathname}`;
+const switchLang = pathIsEs ? "en" : "es";
 const switchLabel = pathIsEs ? "EN" : "ES";
-const switchAriaLabel = pathIsEs ? "Switch to English" : "Cambiar a español";
+const switchAriaLabel = pathIsEs ? "EN: Switch to English" : "ES: Cambiar a español";
+const contactLabel =
+  locale === "es" ? "Hablemos de tu proyecto" : "Start a conversation";
+const homePath = locale === "es" ? "/es/" : "/";
+const contact = {
+  label: contactLabel,
+  href: pathname === homePath ? "#contact" : `${homePath}#contact`,
+};
 const themeLabels =
   locale === "en"
     ? { toDark: "Switch to dark theme", toLight: "Switch to light theme" }
@@ -77,9 +84,7 @@ const navLabel = locale === "es" ? "Principal" : "Main";
           items
             .filter((item) => !("hidden" in item && item.hidden))
             .map((item) => {
-              const isCurrent =
-                cleanPath ===
-                (item.href.length > 1 ? item.href.replace(/\/+$/, "") : item.href);
+              const isCurrent = pathname === item.href;
 
               return (
                 <li>
@@ -104,6 +109,8 @@ const navLabel = locale === "es" ? "Principal" : "Main";
             href={switchHref}
             data-lang-switch
             aria-label={switchAriaLabel}
+            lang={switchLang}
+            hreflang={switchLang}
             class="ml-1 rounded-md border border-line px-2 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-paper sm:px-2.5"
           >
             {switchLabel}
@@ -149,6 +156,11 @@ const navLabel = locale === "es" ? "Principal" : "Main";
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
             </svg>
           </button>
+        </li>
+        <li class="ml-1 hidden md:block">
+          <a href={contact.href} class={buttonClass("primary", "px-4 py-2")}>
+            {contact.label}
+          </a>
         </li>
       </ul>
     </nav>

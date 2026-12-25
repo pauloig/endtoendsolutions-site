@@ -17,7 +17,7 @@ Astro 7 site, EN at `/` and ES at `/es/`, live at `endtoendsolutions.dev`.
 | `pnpm dev` | **Returns immediately**: Astro 7 runs a background daemon. Don't wrap it in `&`/`nohup`. Manage it with `npx astro dev status` / `logs` / `stop`. |
 | `pnpm check` | `astro check`. Run before every commit. |
 | `pnpm build` | Static output to `dist/`. |
-| `pnpm regression` | After `pnpm build`: headless Chrome checks CTA colours, About band width and language-switcher paths. Needs `CHROME_BIN`. |
+| `pnpm regression` | After `pnpm build`: headless Chrome checks SEO tags, CTA colours and fold, overflow, switcher paths, form and consent. Needs `CHROME_BIN`. |
 | `pnpm preview` | Serves `dist/` (no nginx 404 handling). |
 | `docker compose -f docker-compose.prod.yml up --build` | Production image. Needs the external `edge-net` network. |
 

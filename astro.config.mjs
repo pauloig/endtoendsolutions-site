@@ -1,5 +1,6 @@
 // @ts-check
 import react from "@astrojs/react";
+import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
@@ -7,7 +8,7 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: "https://endtoendsolutions.dev",
   output: "static",
-  trailingSlash: "ignore",
+  trailingSlash: "always",
   i18n: {
     defaultLocale: "en",
     locales: ["en", "es"],
@@ -15,7 +16,13 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
-  integrations: [react()],
+  integrations: [
+    react(),
+    sitemap({
+      filter: (page) => !page.includes("/404"),
+      i18n: { defaultLocale: "en", locales: { en: "en", es: "es" } },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

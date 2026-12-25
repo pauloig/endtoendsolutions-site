@@ -4,12 +4,12 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 ## Current state
 
-- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`. Last verified build: commit `14f43e7` (2026-10-16), `pnpm check` 0 errors, 7 pages, `pnpm regression` 56/56.
-- Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form, light/dark theme, shared design system.
-- Not built: the Work page (link hidden). Two `[PLACEHOLDER]` markers remain: legal review and sitemap line.
-- 2026-12-25: agent context migrated from opencode to Claude Code (`CLAUDE.md`, `docs/`, `.claude/settings.json`).
-- Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done locally; `main` is not pushed yet.
-- Next: push `main`, then Phase 1 (new copy and SEO on today's design).
+- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `14f43e7`.
+- Redesign Phase 1 (new copy and SEO basics) is done on branch `redesign/phase-1`, not merged, pushed or deployed. Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
+- Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
+- Not built: the Work page (link hidden) and Neura. One `[PLACEHOLDER]` marker remains: legal review.
+- Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done and pushed (`6ab8bdc`).
+- Next: review, merge and deploy Phase 1, then Phase 2 (LinkedIn, no code).
 
 ## Pending
 
@@ -19,12 +19,18 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Confirm which commit production runs and whether the GA and Web3Forms keys are set in the production build.
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
+- Create the GA4 property and set its ID in the server `.env`; add the Search Console TXT record and submit the sitemap.
+- After deploying Phase 1: run Google's Rich Results Test and the schema.org validator, and send one test message per language.
+
 **Claude (technical, when approved)**
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - Build the Work page in EN and ES, then unhide the header link.
 - Update `README.md`: it still describes `nginx.prod.conf`, `nginx.local.conf`, `entrypoint.sh`, certbot, `favicon.svg` and `hello@example.com`, all removed or changed.
 - Check whether the duplicated brand assets in `public/` and `public/brand/` are both referenced; remove the unused set.
-- Add `sitemap.xml` (then the `Sitemap:` line in `robots.txt`), JSON-LD and a CSP.
+- Add a CSP.
+- On a first visit the cookie banner covers the hero CTA at 320×568 and 375×667 until the visitor answers it (not at 390×844); consider a more compact banner.
+- Add the form topic to the data listed in the privacy policy (Phase 4 already edits that text for the phone number).
+- `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
 - Pin the base images (`nginx:alpine`, `node:24-alpine`).
@@ -33,6 +39,17 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 1: new copy, recruiter path and SEO basics
+
+- Home and About copy from `docs/copy.md`; new Selected work and How I work sections; recruiter link; header contact button; form topic choice.
+- Titles without suffix, hreflang and `x-default` per page, `og:locale`, `theme-color` per scheme, sitemap, JSON-LD, `trailingSlash: "always"`.
+- "Home" left the nav, as in `docs/copy.md`; the logo links home. The 404 switcher pointed to a missing `/es/404`; it now goes to `/es/`.
+- The new hero pushed the CTA to 616px (EN) and 680px (ES) at 320×568. After compacting below 360px it ends at 466px and 490px.
+- `pnpm regression` grew from 56 to 145 checks.
+- Not run: Rich Results Test and schema.org validator (they need the deployed page), and a real form submission.
+- Files: `src/components/` (Hero, ServicesList, SelectedWork, HowIWork, ContactBand, ContactForm, Header, Footer, CookieBanner), `src/layouts/BaseLayout.astro`, `src/lib/structured-data.ts`, `src/lib/privacy-policy.ts`, `src/pages/`, `astro.config.mjs`, `public/robots.txt`, `scripts/regression.mjs`, `docs/`.
+- Next: review, merge and deploy.
 
 ## 2026-12-25 · Redesign Phase 0: housekeeping
 

@@ -3,11 +3,12 @@ import CookieBanner from "../components/CookieBanner.astro";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import { CONSENT_STORAGE_KEY, SITE_NAME } from "../lib/analytics";
 import soraWoff2 from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
+import { structuredData } from "../lib/structured-data";
 import interWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 
 interface Props {
-  /** Page title. Combined with the site name for the <title>. */
+  /** Full page title, used as given. */
   title: string;
   /** Meta description of the page. */
   description: string;
@@ -17,6 +18,8 @@ interface Props {
   ogImageAlt?: string;
   /** Adds `noindex, nofollow` (useful for 404 and private pages). */
   noindex?: boolean;
+  /** Set to false when the page has no counterpart in the other language. */
+  hasTranslation?: boolean;
   /** Language of the page. */
   lang?: "en" | "es";
 }
@@ -27,6 +30,7 @@ const {
   ogImage = "/og-image.png",
   ogImageAlt,
   noindex = false,
+  hasTranslation = true,
   lang = "en",
 } = Astro.props;
 
@@ -38,22 +42,15 @@ const resolvedOgImageAlt =
 
 const skipLabel = lang === "es" ? "Saltar al contenido principal" : "Skip to main content";
 
-const fullTitle = title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
-
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
 const ogImageUrl = new URL(ogImage, Astro.site ?? Astro.url.origin);
 const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 
-const pathname = Astro.url.pathname;
-const hreflangEn = new URL(
-  lang === "en" ? pathname : (pathname.startsWith("/es/") ? pathname.replace(/^\/es\//, "/") : "/"),
-  Astro.site ?? Astro.url.origin
-);
-const hreflangEs = new URL(
-  lang === "es" ? pathname : (pathname === "/" ? "/es/" : `/es${pathname}`),
-  Astro.site ?? Astro.url.origin
-);
-const hreflangXDefault = new URL("/", Astro.site ?? Astro.url.origin);
+const enPathname = Astro.url.pathname.replace(/^\/es\//, "/");
+const urlEn = new URL(enPathname, canonicalUrl);
+const urlEs = new URL(`/es${enPathname}`, canonicalUrl);
+const hasAlternates = hasTranslation && !noindex;
+const ogLocales = { en: "en_US", es: "es_419" };
 ---
 
 <!doctype html>
@@ -72,7 +69,7 @@ const hreflangXDefault = new URL("/", Astro.site ?? Astro.url.origin);
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>{fullTitle}</title>
+    <title>{title}</title>
     <meta name="description" content={description} />
     <link
       rel="preload"
@@ -88,10 +85,16 @@ const hreflangXDefault = new URL("/", Astro.site ?? Astro.url.origin);
       type="font/woff2"
       crossorigin
     />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="en" href={hreflangEn} />
-    <link rel="alternate" hreflang="es" href={hreflangEs} />
-    <link rel="alternate" hreflang="x-default" href={hreflangXDefault} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    {
+      hasAlternates && (
+        <>
+          <link rel="alternate" hreflang="en" href={urlEn} />
+          <link rel="alternate" hreflang="es" href={urlEs} />
+          <link rel="alternate" hreflang="x-default" href={urlEn} />
+        </>
+      )
+    }
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
@@ -99,15 +102,21 @@ const hreflangXDefault = new URL("/", Astro.site ?? Astro.url.origin);
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f4f3ef" />
+    <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1020" media="(prefers-color-scheme: dark)" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:title" content={fullTitle} />
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:locale" content={lang} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:locale" content={ogLocales[lang]} />
+    {
+      hasAlternates && (
+        <meta property="og:locale:alternate" content={ogLocales[lang === "es" ? "en" : "es"]} />
+      )
+    }
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:alt" content={resolvedOgImageAlt} />
     <meta property="og:image:type" content="image/png" />
@@ -115,10 +124,20 @@ const hreflangXDefault = new URL("/", Astro.site ?? Astro.url.origin);
     <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
+
+    {
+      !noindex && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={structuredData({ url: canonicalUrl.href, title, description, lang })}
+        />
+      )
+    }
 
     <GoogleAnalytics measurementId={gaMeasurementId} consentKey={CONSENT_STORAGE_KEY} />
   </head>

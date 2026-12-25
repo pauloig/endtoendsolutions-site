@@ -70,7 +70,7 @@ Button: Send message
 
 ## Home — ES
 
-Title: Paulo Ismalej | Ingeniero full-stack y arquitecto de software
+Title: Paulo Ismalej | Ingeniero full-stack y arquitecto
 Description: Llevo software del primer requerimiento a producción y lo mantengo funcionando: full-stack, arquitectura y liderazgo técnico desde Guatemala.
 
 ### Hero

@@ -1,0 +1,89 @@
+---
+import Container from "./Container.astro";
+import Heading from "./Heading.astro";
+import ListRow from "./ListRow.astro";
+
+interface Props {
+  locale?: "en" | "es";
+}
+
+const { locale = "en" } = Astro.props;
+
+const content = {
+  en: {
+    heading: "Twenty years in systems that couldn't fail",
+    intro:
+      "Banking, a national civil registry, payments across four Latin American countries, SAP integrations and industrial logistics. Client names stay private. The work doesn't have to.",
+    projects: [
+      {
+        title: "Payments APIs in four countries",
+        description:
+          "APIs for a multi-merchant payments platform across four Latin American countries, in C# on AWS Lambda.",
+      },
+      {
+        title: "Payment grouping for SAP",
+        description:
+          "A .NET 8 API on Oracle that groups an industrial company's payments before they reach SAP, with React screens for the team.",
+      },
+      {
+        title: "A national civil registry",
+        description:
+          "Led a team of eight developers on a government platform deployed to more than 400 branches.",
+      },
+      {
+        title: "Payroll and time tracking",
+        description:
+          "Payroll and time-tracking systems for US clients, built with Django, PostgreSQL and Docker.",
+      },
+    ],
+  },
+  es: {
+    heading: "Veinte años en sistemas que no se podían caer",
+    intro:
+      "Banca, un registro civil nacional, pagos en cuatro países de América Latina, integraciones con SAP y logística industrial. Los nombres de los clientes son confidenciales; lo que construí, no.",
+    projects: [
+      {
+        title: "APIs de pagos en cuatro países",
+        description:
+          "APIs para una plataforma de pagos multicomercio en cuatro países de América Latina, con C# en AWS Lambda.",
+      },
+      {
+        title: "Agrupación de pagos hacia SAP",
+        description:
+          "Una API en .NET 8 sobre Oracle que agrupa los pagos de una empresa industrial antes de enviarlos a SAP, con pantallas en React para el equipo.",
+      },
+      {
+        title: "Un registro civil nacional",
+        description:
+          "Lideré a ocho desarrolladores en una plataforma de gobierno implementada en más de 400 sedes.",
+      },
+      {
+        title: "Planillas y control de horas",
+        description:
+          "Sistemas de planilla y control de horas para clientes en Estados Unidos, con Django, PostgreSQL y Docker.",
+      },
+    ],
+  },
+};
+
+const c = content[locale];
+---
+
+<section id="selected-work" class="scroll-mt-16 border-b border-line">
+  <Container class="py-14 sm:py-16">
+    <Heading>{c.heading}</Heading>
+    <p class="mt-3 max-w-2xl text-muted">
+      {c.intro}
+    </p>
+
+    <ul class="mt-10 grid gap-x-12 lg:grid-cols-2">
+      {
+        c.projects.map((project) => (
+          <ListRow title={project.title} innerClass="lg:grid-cols-1 lg:gap-2">
+            {project.description}
+          </ListRow>
+        ))
+      }
+    </ul>
+  </Container>
+</section>

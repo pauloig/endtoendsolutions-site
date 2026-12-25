@@ -1,0 +1,89 @@
+---
+import Container from "./Container.astro";
+import Heading from "./Heading.astro";
+import ListRow from "./ListRow.astro";
+
+interface Props {
+  locale?: "en" | "es";
+}
+
+const { locale = "en" } = Astro.props;
+
+const content = {
+  en: {
+    heading: "How I work",
+    principles: [
+      {
+        title: "Decisions first.",
+        description:
+          "I write down the trade-offs, so you always know why something was built that way.",
+      },
+      {
+        title: "Small, verifiable steps.",
+        description:
+          "Every piece of work has an acceptance criterion you can check.",
+      },
+      {
+        title: "Honest about tools.",
+        description:
+          "I use AI assistants to speed up routine work, and I answer for every line that ships.",
+      },
+      {
+        title: "Plain communication.",
+        description: "Clear options and a recommendation, without jargon.",
+      },
+    ],
+    link: { label: "More about me", href: "/about/" },
+  },
+  es: {
+    heading: "Cómo trabajo",
+    principles: [
+      {
+        title: "Primero las decisiones.",
+        description:
+          "Dejo por escrito los pros y contras, para que siempre sepas por qué algo se hizo así.",
+      },
+      {
+        title: "Pasos pequeños y verificables.",
+        description:
+          "Cada entrega tiene un criterio de aceptación que puedes comprobar.",
+      },
+      {
+        title: "Honestidad con las herramientas.",
+        description:
+          "Uso asistentes de IA para acelerar el trabajo rutinario y respondo por cada línea que se entrega.",
+      },
+      {
+        title: "Comunicación clara.",
+        description: "Opciones concretas y una recomendación, sin jerga.",
+      },
+    ],
+    link: { label: "Más sobre mí", href: "/es/about/" },
+  },
+};
+
+const c = content[locale];
+---
+
+<section id="how-i-work" class="scroll-mt-16 border-b border-line">
+  <Container class="py-14 sm:py-16">
+    <Heading>{c.heading}</Heading>
+
+    <ul class="mt-10 grid gap-x-12 lg:grid-cols-2">
+      {
+        c.principles.map((principle) => (
+          <ListRow title={principle.title} innerClass="lg:grid-cols-1 lg:gap-2">
+            {principle.description}
+          </ListRow>
+        ))
+      }
+    </ul>
+
+    <a
+      href={c.link.href}
+      class="mt-4 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
+    >
+      {c.link.label}
+    </a>
+  </Container>
+</section>
