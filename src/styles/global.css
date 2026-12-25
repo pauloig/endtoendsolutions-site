@@ -178,7 +178,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Keeps anchors and focused elements clear of the sticky header. */
+    scroll-padding-top: 4rem;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* And of the cookie banner while it is open. */
+  html:has(#cookie-banner:not([hidden])) {
+    scroll-padding-bottom: 15rem;
   }
 
   body {

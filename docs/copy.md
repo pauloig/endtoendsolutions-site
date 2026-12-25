@@ -138,6 +138,11 @@ Botón: Enviar mensaje
 EN: About, Neura, Work (hidden until it exists), header button Start a conversation
 ES: Sobre mí, Neura, Trabajo (oculto hasta que exista), botón Hablemos de tu proyecto
 
+## Language suggestion bar
+Shown in the language it offers, only after the cookie choice.
+On EN pages, for browsers in Spanish: Esta página también está en español. Link: Ver en español. Dismiss button: Cerrar / Close
+On ES pages, for browsers in English: This page is also available in English. Link: Read it in English. Dismiss button: Close / Cerrar
+
 ## Neura — ES (/es/neura, primary)
 
 Title: Neura: asistente de ventas con IA para Messenger

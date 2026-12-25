@@ -101,6 +101,7 @@ host with `docker network create edge-net`.
 | `src/layouts/BaseLayout.astro` | Document shell. Per-page `title`/`description` props, canonical, OG + Twitter cards, skip-link, preloads the three font `.woff2`, inline no-flash theme script, mounts GA + banner. |
 | `src/components/GoogleAnalytics.astro` | **Defines `window.__e2eLoadGA` only** (typed in `src/env.d.ts`). Injects no Google script. ID read from env and regex-validated (`src/lib/analytics.ts`); missing or malformed (`G-XXXXXXX`) keeps it inert. |
 | `src/components/CookieBanner.astro` | Consent UI. Ships `hidden`; JS reveals it only when no decision is stored, so it can't flash for returning visitors and stays hidden without JS. Sole caller of `__e2eLoadGA`. |
+| `src/components/LanguageHint.astro` | Language suggestion bar, mounted by `BaseLayout` on pages with a translation. |
 | `src/lib/analytics.ts` | Shared `CONSENT_STORAGE_KEY` (`e2e_analytics_consent`), `SITE_NAME`, `isValidMeasurementId`. Single source for both analytics components. |
 | `src/lib/buttons.ts` | **Single source for button colours**: `buttonClass("primary")` / `buttonClass("onGradient")`. Used by `.astro` and the React island. |
 | `src/lib/motion.ts` | Motion values for the Web Animations API, mirroring `global.css`. |
@@ -170,6 +171,8 @@ GA firing before consent is the one bug that must not ship.
 
 - All top-level chrome and sections use `Container.astro`; adjust widths there,
   not per section.
+- `scroll-padding` on `html` keeps anchors and focus clear of the sticky header
+  and the open cookie banner; don't add `scroll-mt-*` to sections.
 - Every page uses `py-14 sm:py-16` on the top-level container.
 - Long-form pages (About, privacy) keep a `max-w-[65ch]` reading column,
   left-aligned to the container edge. The About closing band matches it.
@@ -236,6 +239,10 @@ GA firing before consent is the one bug that must not ship.
 - **The language switcher derives the current locale from the URL path, not
   the `locale` prop**, and adds or removes `/es`; the in-page hash is appended
   client-side. The shared 404 links to `/es/`.
+- `LanguageHint.astro` offers the other language when it matches
+  `navigator.language`. Never redirects, shows only after the cookie choice
+  (`e2e:consent` event from `CookieBanner`), and stays closed once dismissed
+  (`localStorage["e2e_lang_hint"]`).
 - `trailingSlash: "always"`: write internal links with the final slash
   (`/about/`), so links, canonical, hreflang and sitemap match byte for byte.
 - `BaseLayout` uses `title` exactly as given. `x-default` is the English URL of

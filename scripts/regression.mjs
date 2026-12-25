@@ -9,8 +9,8 @@
  *   pnpm build && node scripts/regression.mjs
  *
  * Set CHROME_BIN if Chrome/Chromium is not on PATH. Pass group names to run
- * only those (seo, colors, links, layout, forms, stages, neura), e.g. to run several
- * at once: node scripts/regression.mjs layout
+ * only those (seo, colors, links, layout, forms, stages, language,
+ * neura), e.g. to run several at once: node scripts/regression.mjs layout
  *
  * Colours asserted:
  *   - primary CTA (hero): #7b2ff0 background, white text, both themes.
@@ -338,6 +338,55 @@ async function checkStages(ctx, base) {
   }
 }
 
+async function checkLanguageHint(ctx, base) {
+  console.log("Language suggestion bar and focus");
+  await ctx.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
+  const { userAgent } = await ctx.send("Browser.getVersion");
+  const open = async (path) => {
+    const loaded = ctx.once("Page.loadEventFired");
+    await ctx.send("Page.navigate", { url: `${base}${path}` });
+    await loaded;
+  };
+  const visible = () => ctxEvaluate(ctx, "!document.getElementById('language-hint').hidden");
+  for (const [language, path, other] of [["es-GT", "/", "/es/"], ["en-US", "/es/neura/", "/neura/"]]) {
+    await ctx.send("Emulation.setUserAgentOverride", { userAgent, acceptLanguage: language });
+    await open(path);
+    await ctxEvaluate(ctx, "localStorage.clear()");
+    await open(path);
+    const before = await visible();
+    const hidden = await ctxEvaluate(ctx, `(async () => {
+      const bad = [];
+      const banner = document.getElementById('cookie-banner');
+      for (const el of document.querySelectorAll('main a, main button')) {
+        if (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        const box = el.getBoundingClientRect();
+        if (box.top < document.querySelector('header').getBoundingClientRect().bottom - 1 || box.bottom > banner.getBoundingClientRect().top + 1) bad.push(el.textContent.trim());
+      }
+      return bad.join(', ');
+    })()`);
+    check(hidden === "", `${path} focus clear of the header and the banner ${hidden}`);
+    await ctxEvaluate(ctx, "document.querySelector('[data-consent-choice=denied]').click()");
+    check(!before && (await visible()), `${path} [${language}] bar appears only after the cookie choice`);
+    await open(path);
+    const state = await ctxEvaluate(ctx, `({
+      path: location.pathname,
+      href: document.querySelector('#language-hint a').getAttribute('href'),
+      cta: Math.round(document.querySelector('main a[href="#contact"], main a[href="#early-access"]').getBoundingClientRect().bottom),
+    })`);
+    check(state.path === path && state.href === other, `${path} [${language}] no redirect, links to ${state.href}`);
+    check(state.cta <= 568, `${path} 320x568 with the bar: CTA bottom at ${state.cta}px`);
+    await open(other);
+    check(!(await visible()), `${other} [${language}] no bar on the matching language`);
+    await open(path);
+    await ctxEvaluate(ctx, "document.querySelector('#language-hint button').click()");
+    await open(path);
+    check(!(await visible()), `${path} [${language}] stays dismissed`);
+  }
+  await ctx.send("Emulation.setUserAgentOverride", { userAgent, acceptLanguage: "en-US" });
+}
+
 async function checkNeura(ctx, base) {
   console.log("Neura form and demo");
   await ctx.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -482,6 +531,7 @@ async function main() {
     if (runs("layout")) await checkLayout(ctx, base);
     if (runs("forms")) await checkContactForm(ctx, base);
     if (runs("stages")) await checkStages(ctx, base);
+    if (runs("language")) await checkLanguageHint(ctx, base);
     if (runs("neura")) await checkNeura(ctx, base);
 
     console.log("Consent");

@@ -13,6 +13,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 3 (palette, Plex Sans, motion foundation) is done on the local branch `redesign/phase-3`, not pushed.
 - Redesign Phase 4 (Neura microsite) is done on the local branch `redesign/phase-4`, not pushed.
 - Redesign Phase 5 (Home redesign) is done on the local branch `redesign/phase-5`, not pushed.
+- Redesign Phase 7 (launch checks) is done except for the Work pages, on the local branch `redesign/phase-7`, not pushed. It contains phases 2 to 5.
 - Next: Phase 6 (Work page) waits for Paulo's OK on the case text.
 
 ## Pending
@@ -20,6 +21,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 **Paulo (content and decisions)**
 - Legal review of the privacy policy and the cookie banner text.
 - Scope and content of the Work page.
+- Decide whether the privacy policy should also list the functional browser storage: `e2e_theme`, `e2e_lang_hint` and `e2e_line_drawn`. They hold preferences and are never sent.
 - Confirm which commit production runs and whether the GA and Web3Forms keys are set in the production build.
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
@@ -30,7 +32,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 **Claude (technical, when approved)**
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
-- Build the Work page in EN and ES, then unhide the header link.
+- Build the Work page in EN and ES, then unhide the header link, link Selected work to it and add its pages to the regression.
 - Update `README.md`: it still describes `nginx.prod.conf`, `nginx.local.conf`, `entrypoint.sh`, certbot, `favicon.svg` and `hello@example.com`, all removed or changed.
 - Check whether the duplicated brand assets in `public/` and `public/brand/` are both referenced; remove the unused set.
 - Add a CSP.
@@ -44,6 +46,15 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 7: launch checks (without the Work pages)
+
+- Language suggestion bar in both locales; its text was added to `docs/copy.md`. Done before Phase 6 because it does not depend on it.
+- `scroll-padding` replaces the per-section `scroll-mt-16`, so focus is never hidden behind the header or the cookie banner.
+- Regression covers the Neura pages and the bar (`language` group): no redirect, only after the cookie choice, stays dismissed, CTA above the fold at 320×568 with the bar.
+- Privacy policy checked against the build: external services (GA4 after consent, Web3Forms) and form fields match in both locales. Not listed: three functional storage keys, see Pending.
+- Files: `src/components/LanguageHint.astro`, `src/components/CookieBanner.astro`, `src/layouts/BaseLayout.astro`, `src/styles/global.css`, `scripts/regression.mjs`, `docs/`.
+- Next: Phase 6, then its regression coverage.
 
 ## 2026-12-25 · Redesign Phase 5: Home redesign
 

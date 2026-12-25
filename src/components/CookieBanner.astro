@@ -120,6 +120,7 @@ const c = content[locale];
       }
 
       banner.hidden = true;
+      document.dispatchEvent(new Event("e2e:consent"));
 
       // GA4 only starts with explicit consent.
       if (choice === "granted" && typeof window.__e2eLoadGA === "function") {

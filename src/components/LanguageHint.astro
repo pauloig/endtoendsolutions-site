@@ -1,0 +1,96 @@
+---
+/*
+ * Suggests the other language when it matches the browser's. It never
+ * redirects, and it waits for the cookie choice so the two don't compete.
+ *
+ * It sits in the page flow above the header. The inline script runs before the
+ * first paint, so returning visitors see no layout shift.
+ */
+import Container from "./Container.astro";
+
+interface Props {
+  locale: "en" | "es";
+  /** Same page in the other language. */
+  href: string;
+  consentKey: string;
+}
+
+const { locale, href, consentKey } = Astro.props;
+
+// Written in the language being offered, not in the page's.
+const content = {
+  en: {
+    lang: "es",
+    text: "Esta página también está en español.",
+    link: "Ver en español",
+    dismiss: "Cerrar / Close",
+  },
+  es: {
+    lang: "en",
+    text: "This page is also available in English.",
+    link: "Read it in English",
+    dismiss: "Close / Cerrar",
+  },
+};
+
+const c = content[locale];
+---
+
+<div id="language-hint" hidden lang={c.lang} class="border-b border-line bg-accent-soft">
+  <Container class="flex items-center justify-between gap-4 py-1.5">
+    <p class="text-sm text-ink">
+      {c.text}{" "}
+      <a
+        href={href}
+        hreflang={c.lang}
+        class="font-semibold whitespace-nowrap underline underline-offset-2"
+      >
+        {c.link}
+      </a>
+    </p>
+    <button
+      type="button"
+      aria-label={c.dismiss}
+      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink"
+    >
+      <svg
+        aria-hidden="true"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M18 6 6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+  </Container>
+</div>
+
+<script is:inline define:vars={{ consentKey, offered: c.lang }}>
+  (function () {
+    var bar = document.getElementById("language-hint");
+    var KEY = "e2e_lang_hint";
+
+    function show() {
+      try {
+        if (!localStorage.getItem(consentKey) || localStorage.getItem(KEY)) return;
+      } catch (error) {
+        return;
+      }
+      bar.hidden = (navigator.language || "").toLowerCase().indexOf(offered) !== 0;
+    }
+
+    bar.querySelector("button").addEventListener("click", function () {
+      bar.hidden = true;
+      try {
+        localStorage.setItem(KEY, "dismissed");
+      } catch (error) {}
+    });
+
+    document.addEventListener("e2e:consent", show);
+    show();
+  })();
+</script>

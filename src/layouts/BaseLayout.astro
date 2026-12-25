@@ -1,5 +1,6 @@
 ---
 import CookieBanner from "../components/CookieBanner.astro";
+import LanguageHint from "../components/LanguageHint.astro";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import { CONSENT_STORAGE_KEY, SITE_NAME } from "../lib/analytics";
 import soraWoff2 from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
@@ -159,6 +160,16 @@ const ogLocales = { en: "en_US", es: "es_419" };
     >
       {skipLabel}
     </a>
+
+    {
+      hasAlternates && (
+        <LanguageHint
+          locale={lang}
+          href={(lang === "es" ? urlEn : urlEs).pathname}
+          consentKey={CONSENT_STORAGE_KEY}
+        />
+      )
+    }
 
     <slot />
 
