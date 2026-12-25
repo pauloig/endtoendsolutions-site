@@ -1,0 +1,152 @@
+# End to End Solutions — progress
+
+Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md` (none yet).
+
+## Current state
+
+- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`. Last verified build: commit `14f43e7` (2026-10-16), `pnpm check` 0 errors, 7 pages, `pnpm regression` 56/56.
+- Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form, light/dark theme, shared design system.
+- Not built: the Work page (link hidden). 19 `[PLACEHOLDER]` markers still need final copy.
+- 2026-12-25: agent context migrated from opencode to Claude Code (`CLAUDE.md`, `docs/`, `.claude/settings.json`).
+- Next: decide the next phase (content placeholders, Work page or SEO hardening) with Paulo.
+
+## Pending
+
+**Paulo (content and decisions)**
+- Final copy for the `[PLACEHOLDER]` markers (`rg -n "PLACEHOLDER" src public`): hero eyebrow/headline/value proposition, contact section heading/text/response time/address, footer contact details and LinkedIn/portfolio link, SEO titles (privacy, 404), 404 tone, cookie banner and privacy legal review, final header links, `robots.txt` review.
+- Scope and content of the Work page.
+- Confirm which commit production runs and whether the GA and Web3Forms keys are set in the production build.
+- Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
+
+**Claude (technical, when approved)**
+- Build the Work page in EN and ES, then unhide the header link.
+- Update `README.md`: it still describes `nginx.prod.conf`, `nginx.local.conf`, `entrypoint.sh`, certbot, `favicon.svg` and `hello@example.com`, all removed or changed.
+- Check whether the duplicated brand assets in `public/` and `public/brand/` are both referenced; remove the unused set.
+- Add `sitemap.xml` (then the `Sitemap:` line in `robots.txt`), JSON-LD and a CSP.
+- Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
+- `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
+- Pin the base images (`nginx:alpine`, `node:24-alpine`).
+- Migrate `../edge-proxy` from opencode to Claude Code as a separate step.
+
+# Entries
+
+The most recent goes on top.
+
+## 2026-12-25 · Onboarding to Claude Code
+
+- Analysed the repo and migrated its agent context from opencode to the Claude Code conventions used on this machine. No application code changed.
+- Created `CLAUDE.md` (real file; it was a symlink to `AGENTS.md`), `docs/especificacion.md`, `docs/avance.md` and `.claude/settings.json`; `.gitignore` now versions `.claude/settings.json`.
+- Removed `AGENTS.md` and `rules/project_context.md`. Their content is split between `CLAUDE.md` (stable rules), `docs/especificacion.md` (architecture, modules, rules, decisions) and this log (the verified states and obsolete notes below, copied verbatim).
+- Dropped as stale: `HTTP_PORT`/`HTTPS_PORT` (the compose file only `expose`s 80) and the "currently a scaffold" status line.
+- Decisions: docs stay in English like the rest of the repo; `README.md` is left as is and listed in Pending.
+- Open questions: see "To confirm" in `docs/especificacion.md`.
+- Next: Paulo picks the next phase.
+
+## 2026-10-16 · ES privacy pass (verified state)
+
+`pnpm check` 0 errors (3 baseline hints) · `pnpm build` 7 pages ·
+`pnpm regression` 56/56. `/es/privacy-policy` now renders Spanish with
+`lang="es"`: title `Política de privacidad | End to End Solutions`, Spanish
+description, h1 and six sections (Resumen, Medición del tráfico, Formulario de
+contacto, Tus derechos, Terceros, Contacto), `contacto@` mailto, no English
+policy prose in the output. Both privacy pages are now thin wrappers over
+`src/lib/privacy-policy.ts` + `PrivacyPolicyContent.astro`; the switcher
+round-trips `/privacy-policy` ↔ `/es/privacy-policy`. EN output is unchanged
+apart from the policy body's two `[PLACEHOLDER]` HTML comments now being
+source-only Astro comments (nothing emitted).
+
+## 2026-10-16 · Bug-fix pass (verified state)
+
+`pnpm check` 0 errors · `pnpm build` 7 pages · `pnpm regression` (new,
+`scripts/regression.mjs`: static server + headless Chrome over CDP) 56/56:
+hero CTA `#8127fb`+white and About CTA white+`#5926ab` at DOMContentLoaded /
+load / +1s / after `#contact` hydration, light+dark, EN+ES; hero CTA carries a
+single label (`Start a conversation` / `Iniciar conversación`, fits at 320px and
+stays above the fold); About article and band share width and left edge
+(656px @56px at 1280, 272px @24px at 320); switcher round-trips `/`↔`/es/`,
+`/about`↔`/es/about`, `/privacy-policy`↔`/es/privacy-policy`.
+
+Fix note: the reported "CTA turns to the surface colour after load" was **not
+reproducible** — matched CSS rules showed the only `background-color` rule on
+each button was its own utility (`bg-brand-violet` / `bg-white`), and computed
+styles were stable at every sampled moment locally and on the live site. What
+was real: the two hero CTA labels both lived in the DOM, the About CTA text was
+`brand-violet-ink` (`#6d1fd6`) rather than `#5926ab`, the About band spanned the
+  full container instead of the reading column, and the switcher (and nav
+  `aria-current`) mis-mapped `/es/`. All button colours now come from one place
+  (`src/lib/buttons.ts`).
+
+## 2026-10-15 · Design system and theme (verified state)
+
+`pnpm check` clean · `pnpm build` 7 pages · Docker stack serves :80, 404 works
+with real status · "GA4 makes zero network requests before consent" · hero CTA
+above fold at 320×568 / 375×667 / 390×844 with zero horizontal overflow
+(`scrollWidth == clientWidth`) at all three. Hero h1 stays at two lines from
+1024px up and three at 320px in both locales.
+
+Design-system pass: Home/About/404/privacy share `Container` + `Heading`;
+Home services and About "How I work" share `ListRow`; Home contact and About
+closing CTA share `GradientBand` (`form`/`cta`). Page background is `paper` on
+every page (body, header, hero, footer); the flow card, form card and cookie
+banner are the only `surface` areas. Long-form reading column is
+`max-w-[65ch]`; all pages use `py-14 sm:py-16`. Zero horizontal overflow at
+320px on every page in both locales.
+
+Theme (checked via computed styles): `data-theme` toggles + persists in
+`localStorage["e2e_theme"]`, no flash (inline `<head>` script), wordmark and CTA
+colors correct in both themes, only self-hosted fonts requested (no Google
+Fonts), all text/background pairs meet WCAG AA (buttons = white on
+`#8127fb` = 5.81:1; band text = white on `#5926ab`→`#8127fb` ≥ 5.81:1).
+
+Known: `pnpm audit` reports 1 high (`http-cache-semantics` ≤4.2.0 via astro,
+dev-server only, **absent from `dist/`**). No sitemap, no JSON-LD, no CSP.
+React runtime costs ~70 KB gzip, deferred until the form scrolls into view.
+
+## 2026-10-04 to 2026-10-14 · Initial build (from `git log`)
+
+- 2026-10-04: scaffold Astro site with placeholder Home, 404, privacy policy, consent-gated GA4 and Docker; repo-specific `AGENTS.md`; AI tool configs gitignored.
+- 2026-10-05: comments and docs translated to English; attached to shared `edge-net` with alias `e2e-web`; local proxy/certbot removed, routing owned by edge-proxy.
+- 2026-10-06: SEO and contact placeholders replaced with real values.
+- 2026-10-07: i18n scaffolding (EN default + ES) for Home; real brand logo (favicon, header icon, OG image).
+- 2026-10-10: contact form through Web3Forms with honeypot.
+- 2026-10-13: About page in EN and ES.
+- 2026-10-14: Work link hidden; brand tokens, self-hosted fonts, light/dark theme; Home redesign (split hero, flow card, service list, contact band).
+
+## 2026-10-05 · Obsolete notes from the pre-edge-proxy setup (archived verbatim)
+
+These described the local proxy + certbot stack removed on 2026-10-05. They no longer apply; kept so nothing is lost.
+
+Former architecture (`rules/project_context.md`):
+
+```
+astro build (pnpm build)  ──>  dist/            static, no runtime
+   index.html / 404.html / privacy-policy/index.html
+   _astro/*.css  +  *.{js}                     hashed, long cache
+        │
+        ▼
+   Docker stage 2: nginx:alpine                nginx/nginx.app.conf
+        │  serves dist/, error_page 404 -> 404.html (real 404 status)
+        ▼
+   Docker stage 1 proxy: nginx:alpine          nginx/nginx.{prod,local}.conf
+        │  reverse proxy, 6h reload loop (TLS mode only)
+        ▼
+   certbot (profile: tls, ACME http-01 via webroot)
+```
+
+- **No database, no API, no server-side code.** Nothing to migrate.
+- `PUBLIC_*` env vars are **inlined at build time** by Astro, not read at
+  runtime. `PUBLIC_GA_MEASUREMENT_ID` is therefore a Docker build ARG.
+- `site:` in `astro.config.mjs` drives canonical URLs and absolute `og:image`
+  URLs — must change with the deploy domain.
+- Base images (`nginx:alpine`, `certbot/certbot`, `node:24-alpine`) are
+  unpinned; pnpm is pinned to 12.4.2 inside the Dockerfile.
+
+Former gotchas:
+
+- **Certbot never issues the real cert** (`nginx/entrypoint.sh:25` creates
+  `/etc/letsencrypt/live/$DOMAIN`, then `docker-compose.prod.yml:59` tests
+  `[ ! -d ... ]`, so `certonly` is always skipped). TLS mode serves a 1-day
+  self-signed cert forever. Fix the condition before any real TLS deploy.
+- **Proxy 502s after `web` is recreated**: no `resolver` in the proxy configs,
+  so `proxy_pass http://web:80` resolves once at config load; the 6h reload
+  loop exists only in the TLS branch.

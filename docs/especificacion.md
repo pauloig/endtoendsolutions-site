@@ -1,0 +1,280 @@
+# End to End Solutions — specification
+
+How the site works today, taken from the code. Pending work lives in
+`docs/avance.md`, not here.
+
+## Purpose
+
+Marketing site for **End to End Solutions**, a freelance/consulting practice
+positioned as *a senior technical partner who can embed as a developer, lead
+architecture decisions, or scale into a small team when the project needs it.*
+Its job is to explain the services and get visitors to start a conversation
+through the contact form.
+
+Live in production at `https://endtoendsolutions.dev` (also `www.`), served
+through the shared edge-proxy.
+
+## Users and roles
+
+- **Visitors** (EN or ES), anonymous. No accounts, no login, no admin area.
+- **Owner** edits copy in the source and redeploys. No CMS.
+
+## Architecture
+
+```
+pnpm build (astro build)  ──>  dist/             static, no runtime
+   index.html, es/…, about/…, privacy-policy/…, 404.html
+   _astro/*.css + *.js                           hashed, long cache
+        │
+        ▼
+   Docker stage "build": node:24-alpine, pnpm 12.4.2, pnpm install --frozen-lockfile, pnpm build
+   Docker stage "app":   nginx:alpine + nginx/nginx.app.conf, EXPOSE 80, wget healthcheck
+        │  service `web`, network alias `e2e-web` on external network `edge-net`
+        ▼
+   ../edge-proxy (separate repo): TLS, certificates, domain routing
+        endtoendsolutions.dev, www.… → e2e-web:80  (nginx/conf.d/endtoendsolutions.conf)
+```
+
+- **No database, no API, no server-side code.** Nothing to migrate.
+- 7 built pages: Home, About, Privacy Policy in EN and ES, plus a shared 404.
+- `astro.config.mjs`: `site: "https://endtoendsolutions.dev"`, `output: "static"`,
+  `trailingSlash: "ignore"`, i18n `defaultLocale: "en"`, `locales: ["en","es"]`,
+  `prefixDefaultLocale: false`, React integration, Tailwind via Vite plugin.
+- Base images (`nginx:alpine`, `node:24-alpine`) are unpinned; pnpm is pinned
+  to 12.4.2 inside the Dockerfile.
+
+### Build-time configuration
+
+- Astro inlines `PUBLIC_*` variables into the bundle during `pnpm build`; they
+  are not read at runtime.
+- `PUBLIC_GA_MEASUREMENT_ID` and `PUBLIC_WEB3FORMS_ACCESS_KEY` are Docker
+  **build ARGs** (`docker-compose.prod.yml` → `build.args`, defaulting to
+  empty). Changing them requires `--build`.
+- `.env.example` documents both; `.env` is gitignored.
+- `site` in `astro.config.mjs` drives canonical URLs and absolute `og:image`
+  URLs. Change it when deploying to another domain, or social cards point at
+  the wrong host.
+
+### Toolchain pins
+
+- **pnpm build-script allowlist lives in `pnpm-workspace.yaml` under
+  `allowBuilds`** (`esbuild`, `sharp`), not in `package.json`. pnpm 12 ignores
+  both the `pnpm` field and the `allowScripts` key that the Astro scaffolder
+  writes; `pnpm install` then dies with `ERR_PNPM_IGNORED_BUILDS`.
+- **`typescript` is pinned `^6`.** `@astrojs/check` peers on `^5 || ^6`;
+  `typescript@latest` resolves to v7 and fails `pnpm peers check`.
+- Node `>=22.12` (`engines`).
+- `pnpm dev` returns immediately: Astro 7 runs a background daemon. Manage it
+  with `npx astro dev status|logs|stop`; if it says "already running", check
+  status instead of restarting.
+- `pnpm preview` serves `dist/` without nginx's 404 handling.
+
+### nginx (`nginx/nginx.app.conf`)
+
+- Security headers at server level: `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`, `Permissions-Policy`. gzip on. `server_tokens off`.
+- `add_header` in a child `location` **replaces all** inherited server-level
+  `add_header`s. Per-location caching uses `expires`, or the security headers
+  silently disappear.
+- `/_astro/`: `expires 1y`, `try_files $uri =404`.
+- `/`: `try_files $uri $uri/index.html $uri.html =404` (not `$uri/`, which
+  301s), `expires -1`.
+- Real 404s: `error_page 404 /404.html` + `location = /404.html { internal; }`.
+- `.dockerignore` must **not** exclude `nginx/`: the final stage copies
+  `nginx/nginx.app.conf` into the image.
+- A missing asset under `/_astro/` returns the HTML 404 page (content-type
+  mismatch) because `error_page` applies to every 404.
+
+### Deployment model
+
+This repo only builds and runs its own static `web` container. It attaches to
+the external shared reverse proxy (`../edge-proxy`) via the external `edge-net`
+Docker network with the alias `e2e-web`. TLS, certificate issuance, domain
+routing and the proxy itself live in that repo. The compose file only
+`expose`s port 80; it publishes no host ports. `edge-net` is created once per
+host with `docker network create edge-net`.
+
+## Modules
+
+| Path | Responsibility |
+| :-- | :-- |
+| `src/layouts/BaseLayout.astro` | Document shell. Per-page `title`/`description` props, canonical, OG + Twitter cards, skip-link, preloads the two font `.woff2`, inline no-flash theme script, mounts GA + banner. |
+| `src/components/GoogleAnalytics.astro` | **Defines `window.__e2eLoadGA` only** (typed in `src/env.d.ts`). Injects no Google script. ID read from env and regex-validated (`src/lib/analytics.ts`); missing or malformed (`G-XXXXXXX`) keeps it inert. |
+| `src/components/CookieBanner.astro` | Consent UI. Ships `hidden`; JS reveals it only when no decision is stored, so it can't flash for returning visitors and stays hidden without JS. Sole caller of `__e2eLoadGA`. |
+| `src/lib/analytics.ts` | Shared `CONSENT_STORAGE_KEY` (`e2e_analytics_consent`), `SITE_NAME`, `isValidMeasurementId`. Single source for both analytics components. |
+| `src/lib/buttons.ts` | **Single source for button colours**: `buttonClass("primary")` / `buttonClass("onGradient")`. Used by `.astro` and the React island. |
+| `src/lib/privacy-policy.ts` | Privacy Policy copy per locale (`privacyPolicy.en` / `.es`): title, description, h1, updated date and structured sections (inline `strong`/`code`/`link` segments). |
+| `src/components/PrivacyPolicyContent.astro` | Locale-driven Privacy Policy body (`locale` prop) rendering `privacy-policy.ts` inside the `max-w-[65ch]` column. |
+| `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts name/email/message to Web3Forms with a hidden honeypot; shows a sent state. Without an access key at build time, renders a mailto fallback. |
+| `src/components/Hero.astro` | Split hero (1.6fr/1fr). See "Home layout". |
+| `src/components/ServicesList.astro` | 5 services as hairline rows via `ListRow`: Full-stack development; Technical architecture & system design; Fractional / interim technical leadership; Code & architecture review; Team augmentation (`secondary`, de-emphasised). No link affordances. |
+| `src/components/ContactBand.astro` | Home gradient band: thin wrapper around `GradientBand` (`form` variant) holding the contact copy in EN/ES and the `#contact` anchor; the form goes in the slot. |
+| `src/components/Container.astro` | Page width/padding: `max-w-[1360px]`, `px-6 md:px-10 lg:px-14` (24/40/56px). Used by header, footer and every section so edges line up. |
+| `src/components/Heading.astro` | Sora headings: `as` (`h1`/`h2`/`h3`), `size` (`display`/`heading`/`subheading`), `tone` (`ink`/`white`). Used on every page. |
+| `src/components/ListRow.astro` | Hairline row (`title` + slot description, optional `secondary`, `innerClass`). Home services and About "How I work". |
+| `src/components/GradientBand.astro` | The only gradient surface (`bg-brand-gradient-band`). `form` variant = copy + surface card slot, owns `#contact`; `cta` variant = copy + one link. `contentClass` narrows the panel (About uses `max-w-[65ch]`). |
+| `src/components/Header.astro` | Nav, language switcher, theme toggle. See "i18n" and "Theme". |
+| `src/components/Footer.astro` | Contact details, links. Takes `locale`. |
+| `src/pages/*.astro`, `src/pages/es/*.astro` | `index`, `about`, `privacy-policy` per locale; `404.astro` shared. Privacy pages are thin wrappers over `PrivacyPolicyContent`. |
+| `src/styles/global.css` | Tailwind 4 `@theme` tokens, self-hosted `@font-face`, the two gradient utilities, theme-toggle CSS. |
+| `scripts/regression.mjs` | `pnpm regression`: serves `dist/` with a static server and drives headless Chrome over CDP (no extra deps, needs `CHROME_BIN`). Asserts CTA colours, About band width/edge and switcher paths. |
+
+## Business and design rules
+
+### Analytics consent (must not regress)
+
+GA firing before consent is the one bug that must not ship.
+
+1. `GoogleAnalytics.astro` only defines `window.__e2eLoadGA`.
+2. `CookieBanner.astro` shows only when nothing is stored. **Accept** stores
+   `granted` and calls `__e2eLoadGA()`; **Reject** stores `denied` and nothing
+   is requested from Google.
+3. Later visits with `granted` load GA4 on page load without asking.
+
+- Never add a `<script src="googletagmanager...">` to a layout, and never call
+  `__e2eLoadGA` outside the banner.
+- Change `CONSENT_STORAGE_KEY` only in `src/lib/analytics.ts`. The privacy
+  copy in `src/lib/privacy-policy.ts` hardcodes `e2e_analytics_consent` in both
+  locales; renaming the constant silently desyncs the legal text.
+- `define:vars` on a `<script>` implies `is:inline`: the two analytics snippets
+  are neither bundled nor type-checked.
+
+### Home layout
+
+- Split hero. Left: eyebrow + short h1 + the positioning sentence as sub-line +
+  primary CTA + a "What I do" text link to `#services`. Right: a flow card with
+  an `<ol>` of five steps. Below 1024px it stacks with the card after the CTA.
+- Then the service list (hairline rows, two columns at 1024px+), then the
+  gradient contact band holding the form.
+- **The primary CTA must stay fully above the fold at 320×568, 375×667 and
+  390×844, in both locales.**
+  - h1: `clamp(2rem,1.54rem+2.3vw,3.5rem)`, `max-w-[18ch]`; two lines from
+    1024px up, three at 320px, in both locales. The floor is `2rem`, not
+    `2.25rem`: at 320px the content column is 272px and `2.25rem` wraps the
+    headline to four lines.
+  - Sub-line: `clamp(1.125rem,1.08rem+0.2vw,1.25rem)`, `max-w-[60ch]`.
+  - Verified by measuring `getBoundingClientRect()`; re-check after
+    lengthening the headline, sub-line or CTA row.
+  - The CTA carries a single label at every width (`Start a conversation` /
+    `Iniciar conversación`), no responsive short/long pair.
+
+### Layout system
+
+- All top-level chrome and sections use `Container.astro`; adjust widths there,
+  not per section.
+- Every page uses `py-14 sm:py-16` on the top-level container.
+- Long-form pages (About, privacy) keep a `max-w-[65ch]` reading column,
+  left-aligned to the container edge. The About closing band matches it.
+- **Page background is always `paper`; only cards and form surfaces use
+  `surface`.** Header, footer and every section sit on `paper`; the flow card,
+  the contact form card and the cookie banner are the only raised surfaces.
+- The header wordmark text is hidden below 360px (`hidden min-[360px]:inline`)
+  so the nav fits at 320px without horizontal overflow; the logo mark remains.
+- Everything except the contact form is `.astro` with no framework JS.
+
+### Colour, theme and type
+
+- Tokens are CSS-first Tailwind v4 in `@theme` (`src/styles/global.css`).
+  There is no `tailwind.config.js`; adding one would be wrong.
+- Theme-aware tokens: `paper`, `surface`, `ink`, `muted`, `line`, `accent`,
+  `danger`; `wordmark-primary` / `wordmark-secondary`. They switch via
+  `:root[data-theme="dark"]` with a `prefers-color-scheme` fallback.
+- Fixed brand tokens (same in both themes): `brand-violet` `#8127fb`,
+  `brand-cyan` `#41c6ed`, `brand-blue` `#2a80bb`, `brand-violet-ink` (hover,
+  `#6d1fd6`), `brand-plum` `#5926ab`.
+- **Buttons** come only from `src/lib/buttons.ts`:
+  - `primary` = `bg-brand-violet` + white text. `bg-accent` would put white on
+    cyan in dark mode and fail contrast.
+  - `onGradient` = white + `text-brand-plum`, for buttons on the violet band
+    (a violet button would disappear into the gradient). `brand-plum` must
+    never resolve to the theme-aware `accent`.
+- **Gradients:** only the logo mark, the thin hero accent (`bg-brand-gradient`,
+  cyan → violet at 135°) and the band (`bg-brand-gradient-band`, cyan-free
+  `#5926ab` → `#8127fb`) rendered by `GradientBand.astro`. No other gradient
+  surfaces.
+- Error text uses `text-danger` (`#dc2626` light / `#f87171` dark); plain
+  `text-red-600` fails AA on the dark surface.
+- Contrast: buttons white on `#8127fb` = 5.81:1; band text white on
+  `#5926ab`→`#8127fb` ≥ 5.81:1. All text/background pairs meet WCAG AA.
+- Fonts are self-hosted: `@fontsource-variable/sora` (headings, 500/700) and
+  `@fontsource-variable/inter` (body, 400/600), Latin subset,
+  `font-display: swap`, both `.woff2` preloaded in `BaseLayout.astro`. Never
+  reintroduce a Google Fonts / CDN `<link>`.
+
+### i18n
+
+- EN at `/` (no prefix), ES at `/es/`. Components take a `locale` prop and hold
+  their copy in a `content` dictionary. Only wording differs between locales,
+  never structure. Spanish copy uses the *tú* register.
+- Every ES page sets `lang="es"` and passes `locale="es"` to `Header`/`Footer`.
+- **The language switcher derives the current locale from the URL path, not
+  the `locale` prop**, and maps both ways while keeping the home trailing
+  slash (`/` ↔ `/es/`); the in-page hash is appended client-side. A page that
+  forgets its locale would link to itself.
+- Header links: About exists in both locales (`/about`, `/es/about`). Work is
+  hidden until the page exists.
+- Both privacy pages are thin wrappers; copy lives in `privacy-policy.ts`.
+  Keep both locales in sync when the legal text changes.
+
+### Contact form
+
+- `client:visible`: it does not hydrate until scrolled into view. Browser tests
+  must scroll to `#contact` first.
+- React runtime costs ~70 KB gzip, deferred until the form is visible.
+
+### Content placeholders
+
+`[PLACEHOLDER: ...]` markers are intentional deliverables, not leftovers.
+`rg -n "PLACEHOLDER" src public` lists them. `public/og-image.png` (1200×630)
+and `favicon.ico` are generated placeholders, not hand-drawn art; replace the
+brand assets (OG image, favicon, logo) together.
+
+## Main entities (client-side state only)
+
+| Key | Values | Notes |
+| :-- | :-- | :-- |
+| `localStorage["e2e_analytics_consent"]` | `granted` / `denied` | Absent → banner shows. If storage is blocked, fail-open to "not measured". |
+| `localStorage["e2e_theme"]` | `light` / `dark` | Sets `data-theme` on `<html>`. Absent → OS preference. Applied by the inline `<head>` script in `BaseLayout.astro` before first paint; toggled in `Header.astro`. Change the key in both places. |
+
+## Integrations
+
+| Service | Use | Config |
+| :-- | :-- | :-- |
+| Google Analytics 4 | Traffic measurement, only after consent | `PUBLIC_GA_MEASUREMENT_ID` (build ARG) |
+| Web3Forms | Contact form delivery, honeypot | `PUBLIC_WEB3FORMS_ACCESS_KEY` (build ARG); mailto fallback if empty |
+| edge-proxy (`../edge-proxy`) | TLS, certificates, routing to `e2e-web:80` | External `edge-net` network |
+
+## Key user flows
+
+1. **Land on Home** → split hero, CTA above the fold → `#services` → `#contact`.
+2. **Consent** → banner → Accept stores `granted` and injects GA4; Reject
+   stores `denied` and never contacts Google. Later visits skip the banner.
+3. **Unknown URL** → nginx real 404 → friendly 404 page → Home.
+4. **Submit form** → Web3Forms → sent state; mailto fallback without a key.
+5. **Switch language / theme** → switcher keeps the equivalent path and hash;
+   theme persists without flash.
+
+## Decisions
+
+| Date | Decision | Reason |
+| :-- | :-- | :-- |
+| 2026-10-04 | Astro static + Tailwind 4 + one React island, served by nginx in Docker. | Marketing site with no backend; minimal JS. |
+| 2026-10-04 | GA4 only after explicit consent; GA component defines a loader, banner calls it. | Privacy compliance; GA before consent must never ship. |
+| 2026-10-05 | Removed the local proxy/certbot; routing and TLS owned by `edge-proxy` via `edge-net`/`e2e-web`. | One shared proxy for every site on the host. Obsoletes the old certbot and proxy-resolver gotchas. |
+| 2026-10-07 | i18n with EN default (no prefix) and ES under `/es/`. | Bilingual audience. |
+| 2026-10-10 | Contact form through Web3Forms with honeypot and mailto fallback. | No backend to receive mail. |
+| 2026-10-14 | Brand tokens, self-hosted fonts, light/dark theme with no-flash script. | Performance and privacy (no CDN fonts); stable theme. |
+| 2026-10-14 | Hide the Work link until the page exists. | Avoid a dead link. |
+| 2026-10-15 | Shared design system (`Container`, `Heading`, `ListRow`, `GradientBand`); `paper` background everywhere. | Consistent edges and rhythm across pages. |
+| 2026-10-15 | h1 floor `2rem`, single short headline; positioning sentence moved to the sub-line. | Keeps the CTA above the fold at 320px. |
+| 2026-10-16 | All button colours from `src/lib/buttons.ts`; one CTA label at every width. | Duplicate labels and colour drift were real bugs. |
+| 2026-10-16 | Privacy copy centralised in `privacy-policy.ts`, rendered by `PrivacyPolicyContent`. | Both locales share structure; only wording differs. |
+| 2026-12-25 | Migrated agent context from opencode (`AGENTS.md`, `rules/project_context.md`) to Claude Code (`CLAUDE.md`, `docs/`, `.claude/settings.json`). | Align with the conventions used on this machine. |
+
+## To confirm
+
+- Whether production currently runs the latest commit (`14f43e7`) or an older build.
+- Whether GA and Web3Forms keys are set in the production build.
+- Final copy for every `[PLACEHOLDER]` (hero, contact, legal, SEO titles).
+- Scope and content of the Work page.
+- Whether the duplicated brand assets in `public/` and `public/brand/` are both referenced.

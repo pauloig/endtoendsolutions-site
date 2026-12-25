@@ -29,6 +29,7 @@ rules/
 opencode.json
 opencode.jsonc
 .opencode/
-.claude/
+.claude/*
+!.claude/settings.json
 .cursor/
 .agents/
