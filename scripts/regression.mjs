@@ -10,7 +10,7 @@
  *
  * Set CHROME_BIN if Chrome/Chromium is not on PATH. Pass group names to run
  * only those (seo, colors, links, header, layout, forms, process, sections,
- * language, neura, reload), e.g. to run several at once: node scripts/regression.mjs layout
+ * language, neura, reload, csp), e.g. to run several at once: node scripts/regression.mjs layout
  *
  * Colours asserted:
  *   - primary CTA (hero): #7b2ff0 background, white text, both themes.
@@ -672,6 +672,87 @@ async function checkReload(ctx, base) {
   }
 }
 
+async function checkCsp(ctx, base) {
+  console.log("Content Security Policy");
+  await ctx.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `window.__blocked = [];
+      document.addEventListener("securitypolicyviolation", (e) => window.__blocked.push(e.effectiveDirective + " " + e.blockedURI));`,
+  });
+  const external = new Set();
+  ctx.on("Fetch.requestPaused", ({ requestId, request }) => {
+    const { hostname } = new URL(request.url);
+    external.add(hostname);
+    const google = "fetch('https://region1.google-analytics.com/g/collect', { method: 'POST' }); new Image().src = 'https://www.google-analytics.com/g/collect';";
+    const script = hostname === "www.googletagmanager.com";
+    ctx.send("Fetch.fulfillRequest", {
+      requestId,
+      responseCode: 200,
+      responseHeaders: [
+        { name: "Access-Control-Allow-Origin", value: "*" },
+        { name: "Content-Type", value: script ? "text/javascript" : "application/json" },
+      ],
+      body: Buffer.from(script ? google : '{"success":true}').toString("base64"),
+    }).catch(() => {});
+  });
+  await ctx.send("Fetch.enable", { patterns: [{ urlPattern: "https://*" }] });
+  await ctx.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+
+  const open = async (path) => {
+    const loaded = ctx.once("Page.loadEventFired");
+    await ctx.send("Page.navigate", { url: `${base}${path}` });
+    await loaded;
+  };
+  for (const page of [...PAGES, "/404.html"]) {
+    for (const path of page === "/404.html" ? [page] : [page, `/es${page}`]) {
+      await open(path);
+      await ctxEvaluate(ctx, "localStorage.clear()");
+      await open(path);
+      external.clear();
+      const state = await ctxEvaluate(ctx, `(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const banner = document.getElementById("cookie-banner");
+        const shown = !!banner && !banner.hidden;
+        document.querySelector("[data-consent-choice=granted]").click();
+        for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) {
+          scrollTo({ top: y, behavior: "instant" });
+          await wait(60);
+        }
+        const form = document.querySelector("form");
+        let sent = null;
+        if (form) {
+          form.scrollIntoView({ behavior: "instant" });
+          await wait(600);
+          for (const field of form.querySelectorAll("input:not([type=radio]):not([type=checkbox]), textarea")) {
+            field.value = field.type === "email" ? "test@example.com" : "Test";
+          }
+          form.requestSubmit();
+          await wait(500);
+          sent = form.elements.message.value === "";
+        }
+        await wait(200);
+        const meta = document.querySelector("meta[http-equiv=Content-Security-Policy]");
+        const first = document.querySelector("script");
+        const before = !!meta && !!(meta.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const blocked = [...window.__blocked];
+        const injected = document.createElement("script");
+        injected.textContent = "window.__injected = true";
+        document.head.append(injected);
+        return { shown, sent, before, blocked, injected: !!window.__injected, ga: typeof window.__e2eLoadGA === "function" };
+      })()`);
+      check(state.before && state.blocked.length === 0, `${path} nothing blocked ${state.blocked.join(", ")}`);
+      check(!state.injected, `${path} an injected inline script does not run`);
+      check(state.shown && state.ga, `${path} inline scripts run: cookie banner and analytics loader`);
+      if (state.sent !== null) {
+        check(external.has("api.web3forms.com") && state.sent, `${path} form goes out and is cleared`);
+      }
+      if (external.has("www.googletagmanager.com")) {
+        check(external.has("region1.google-analytics.com") && external.has("www.google-analytics.com"), `${path} analytics can send after consent`);
+      } else console.log(`  skip ${path} analytics: built without a GA ID`);
+    }
+  }
+  await ctx.send("Fetch.disable");
+}
+
 async function main() {
   const chrome = await findChrome();
   if (!chrome) {
@@ -797,6 +878,8 @@ async function main() {
     const loaderReady = await ctxEvaluate(ctx, "typeof window.__e2eLoadGA === 'function'");
     if (!loaderReady) console.log("  note: built without a GA ID, so this check proves little");
     check(googleRequests.length === 0, `requests to Google before consent: ${googleRequests.length}`);
+    // Last, because it accepts the cookies.
+    if (runs("csp")) await checkCsp(ctx, base);
   } finally {
     try {
       ctx?.close();

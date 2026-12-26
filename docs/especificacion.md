@@ -55,6 +55,18 @@ pnpm build (astro build)  ──>  dist/             static, no runtime
   URLs. Change it when deploying to another domain, or social cards point at
   the wrong host.
 
+### Content Security Policy
+
+- `src/lib/csp.mjs` runs at the end of `astro build` and writes a `<meta>` policy
+  right after the charset of every page, with the hash of each inline script. It
+  lives in `src/` because the Docker build does not copy `scripts/`.
+- External hosts allowed: Web3Forms and Google Analytics. A new external service
+  must be added there. Inline styles are allowed; inline scripts only by hash.
+- `pnpm dev` has no policy: a block only shows in the built site. The `csp` group of
+  `pnpm regression` visits every page, accepts cookies and submits the forms with
+  simulated answers.
+- `X-Frame-Options` stays in nginx: `frame-ancestors` does not work in a `<meta>`.
+
 ### Toolchain pins
 
 - **pnpm build-script allowlist lives in `pnpm-workspace.yaml` under
@@ -351,6 +363,7 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-25 | No photo of Paulo on the site. | Paulo's choice. |
 | 2026-12-25 | LinkedIn text lives in `docs/linkedin.md`; positions before 2022 stay unchanged on the profile. | Keeps the site and LinkedIn telling the same story, and gives later copy changes one place to update. |
 | 2026-12-26 | The pinned sections start at 544px of height instead of 640px. | A laptop window at 100% zoom is about 600px tall and showed the plain list; both panels fit from 544px. |
+| 2026-12-26 | CSP written by our own build step instead of Astro's `security.csp` or nginx. | Astro's option leaves out `is:inline` scripts and places the policy after them; in nginx the hashes would be kept by hand. |
 | 2026-12-26 | A reload starts at the top instead of keeping the position. | Paulo's choice. |
 
 ## To confirm

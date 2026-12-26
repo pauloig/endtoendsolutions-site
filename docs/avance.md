@@ -25,7 +25,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Decide whether the privacy policy should also list the functional browser storage: `e2e_theme`, `e2e_lang_hint` and `e2e_line_drawn`. They hold preferences and are never sent.
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
-- Create the GA4 property and set its ID in the server `.env`; add the Search Console TXT record and submit the sitemap.
+- Create the GA4 property and set its ID in the server `.env` (then check in the browser console that the CSP blocks nothing); add the Search Console TXT record and submit the sitemap.
 - Paste `docs/linkedin.md` into LinkedIn (EN main profile, ES second language).
 - Send one early-access request per language and check the subject `Neura early access`.
 - Run Google's Rich Results Test and the schema.org validator, and send one test message per language.
@@ -37,7 +37,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
 - Check whether the duplicated brand assets in `public/` and `public/brand/` are both referenced; remove the unused set.
-- Add a CSP.
 - On a first visit the cookie banner covers the hero CTA at 320×568 and 375×667 until the visitor answers it (not at 390×844); consider a more compact banner.
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
@@ -48,6 +47,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Content Security Policy
+
+- A build step writes the policy in every page, with hashes for the inline scripts. Detail in `docs/especificacion.md`, "Content Security Policy".
+- Astro's `security.csp` was tried first: it leaves out `is:inline` scripts, five of them on Home.
+- Verified: `astro check` 0 errors, 13 pages, every regression group passes (dummy keys). The new `csp` group found nothing blocked, an injected script does not run, and it fails when a hash is changed. Docker image serves the policy. Not run: real GA4 and Web3Forms requests, real Safari and Firefox.
+- Files: `src/lib/csp.mjs`, `astro.config.mjs`, `scripts/regression.mjs`, `docs/`.
+- Next: deploy, then the other technical items.
 
 ## 2026-12-26 · README rewritten
 
