@@ -111,7 +111,7 @@ host with `docker network create edge-net`.
 | `src/components/NeuraPage.astro` | Body of `/neura/` and `/es/neura/`; owns `#early-access` (form) and `#how-it-works`. |
 | `src/components/WorkList.astro` | Body of `/work/` and `/es/work/`: the list of cases, one wide card each. A new case is one entry per locale in `cases`, with its `Figure` component. |
 | `src/components/AboutPage.astro`, `src/components/CareerTimeline.astro` | Body of `/about/` and `/es/about/`, and its timeline from 2005: a CSS-only line that fills with the scroll. |
-| `src/components/NeuraCase.astro` | Body of `/work/neura/` and `/es/work/neura/`: problem, solution, decisions and result, with the diagram sticky beside them from 1024px. |
+| `src/components/NeuraCase.astro` | Body of `/work/neura/` and `/es/work/neura/`: problem, solution, decisions and result, with the diagram sticky beside them from 1024px, and the screenshots from `src/assets/neura/` below (phones: only the phone chat). |
 | `src/components/NeuraDiagram.astro` | The path of a message through Neura (HTML and CSS). Lights up with the scroll on the case; `compact` draws once on the Work card and is hidden from assistive tech. |
 | `src/components/NeuraDemo.astro` | Chat-to-order demo, reusable. Messages sit at their final position; Web Animations play them when 40% is visible, pause off-screen, and stop at the final state under reduced motion. An inline script arms it before first paint. Assistive tech reads a hidden transcript. |
 | `src/components/Hero.astro` | Split hero (1.35fr/1fr). See "Home layout". |
@@ -344,6 +344,8 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-25 | More motion across Home, against the earlier "no fade-in on every section" rule, but only the process and Neura sections are pinned. | Paulo asked for it; pinning everything would make the page too long. |
 | 2026-12-25 | "How I work" on Home becomes a sticky title with one column. | Matches About and gives the principles a reading order to light up in; it adds no pinned scroll. |
 | 2026-12-25 | The Neura chat follows the scroll on Home; the timed demo stays on `/neura/`. | On a timer it played once: a quick pass showed an empty chat and a second pass showed nothing new. |
+| 2026-12-25 | Neura screenshots use a fictional shop and are stored as ready-made WebP. | No customer data on the site, and no `sharp` dependency for five files. |
+| 2026-12-25 | `ListRow` text rises without fading. | At 0.15 opacity it missed the minimum contrast. |
 | 2026-12-25 | No photo of Paulo on the site. | Paulo's choice. |
 | 2026-12-25 | LinkedIn text lives in `docs/linkedin.md`; positions before 2022 stay unchanged on the profile. | Keeps the site and LinkedIn telling the same story, and gives later copy changes one place to update. |
 

@@ -9,7 +9,8 @@
  * own grid becomes two columns at `lg`).
  *
  * With `drawn`, a jade line draws over the hairline and the text rises as the
- * row scrolls into view. Secondary rows only fade in.
+ * row scrolls into view. Secondary rows stay still. No fade: half-faded text
+ * misses the minimum contrast.
  *
  * Rendered as an `<li>` on purpose: put it inside a `<ul>`.
  */
@@ -45,7 +46,7 @@ const {
     )
   }
   <div
-    data-row-text={drawn ? (secondary ? "fade" : "rise") : undefined}
+    data-row-text={drawn && !secondary ? "" : undefined}
     class:list={[
       "grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:gap-8",
       innerClass,
@@ -71,11 +72,8 @@ const {
       [data-row-line] {
         animation: row-line linear both;
       }
-      [data-row-text="rise"] {
+      [data-row-text] {
         animation: row-rise linear both;
-      }
-      [data-row-text="fade"] {
-        animation: row-fade linear both;
       }
     }
     /* Kept apart from `animation`, as in global.css. */
@@ -98,13 +96,7 @@ const {
   }
   @keyframes row-rise {
     from {
-      opacity: 0.15;
       transform: translateY(16px);
-    }
-  }
-  @keyframes row-fade {
-    from {
-      opacity: 0.15;
     }
   }
 </style>

@@ -282,6 +282,12 @@ H2: Decisions
 H2: Result
 Text: A fully async FastAPI and PostgreSQL backend with 650+ tests, and a React and TypeScript dashboard with 100+. It runs as two containers, the app and the database.
 Link: See how Neura works
+Screenshots (below the case; phones show only the phone chat):
+- Board caption: Neura's board, with test data. The dashboard is in Spanish.
+- Board alt: Neura's kanban board, with sales in the quoted, taking details, confirmed and in progress columns.
+- Chat caption: A chat that ended in an order, with test data.
+- Chat alt: A Messenger chat in Neura where the assistant sums up a Q320 order and the customer confirms it.
+
 Closing band: same as About.
 
 ## Neura case — ES (/es/work/neura)
@@ -312,6 +318,12 @@ H2: Decisiones
 H2: Resultado
 Texto: Un backend asíncrono en FastAPI y PostgreSQL con más de 650 pruebas, y un tablero en React y TypeScript con más de 100. Corre en dos contenedores: la app y la base de datos.
 Enlace: Ver cómo funciona Neura
+Capturas (debajo del caso; en teléfonos solo el chat en versión móvil):
+- Pie del tablero: El tablero de Neura, con datos de prueba.
+- Texto alternativo del tablero: Tablero kanban de Neura con ventas en las columnas Cotizado, Tomando datos, Pedido confirmado y Pedido en curso.
+- Pie del chat: Una conversación que terminó en pedido, con datos de prueba.
+- Texto alternativo del chat: Conversación de Messenger en Neura donde el asistente resume un pedido de Q320 y el cliente lo confirma.
+
 Banda final: la misma de Sobre mí.
 
 ## About

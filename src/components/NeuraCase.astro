@@ -1,4 +1,9 @@
 ---
+import chat from "../assets/neura/chat-1280.webp";
+import chatGrande from "../assets/neura/chat-2560.webp";
+import chatMovil from "../assets/neura/chat-movil.webp";
+import tablero from "../assets/neura/tablero-1280.webp";
+import tableroGrande from "../assets/neura/tablero-2560.webp";
 import Container from "./Container.astro";
 import GradientBand from "./GradientBand.astro";
 import Heading from "./Heading.astro";
@@ -35,6 +40,16 @@ const content = {
       heading: "Result",
       text: "A fully async FastAPI and PostgreSQL backend with 650+ tests, and a React and TypeScript dashboard with 100+. It runs as two containers, the app and the database.",
     },
+    shots: {
+      board: {
+        alt: "Neura's kanban board, with sales in the quoted, taking details, confirmed and in progress columns.",
+        caption: "Neura's board, with test data. The dashboard is in Spanish.",
+      },
+      chat: {
+        alt: "A Messenger chat in Neura where the assistant sums up a Q320 order and the customer confirms it.",
+        caption: "A chat that ended in an order, with test data.",
+      },
+    },
     link: { label: "See how Neura works", href: "/neura/" },
     band: {
       heading: "Have a project in mind?",
@@ -67,6 +82,16 @@ const content = {
       heading: "Resultado",
       text: "Un backend asíncrono en FastAPI y PostgreSQL con más de 650 pruebas, y un tablero en React y TypeScript con más de 100. Corre en dos contenedores: la app y la base de datos.",
     },
+    shots: {
+      board: {
+        alt: "Tablero kanban de Neura con ventas en las columnas Cotizado, Tomando datos, Pedido confirmado y Pedido en curso.",
+        caption: "El tablero de Neura, con datos de prueba.",
+      },
+      chat: {
+        alt: "Conversación de Messenger en Neura donde el asistente resume un pedido de Q320 y el cliente lo confirma.",
+        caption: "Una conversación que terminó en pedido, con datos de prueba.",
+      },
+    },
     link: { label: "Ver cómo funciona Neura", href: "/es/neura/" },
     band: {
       heading: "¿Tienes un proyecto en mente?",
@@ -78,6 +103,13 @@ const content = {
 };
 
 const c = content[locale];
+
+const shots = [
+  { image: tablero, large: tableroGrande, ...c.shots.board },
+  { image: chat, large: chatGrande, ...c.shots.chat },
+];
+const shotClass = "h-auto w-full rounded-2xl border border-line";
+const captionClass = "mt-3 text-sm text-muted";
 ---
 
 <Container class="py-14 sm:py-16">
@@ -133,6 +165,40 @@ const c = content[locale];
         </section>
       </div>
     </div>
+
+    <div class="mt-16 hidden space-y-12 sm:block">
+      {
+        shots.map((shot) => (
+          <figure>
+            <img
+              src={shot.image.src}
+              srcset={`${shot.image.src} 1280w, ${shot.large.src} 2560w`}
+              sizes="(min-width: 1360px) 1248px, 92vw"
+              width={shot.image.width}
+              height={shot.image.height}
+              alt={shot.alt}
+              loading="lazy"
+              decoding="async"
+              class={shotClass}
+            />
+            <figcaption class={captionClass}>{shot.caption}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <figure class="mx-auto mt-12 max-w-sm sm:hidden">
+      <img
+        src={chatMovil.src}
+        width={chatMovil.width}
+        height={chatMovil.height}
+        alt={c.shots.chat.alt}
+        loading="lazy"
+        decoding="async"
+        class={shotClass}
+      />
+      <figcaption class={captionClass}>{c.shots.chat.caption}</figcaption>
+    </figure>
   </article>
 </Container>
 
