@@ -4,7 +4,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 ## Current state
 
-- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `a1f897d` (deployed 2026-12-26).
+- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `6d8f7a0` (deployed 2026-12-26).
 - Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`). Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
 - One `[PLACEHOLDER]` marker remains: legal review.
@@ -44,6 +44,13 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Deploy: Neura CTA clear of the cookie banner
+
+- `6d8f7a0` replaced `a1f897d`, with the same steps as the previous deploys. Rollback image on the server: `endtoendsolutions/site:rollback-a1f897d`.
+- Verified live: 12 routes, sitemap, robots and OG image with 200, unknown route with 404, security headers and policy in place, container healthy. In headless Chrome at 320×568 the banner leaves 34px under the CTA on `/es/neura/` and 60px on `/neura/`. Not run: a real form submission, real Safari and Firefox.
+- Files: `docs/avance.md`.
+- Next: the other technical items.
 
 ## 2026-12-26 · Neura CTA clear of the cookie banner
 
