@@ -32,7 +32,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 **Claude (technical, when approved)**
 - `edge-proxy`: after the next renewal (due around 2027-02-04), check that `endtoendsolutions.dev` serves the new certificate, then delete `live/endtoendsolutions.dev.manual-2026-10`.
-- `edge-proxy`: delete the broken renewal file `disagro.endtoendsolutions.dev.conf` on the server. Approved by Paulo on 2026-12-26 (it is no longer used; DISAGRO will become generic), not done yet. Look at the file first.
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
 - Raise the pinned base images in the `Dockerfile` from time to time: security patches no longer arrive on a rebuild.
@@ -45,9 +44,10 @@ The most recent goes on top.
 
 - `86fb886` replaced `6d8f7a0`, with the same steps as the previous deploys. Rollback image on the server: `endtoendsolutions/site:rollback-6d8f7a0`.
 - Verified live: 12 routes, sitemap, robots and OG image with 200, missing `/_astro/` files with a 10-byte `text/plain` 404, unknown route with the HTML 404, security headers, policy and assets of `/es/` in place, container healthy. Not run: a browser pass on the live site, a real form submission.
-- Decisions by Paulo: the 0.2 starting opacity stays, and the broken `disagro` renewal file can be deleted (not done yet).
+- Decisions by Paulo: the 0.2 starting opacity stays, and the broken `disagro` renewal file can be deleted.
 - Files: `docs/`.
-- Next: delete that renewal file on the server, then Paulo's manual checks.
+- Later that day the whole DISAGRO app was retired from the server, renewal file included; details in `../edge-proxy/docs/avance.md`.
+- Next: Paulo's manual checks.
 
 ## 2026-12-26 · Minimum Node raised to 22.22.1
 
