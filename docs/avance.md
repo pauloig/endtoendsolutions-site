@@ -15,9 +15,9 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`), not deployed yet.
 - Redesign Phase 6 (Work) is done and pushed to `main`, not deployed yet. All redesign phases are now built.
-- Redesign Phase 8, parts 1 to 6 (process section, hero, About, Work, the Neura case with screenshots and every Home section) are built on branch `redesign/phase-8`, not merged or pushed. Its limits are met: mobile LCP under 1 s, CLS 0, INP under 100 ms.
+- Redesign Phase 8, parts 1 to 6 (process section, hero, About, Work, the Neura case with screenshots and every Home section) are done and merged to `main` (`f78f0cf`), not deployed yet. Its limits are met: mobile LCP under 1 s, CLS 0, INP under 100 ms.
 - Production still served the October build on 2026-12-25.
-- Next: Paulo reviews Phase 8 on a phone and on desktop, then merge.
+- Next: deploy `main` to production.
 
 ## Pending
 
@@ -49,6 +49,13 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 8: merged to main
+
+- Paulo reviewed the phase; `redesign/phase-8` went into `main` as a fast-forward (`f78f0cf`).
+- Verified before the merge: `astro check` 0 errors, 13 pages, every regression group passes (dummy GA and Web3Forms keys), Docker image serves the 12 routes with 200 and an unknown route with 404. Not run: real Safari and Firefox, a real form submission, Lighthouse again.
+- Files: `docs/avance.md`.
+- Next: deploy.
 
 ## 2026-12-25 · Redesign Phase 8, part 6: Neura screenshots, Lighthouse and INP
 
