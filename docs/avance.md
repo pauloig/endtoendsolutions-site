@@ -36,7 +36,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
-- Update `README.md`: it still describes `nginx.prod.conf`, `nginx.local.conf`, `entrypoint.sh`, certbot, `favicon.svg` and `hello@example.com`, all removed or changed.
 - Check whether the duplicated brand assets in `public/` and `public/brand/` are both referenced; remove the unused set.
 - Add a CSP.
 - On a first visit the cookie banner covers the hero CTA at 320×568 and 375×667 until the visitor answers it (not at 390×844); consider a more compact banner.
@@ -49,6 +48,13 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · README rewritten
+
+- It described files, commands and placeholders that no longer exist. It now covers pages, setup, checks, Docker and links to `docs/`; colour and theme detail stays only in `docs/especificacion.md`.
+- Verified: every file path in it exists, and the image builds and answers 200. The `pnpm` commands were checked against `package.json`, not run.
+- Files: `README.md`, `docs/avance.md`.
+- Next: CSP.
 
 ## 2026-12-26 · Deploy: pinned sections on laptops and reload at the top
 
