@@ -36,7 +36,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
-- Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
 - Raise the pinned base images in the `Dockerfile` from time to time: security patches no longer arrive on a rebuild.
 - Migrate `../edge-proxy` from opencode to Claude Code as a separate step.
@@ -44,6 +43,13 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Plain 404 for missing assets
+
+- A missing file under `/_astro/` now gets a 10-byte `text/plain` 404 instead of the 15.5 KB HTML page. Unknown pages keep the HTML 404.
+- Verified in the built Docker image and in nginx with the config mounted: missing `.js`, `.css`, `.woff2` and no-extension files, a real asset with its one-year cache, `/`, `/es/` and `/nope/`, security headers on all of them. `astro check` 0 errors, 13 pages, every regression group passes (dummy keys). Not deployed.
+- Files: `nginx/nginx.app.conf`, `docs/`.
+- Next: push and deploy, then the other technical items.
 
 ## 2026-12-26 · Deploy: Neura CTA clear of the cookie banner
 

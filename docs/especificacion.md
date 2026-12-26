@@ -90,14 +90,15 @@ pnpm build (astro build)  ──>  dist/             static, no runtime
 - `add_header` in a child `location` **replaces all** inherited server-level
   `add_header`s. Per-location caching uses `expires`, or the security headers
   silently disappear.
-- `/_astro/`: `expires 1y`, `try_files $uri =404`.
+- `/_astro/`: `expires 1y`, `try_files $uri @missing_asset`.
 - `/`: `try_files $uri $uri/index.html $uri.html =404` (not `$uri/`, which
   301s), `expires -1`.
 - Real 404s: `error_page 404 /404.html` + `location = /404.html { internal; }`.
 - `.dockerignore` must **not** exclude `nginx/`: the final stage copies
   `nginx/nginx.app.conf` into the image.
-- A missing asset under `/_astro/` returns the HTML 404 page (content-type
-  mismatch) because `error_page` applies to every 404.
+- A missing asset under `/_astro/` returns a `text/plain` 404 from
+  `@missing_asset`. Its empty `types { }` is needed: without it the extension
+  sets the content type.
 
 ### Deployment model
 
@@ -376,6 +377,7 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-26 | Brand assets live only in `public/`; the large logo stays there although no page uses it. | `public/brand/` held identical copies; the logo is the only large original until the final assets arrive. |
 | 2026-12-26 | Below 640px the cookie banner is a one-line bar with a shorter text; the full text stays from 640px up. | The full text covered the Home CTA on small phones. Paulo approved the wording; the legal review covers both versions. |
 | 2026-12-26 | Docker base images pinned to exact version tags. | A rebuild could change nginx or Node without anyone deciding it. |
+| 2026-12-26 | Missing `/_astro/` files get a plain-text 404 instead of the HTML page. | An HTML body for a missing script or stylesheet has the wrong content type and sends 15 KB nobody reads. |
 
 ## To confirm
 
