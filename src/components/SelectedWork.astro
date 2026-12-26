@@ -69,11 +69,22 @@ const content = {
 };
 
 const c = content[locale];
+const palabras = c.heading.split(" ");
 ---
 
 <section id="selected-work" class="border-b border-line">
   <Container class="py-14 sm:py-16">
-    <Heading>{c.heading}</Heading>
+    <div data-lit-title style={`--words: ${palabras.length}`}>
+      <Heading>
+        {
+          palabras.map((palabra, index) => (
+            <Fragment>
+              <span data-lit-word style={`--word: ${index}`}>{palabra}</span>{" "}
+            </Fragment>
+          ))
+        }
+      </Heading>
+    </div>
     <p class="mt-3 max-w-2xl text-muted">
       {c.intro}
     </p>
@@ -96,3 +107,28 @@ const c = content[locale];
     </a>
   </Container>
 </section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-lit-title] {
+      view-timeline: --lit-title block 0px;
+    }
+    [data-lit-word] {
+      --from: calc(12% + var(--word) / var(--words) * 28%);
+      animation: word-lit linear both;
+    }
+    /* Kept apart from `animation`, as in global.css. */
+    @supports (animation-timeline: view()) {
+      [data-lit-word] {
+        animation-timeline: --lit-title;
+        animation-range: cover var(--from) cover calc(var(--from) + 8%);
+      }
+    }
+  }
+
+  @keyframes word-lit {
+    from {
+      opacity: 0.2;
+    }
+  }
+</style>

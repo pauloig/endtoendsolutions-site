@@ -15,6 +15,9 @@
  * The link in the `cta` variant is white with dark text rather than the usual
  * `bg-brand-violet` button: a violet button would disappear into the violet
  * gradient, and dark-on-white is the accessible way to keep it legible here.
+ *
+ * The gradient is its own layer: it grows to full size as the band scrolls in,
+ * while the copy and the form stay still and usable.
  */
 
 import Container from "./Container.astro";
@@ -52,10 +55,16 @@ const {
   <Container class="py-14 sm:py-16">
     <div
       class:list={[
-        "rounded-3xl bg-brand-gradient-band p-6 sm:p-10 lg:p-12",
+        "relative isolate p-6 sm:p-10 lg:p-12",
         contentClass,
       ]}
     >
+      <div
+        data-band-layer
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 origin-top rounded-3xl bg-brand-gradient-band"
+      >
+      </div>
       {
         variant === "form" ? (
           <div class="grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -101,3 +110,24 @@ const {
     </div>
   </Container>
 </section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-band-layer] {
+      animation: band-grow linear both;
+    }
+    /* Kept apart from `animation`, as in global.css. */
+    @supports (animation-timeline: view()) {
+      [data-band-layer] {
+        animation-timeline: view(block 0px);
+        animation-range: entry 0% entry 75%;
+      }
+    }
+  }
+
+  @keyframes band-grow {
+    from {
+      transform: scale(0.94);
+    }
+  }
+</style>

@@ -9,8 +9,8 @@
  *   pnpm build && node scripts/regression.mjs
  *
  * Set CHROME_BIN if Chrome/Chromium is not on PATH. Pass group names to run
- * only those (seo, colors, links, header, layout, forms, process, language,
- * neura), e.g. to run several at once: node scripts/regression.mjs layout
+ * only those (seo, colors, links, header, layout, forms, process, sections,
+ * language, neura), e.g. to run several at once: node scripts/regression.mjs layout
  *
  * Colours asserted:
  *   - primary CTA (hero): #7b2ff0 background, white text, both themes.
@@ -449,6 +449,68 @@ async function checkProcess(ctx, base) {
   await ctx.send("Emulation.setEmulatedMedia", { features: [] });
 }
 
+async function checkSections(ctx, base) {
+  console.log("Scroll-linked Home sections");
+  const targets = {
+    "service lines": "#services [data-row-line]",
+    "service text": "#services [data-row-text]",
+    "work title": "#selected-work [data-lit-word]",
+    principles: "[data-principles] > li",
+    "contact band": "#contact [data-band-layer]",
+  };
+  const read = (selector, scroll) => `(async () => {
+    const items = [...document.querySelectorAll(${JSON.stringify(selector)})];
+    const settled = (el) => {
+      const { opacity, transform } = getComputedStyle(el);
+      return opacity === '1' && (transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)');
+    };
+    if (${scroll}) {
+      items.at(-1).scrollIntoView({ block: items.at(-1).offsetHeight > innerHeight ? 'start' : 'center', behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    return { total: items.length, done: items.filter(settled).length };
+  })()`;
+  const open = async (path, width, height, motion) => {
+    await ctx.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 });
+    await ctx.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion }] });
+    const loaded = ctx.once("Page.loadEventFired");
+    await ctx.send("Page.navigate", { url: `${base}${path}` });
+    await loaded;
+    await ctxEvaluate(ctx, "document.fonts.ready.then(() => true)");
+  };
+
+  for (const path of ["/", "/es/"]) {
+    for (const [width, height] of [[1280, 900], [390, 844]]) {
+      const size = `${path} ${width}px`;
+      await open(path, width, height, "no-preference");
+      for (const [name, selector] of Object.entries(targets)) {
+        await ctxEvaluate(ctx, "scrollTo({ top: 0, behavior: 'instant' }), new Promise((r) => setTimeout(r, 200))");
+        const before = await ctxEvaluate(ctx, read(selector, false));
+        const after = await ctxEvaluate(ctx, read(selector, true));
+        check(
+          before.total > 0 && before.done === 0 && after.done === after.total,
+          `${size} ${name}: ${before.done}/${before.total} before, ${after.done}/${after.total} in view`,
+        );
+      }
+      await ctxEvaluate(ctx, "document.querySelector('#contact').scrollIntoView({ behavior: 'instant' }), new Promise((r) => setTimeout(r, 200))");
+      const band = await ctxEvaluate(ctx, read(targets["contact band"], false));
+      check(band.done === 1, `${size} contact band is full size at #contact`);
+
+      await open(path, width, height, "reduce");
+      const calm = await ctxEvaluate(ctx, read(Object.values(targets).join(", "), false));
+      check(calm.total > 0 && calm.done === calm.total, `${size} reduced motion: ${calm.done}/${calm.total} complete`);
+    }
+  }
+
+  for (const path of ["/about/", "/work/", "/work/neura/", "/neura/"]) {
+    await open(path, 1280, 1400, "no-preference");
+    await ctxEvaluate(ctx, "scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }), new Promise((r) => setTimeout(r, 200))");
+    const band = await ctxEvaluate(ctx, read("[data-band-layer]", false));
+    check(band.total === 1 && band.done === 1, `${path} band is full size at the end of the page`);
+  }
+  await ctx.send("Emulation.setEmulatedMedia", { features: [] });
+}
+
 async function checkLanguageHint(ctx, base) {
   console.log("Language suggestion bar and focus");
   await ctx.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
@@ -607,7 +669,7 @@ async function main() {
           ctx,
           `(() => {
             const a = document.querySelector('article').getBoundingClientRect();
-            const b = document.querySelector('.bg-brand-gradient-band').getBoundingClientRect();
+            const b = document.querySelector('.bg-brand-gradient-band').parentElement.getBoundingClientRect();
             return { ax: Math.round(a.x), aw: Math.round(a.width), bx: Math.round(b.x), bw: Math.round(b.width) };
           })()`,
         );
@@ -647,6 +709,7 @@ async function main() {
     if (runs("layout")) await checkLayout(ctx, base);
     if (runs("forms")) await checkContactForm(ctx, base);
     if (runs("process")) await checkProcess(ctx, base);
+    if (runs("sections")) await checkSections(ctx, base);
     if (runs("language")) await checkLanguageHint(ctx, base);
     if (runs("neura")) await checkNeura(ctx, base);
 

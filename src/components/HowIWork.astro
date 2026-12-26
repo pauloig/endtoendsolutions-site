@@ -66,24 +66,49 @@ const c = content[locale];
 ---
 
 <section id="how-i-work" class="border-b border-line">
-  <Container class="py-14 sm:py-16">
-    <Heading>{c.heading}</Heading>
+  <Container
+    class="grid gap-x-16 gap-y-10 py-14 sm:py-16 lg:grid-cols-[1fr_2fr]"
+  >
+    <Heading class="lg:sticky lg:top-28 lg:self-start">{c.heading}</Heading>
 
-    <ul class="mt-10 grid gap-x-12 lg:grid-cols-2">
-      {
-        c.principles.map((principle) => (
-          <ListRow title={principle.title} innerClass="lg:grid-cols-1 lg:gap-2">
-            {principle.description}
-          </ListRow>
-        ))
-      }
-    </ul>
+    <div>
+      <ul data-principles>
+        {
+          c.principles.map((principle) => (
+            <ListRow title={principle.title} class="lg:py-10">
+              {principle.description}
+            </ListRow>
+          ))
+        }
+      </ul>
 
-    <a
-      href={c.link.href}
-      class="mt-4 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
-    >
-      {c.link.label}
-    </a>
+      <a
+        href={c.link.href}
+        class="mt-4 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
+      >
+        {c.link.label}
+      </a>
+    </div>
   </Container>
 </section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-principles] > :global(li) {
+      animation: principle-lit linear both;
+    }
+    /* Kept apart from `animation`, as in global.css. */
+    @supports (animation-timeline: view()) {
+      [data-principles] > :global(li) {
+        animation-timeline: view(block 0px);
+        animation-range: cover 12% cover 40%;
+      }
+    }
+  }
+
+  @keyframes principle-lit {
+    from {
+      opacity: 0.2;
+    }
+  }
+</style>

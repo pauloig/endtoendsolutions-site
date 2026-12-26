@@ -15,9 +15,9 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`), not deployed yet.
 - Redesign Phase 6 (Work) is done and pushed to `main`, not deployed yet. All redesign phases are now built.
-- Redesign Phase 8, parts 1 to 3 (process section, hero, About, Work and the Neura case) are built on branch `redesign/phase-8`, not merged or pushed. Phase 8 grew: see Pending.
+- Redesign Phase 8, parts 1 to 4 (process section, hero, About, Work, the Neura case and the other Home sections except Neura) are built on branch `redesign/phase-8`, not merged or pushed. Phase 8 grew: see Pending.
 - Production still served the October build on 2026-12-25.
-- Next: motion for the other Home sections.
+- Next: Neura section on Home, pinned, with its chat following the scroll.
 
 ## Pending
 
@@ -33,7 +33,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - After deploying Phase 1: run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
-- Phase 8, rest, in this order: (1) motion for the other Home sections, with Neura pinned and its chat following the scroll; (2) images: Neura screenshots with test data, no photo of Paulo.
+- Phase 8, rest, in this order: (1) Neura section on Home, pinned, with its chat following the scroll in both directions; (2) images: Neura screenshots with test data, no photo of Paulo.
 - Phase 8: Lighthouse on mobile and INP in a throttled trace; test the line in a browser without view timelines.
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
@@ -50,6 +50,16 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 8, part 4: motion for the other Home sections
+
+- Ways to work: a jade line draws over each row and the text rises. Selected work: the title lights up word by word. How I work: sticky title and one column from 1024px, principles light up in turn. Contact band: the gradient grows, the copy and form stay still. CSS only.
+- The band is shared, so it also grows on About, Work and the Neura pages.
+- Found and fixed: with the same selector in both `@supports` blocks the minifier merged the timeline into `animation`, and three animations never ran. The new `sections` regression group caught it.
+- Neura demo reviewed, not changed: it plays once on a timer and pauses off-screen, so a quick pass shows an empty chat and a second pass shows nothing new.
+- Verified: `astro check` 0 errors, every regression group passes (forms with dummy keys), CLS 0 on `/es/`, Docker image serves the 12 routes with 200. `process` depends on timing and can fail when groups run in parallel; it passes alone.
+- Files: `src/components/` (ListRow, ServicesList, SelectedWork, HowIWork, GradientBand), `scripts/regression.mjs`, `docs/`, `CLAUDE.md`.
+- Next: Neura section.
 
 ## 2026-12-25 · Redesign Phase 8, part 3: Work and the Neura case at full width
 

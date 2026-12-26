@@ -8,6 +8,9 @@
  * `innerClass` lets a caller change that (the Home list stacks them once its
  * own grid becomes two columns at `lg`).
  *
+ * With `drawn`, a jade line draws over the hairline and the text rises as the
+ * row scrolls into view. Secondary rows only fade in.
+ *
  * Rendered as an `<li>` on purpose: put it inside a `<ul>`.
  */
 
@@ -15,6 +18,8 @@ interface Props {
   title: string;
   /** Secondary rows keep the title muted to lower their visual weight. */
   secondary?: boolean;
+  /** Scroll-linked entrance. */
+  drawn?: boolean;
   /** Extra classes for the inner title/description grid. */
   innerClass?: string;
   class?: string;
@@ -23,13 +28,24 @@ interface Props {
 const {
   title,
   secondary = false,
+  drawn = false,
   innerClass,
   class: className,
 } = Astro.props;
 ---
 
-<li class:list={["border-t border-line py-6 sm:py-7", className]}>
+<li class:list={["relative border-t border-line py-6 sm:py-7", className]}>
+  {
+    drawn && !secondary && (
+      <span
+        data-row-line
+        aria-hidden="true"
+        class="absolute inset-x-0 -top-px h-px origin-left bg-accent"
+      />
+    )
+  }
   <div
+    data-row-text={drawn ? (secondary ? "fade" : "rise") : undefined}
     class:list={[
       "grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:gap-8",
       innerClass,
@@ -48,3 +64,47 @@ const {
     </p>
   </div>
 </li>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-row-line] {
+        animation: row-line linear both;
+      }
+      [data-row-text="rise"] {
+        animation: row-rise linear both;
+      }
+      [data-row-text="fade"] {
+        animation: row-fade linear both;
+      }
+    }
+    /* Kept apart from `animation`, as in global.css. */
+    @supports (animation-timeline: view()) {
+      [data-row-line] {
+        animation-timeline: view(block 0px);
+        animation-range: cover 10% cover 45%;
+      }
+      [data-row-text] {
+        animation-timeline: view(block 0px);
+        animation-range: entry 0% cover 30%;
+      }
+    }
+  }
+
+  @keyframes row-line {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes row-rise {
+    from {
+      opacity: 0.15;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes row-fade {
+    from {
+      opacity: 0.15;
+    }
+  }
+</style>

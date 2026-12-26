@@ -51,6 +51,7 @@ Module-by-module detail: `docs/especificacion.md` → "Modules".
 - **Page background is `paper`; only cards and form surfaces use `surface`.**
 - No framework JS outside `ContactForm`. No `tailwind.config.js`. No Google Fonts/CDN links.
 - The theme key `localStorage["e2e_theme"]` is shared by `BaseLayout.astro` and `Header.astro`; change both together.
+- Scroll-driven CSS: `animation` outside `@supports`, `animation-timeline` inside; otherwise the minifier can merge them and the animation never runs.
 - `define:vars` on a `<script>` implies `is:inline`: not bundled, not type-checked.
 
 ## Conventions
