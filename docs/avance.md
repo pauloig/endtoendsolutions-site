@@ -40,12 +40,19 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
-- Pin the base images (`nginx:alpine`, `node:24-alpine`).
+- Raise the pinned base images in the `Dockerfile` from time to time: security patches no longer arrive on a rebuild.
 - Migrate `../edge-proxy` from opencode to Claude Code as a separate step.
 
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Docker base images pinned
+
+- `node:24-alpine` is now `node:24.24.0-alpine3.25` and `nginx:alpine` is `nginx:1.31.11-alpine3.24`. Both were the newest tags of their line and have the same digests as the old ones today, so nothing changes in the image yet.
+- Verified: the image builds; in the running container 12 routes answer 200, an unknown one 404, the security headers and the asset cache are there, and it reports healthy. `astro check` 0 errors. Not run: `pnpm regression` (no site file changed).
+- Files: `Dockerfile`, `CLAUDE.md`, `docs/`.
+- Next: deploy together with the cookie banner.
 
 ## 2026-12-26 · Compact cookie banner on phones
 

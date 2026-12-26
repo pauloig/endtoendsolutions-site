@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Stage 1: static build with Astro -------------------------------------
-FROM node:24-alpine AS build
+FROM node:24.24.0-alpine3.25 AS build
 
 WORKDIR /app
 
@@ -30,7 +30,7 @@ ENV PUBLIC_WEB3FORMS_ACCESS_KEY=$PUBLIC_WEB3FORMS_ACCESS_KEY
 RUN pnpm build
 
 # ---- Stage 2: serve the static files with nginx ----------------------------
-FROM nginx:alpine AS app
+FROM nginx:1.31.11-alpine3.24 AS app
 
 COPY nginx/nginx.app.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html

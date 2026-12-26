@@ -42,7 +42,7 @@ Module-by-module detail: `docs/especificacion.md` → "Modules".
 
 - **GA must stay consent-gated.** `GoogleAnalytics.astro` only defines `window.__e2eLoadGA`; `CookieBanner.astro` is its sole caller. Never add a `googletagmanager` script to a layout. `CONSENT_STORAGE_KEY` lives in `src/lib/analytics.ts` only (the privacy copy also names it).
 - **`PUBLIC_*` vars are build-time.** `PUBLIC_GA_MEASUREMENT_ID` and `PUBLIC_WEB3FORMS_ACCESS_KEY` are Docker build ARGs; changing them needs `--build`. `site` in `astro.config.mjs` drives canonical and `og:image` URLs.
-- **Pins:** `typescript` stays `^6` (`@astrojs/check` rejects v7). Node `>=22.12`; Docker build stage is `node:24-alpine`.
+- **Pins:** `typescript` stays `^6` (`@astrojs/check` rejects v7). Node `>=22.12`; Docker build stage is pinned to an exact `node:24.x` tag.
 - **nginx:** `add_header` in a child `location` replaces every inherited header; use `expires` for caching. Keep `try_files $uri $uri/index.html $uri.html =404` and `error_page 404 /404.html`. `.dockerignore` must not exclude `nginx/`.
 - **All buttons come from `src/lib/buttons.ts`** (`primary` = violet + white, `onGradient` = white + `brand-plum`). Never hand-roll button colours or use `bg-accent` on buttons.
 - **Hero CTA stays above the fold at 320×568, 375×667 and 390×844 in both locales.** Re-measure with `getBoundingClientRect()` if the headline, sub-line or CTA row changes.

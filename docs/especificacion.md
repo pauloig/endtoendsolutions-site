@@ -27,8 +27,8 @@ pnpm build (astro build)  ──>  dist/             static, no runtime
    _astro/*.css + *.js                           hashed, long cache
         │
         ▼
-   Docker stage "build": node:24-alpine, pnpm 12.4.2, pnpm install --frozen-lockfile, pnpm build
-   Docker stage "app":   nginx:alpine + nginx/nginx.app.conf, EXPOSE 80, wget healthcheck
+   Docker stage "build": node:24.24.0-alpine3.25, pnpm 12.4.2, pnpm install --frozen-lockfile, pnpm build
+   Docker stage "app":   nginx:1.31.11-alpine3.24 + nginx/nginx.app.conf, EXPOSE 80, wget healthcheck
         │  service `web`, network alias `e2e-web` on external network `edge-net`
         ▼
    ../edge-proxy (separate repo): TLS, certificates, domain routing
@@ -40,8 +40,9 @@ pnpm build (astro build)  ──>  dist/             static, no runtime
 - `astro.config.mjs`: `site: "https://endtoendsolutions.dev"`, `output: "static"`,
   `trailingSlash: "ignore"`, i18n `defaultLocale: "en"`, `locales: ["en","es"]`,
   `prefixDefaultLocale: false`, React integration, Tailwind via Vite plugin.
-- Base images (`nginx:alpine`, `node:24-alpine`) are unpinned; pnpm is pinned
-  to 12.4.2 inside the Dockerfile.
+- Base images are pinned to exact tags in the `Dockerfile`, and pnpm to 12.4.2.
+  Security patches no longer arrive on a rebuild: raise the tags by hand, then
+  build the image and check routes, 404 and headers.
 
 ### Build-time configuration
 
@@ -371,6 +372,7 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-26 | A reload starts at the top instead of keeping the position. | Paulo's choice. |
 | 2026-12-26 | Brand assets live only in `public/`; the large logo stays there although no page uses it. | `public/brand/` held identical copies; the logo is the only large original until the final assets arrive. |
 | 2026-12-26 | Below 640px the cookie banner is a one-line bar with a shorter text; the full text stays from 640px up. | The full text covered the Home CTA on small phones. Paulo approved the wording; the legal review covers both versions. |
+| 2026-12-26 | Docker base images pinned to exact version tags. | A rebuild could change nginx or Node without anyone deciding it. |
 
 ## To confirm
 
