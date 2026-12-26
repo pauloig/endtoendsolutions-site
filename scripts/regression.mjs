@@ -448,6 +448,8 @@ async function checkProcess(ctx, base) {
   const lit = "[...document.querySelectorAll('[data-diagram] [data-node]')].map((n) => Math.round(getComputedStyle(n).opacity)).join('')";
   for (const path of ["/work/neura/", "/es/work/neura/"]) {
     await open(path, { width: 1280, height: 900 });
+    // Until the first frame the scroll timeline is inactive and every node reads as lit.
+    await ctxEvaluate(ctx, "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))");
     const start = await ctxEvaluate(ctx, lit);
     await ctxEvaluate(ctx, "scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * 0.65, behavior: 'instant' }), new Promise((r) => setTimeout(r, 300))");
     const end = await ctxEvaluate(ctx, lit);

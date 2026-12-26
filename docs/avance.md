@@ -35,7 +35,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf`, and fix the README: `docker compose run --rm certbot certonly ...` cannot work with the service's `sh -c` entrypoint.
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
-- The `process` regression check "diagram fills with the scroll" fails now and then (starts at `11111` instead of `00000`), also on the build before this change. Find out whether the test reads too early or the diagram shows lit for a moment.
 - On a first visit the cookie banner covers the hero CTA at 320×568 and 375×667 until the visitor answers it (not at 390×844); consider a more compact banner.
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
@@ -46,6 +45,15 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Unstable `process` check fixed
+
+- The test read too early; the diagram does not flash. Before the first frame `scroll(root)` has no position, so the animation does not apply and every node reads as lit (`11111`). The check now waits two frames before its first read. `NeuraDiagram.astro` is unchanged.
+- Measured on `/work/neura/` at 1280x900: 4 of 360 loads read `11111` at the old point, all before any frame; none did two frames later. In 24 loads (12 with the CPU 6 times slower) no captured frame showed the diagram lit.
+- To run Chrome on Paulo's WSL machine: `CHROME_BIN` is the `chrome` binary in `~/.agent-browser/browsers/chrome-*/`, with `LD_LIBRARY_PATH=~/.agent-browser/local-libs/root/usr/lib/x86_64-linux-gnu`.
+- Verified: `astro check` 0 errors, the `process` group passes 9 of 9 runs on the existing build. Not run: the other regression groups and the Docker build (only the test script changed), Safari and Firefox.
+- Files: `scripts/regression.mjs`, `docs/avance.md`.
+- Next: the other technical items.
 
 ## 2026-12-26 · Duplicated brand assets removed
 
