@@ -15,7 +15,9 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`), not deployed yet.
 - Redesign Phase 6 (Work) is done and pushed to `main`, not deployed yet. All redesign phases are now built.
-- Next: deploy, then the technical items in Pending.
+- Redesign Phase 8 (scroll-linked process section) is planned in `docs/redesign-plan.md`, not built.
+- Production still served the October build on 2026-12-25.
+- Next: deploy, then build Phase 8 with Paulo's OK.
 
 ## Pending
 
@@ -31,6 +33,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - After deploying Phase 1: run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
+- Build Phase 8 (scroll-linked process section).
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
 - Update `README.md`: it still describes `nginx.prod.conf`, `nginx.local.conf`, `entrypoint.sh`, certbot, `favicon.svg` and `hello@example.com`, all removed or changed.
@@ -46,6 +49,13 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 8: plan for scroll-linked motion
+
+- Audited every animation in headless Chrome at 1440x900 and 390x844, with and without reduced motion. The hero line runs once per session and never on phones; the Neura demo runs on both; almost nothing responds to scroll.
+- Decisions (Paulo): own section below the hero, 3.5 screens long to start; the hero keeps only the line and the names; the tabs' accessible label becomes the visible title. No library.
+- No code changed. Files: `docs/redesign-plan.md`, `docs/avance.md`.
+- Next: deploy, then build it.
 
 ## 2026-12-25 · Redesign Phase 6: Work pages with the Neura case
 

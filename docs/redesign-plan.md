@@ -471,7 +471,7 @@ ES closing band: ¿Tienes un proyecto en mente? Tengo disponibilidad para trabaj
 
 ## Phased plan
 
-Eight phases, each small enough to ship and deploy on its own. After the review, the order puts the biggest wins first: the new copy and availability go live on today’s design in Phase 1, and `/neura` ships before the Home redesign because it stands alone and can bring in leads. Each phase ends with your usual deploy on the Droplet (`git pull`, then `docker compose -f docker-compose.prod.yml up -d --build`).
+Nine phases, each small enough to ship and deploy on its own. After the review, the order puts the biggest wins first: the new copy and availability go live on today’s design in Phase 1, and `/neura` ships before the Home redesign because it stands alone and can bring in leads. Each phase ends with your usual deploy on the Droplet (`git pull`, then `docker compose -f docker-compose.prod.yml up -d --build`).
 
 | Phase | What ships | Your part | Gate to move on |
 | --- | --- | --- | --- |
@@ -483,6 +483,7 @@ Eight phases, each small enough to ship and deploy on its own. After the review,
 | 5. Home redesign | Hero tabs with the drawn jade line, new section order, Neura section reusing the demo, OG images per page | Review on phone and desktop in both languages | CTA above the fold at 320×568; extra Home JS under 6 KB; Lighthouse 95+ |
 | 6. Work page | Work index and the first generalized case; Work link visible | Approve the case text; take the branded test-project subdomain down when the new one is live | No original company name anywhere in the repo or build |
 | 7. Launch checks | Language suggestion bar; wider regression coverage; privacy policy check | Legal review (outside); later Meta Pixel behind consent and Facebook ads | No automatic redirect in any browser language |
+| 8. Scroll-linked motion | Process section below the hero: the five stages with the jade line following the scroll on desktop, blocks that appear on phones; the hero keeps the line and the names | Deploy phases 1 to 7 first; review the section length on phone and desktop | CTA above the fold at 320×568; mobile LCP under 2 s, CLS 0, INP under 200 ms; extra Home JS under 40 KB gzip (target 3 KB); full list without JS and with reduced motion |
 
 Backlog kept from the handoff, not scheduled yet: SVG master of the logo, full brand guide, Neura app at `neura.endtoendsolutions.dev`, Neura’s own domain, localized slugs such as `/es/sobre-mi`, CSP header, the `pnpm audit` warning on `http-cache-semantics`.
 
@@ -602,4 +603,23 @@ Task:
 3. Check the privacy policy against what loads and what the forms collect, in both locales; report.
 Acceptance: `pnpm check`, `pnpm build`, `pnpm regression` pass; no automatic redirect in any browser language; focus is never hidden behind the header, the bar or the banner.
 Commit: feat: language suggestion bar and wider regression coverage
+```
+
+**Phase 8: scroll-linked motion**
+
+Planned on 2026-12-25, not built. Still no library: GSAP with ScrollTrigger and SplitText measured 48 KB gzip, over the 40 KB limit, and CSS scroll-driven animations work in Chrome 115, Safari 26 and Firefox 159. If older browsers need the continuous line, Motion's `scroll()` (3.9 KB gzip) is the fallback, with Paulo's OK. Ruled out: smooth scroll, WebGL, Rive, springs and FLIP. This phase replaces the hero tabs and the once-per-session draw described in "Motion system".
+
+```text
+Goal: Add a scroll-linked process section to Home, below the hero, in EN and ES.
+Context: Astro 7 static, Tailwind 4 tokens in src/styles/global.css (@theme static), motion values mirrored in src/lib/motion.ts. HeroStages.astro holds five stages as tabs with StagesLine.astro. No animation library: native CSS scroll-driven animations plus a small script. Copy comes from docs/copy.md; do not change copy or palette.
+Task:
+1. Create ProcessSection.astro with one ordered list of the five stages (name and panel text). Its H2 is the existing accessible label. Mount it right below Hero in both locales.
+2. From 1024px wide and 640px tall, without reduced motion: sticky panel inside a tall track whose length is one CSS variable, 350svh to start. Left, stage names and the jade line, scrubbed with a view timeline through a transform-only mask, inside @supports. Right, the active description.
+3. An IntersectionObserver on five track markers sets the active stage. The old text fades out in 140ms; the new one enters by lines (260ms, 8px, 50ms apart). Cancel running animations on every change. Split lines after document.fonts.ready and again on resize, in an aria-hidden copy.
+4. Without scroll timelines, the line moves stage by stage. Below 1024px, each stage fades and rises once on entry, with no pin.
+5. Reduce HeroStages to a decorative line with the five names, and remove the tabs and their script. Update docs/copy.md notes to match, not the copy.
+6. Replace the "stages" regression group: active stage at each threshold, fast scroll both ways, resize, no JS, reduced motion, CTA above the fold, no overflow.
+Rules: animate only transform and opacity; never alter native scroll; no focusable elements inside the pinned panel; no new dependency without asking.
+Acceptance: `pnpm check`, `pnpm build` and `pnpm regression` pass; mobile Lighthouse LCP under 2s and CLS 0; INP under 200ms in a throttled trace; extra Home JS under 40 KB gzip (target 3 KB).
+Commit: feat: scroll-linked process section
 ```
