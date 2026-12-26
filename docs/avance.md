@@ -4,35 +4,35 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 ## Current state
 
-- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `14f43e7`.
-- Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`), not deployed yet. Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
+- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `5d2d4e2` (deployed 2026-12-25).
+- Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`). Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
 - One `[PLACEHOLDER]` marker remains: legal review.
 - Redesign plan in `docs/redesign-plan.md`, copy in `docs/copy.md`. Phase 0 is done and pushed (`6ab8bdc`).
 - Redesign Phase 2 (LinkedIn) is closed on the drafting side: text in `docs/linkedin.md`, not pasted into the profile yet.
-- Redesign Phase 3 (palette, Plex Sans, motion foundation) is done and pushed to `main`, not deployed yet.
-- Redesign Phase 4 (Neura microsite) is done and pushed to `main`, not deployed yet.
-- Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
-- Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`), not deployed yet.
-- Redesign Phase 6 (Work) is done and pushed to `main`, not deployed yet. All redesign phases are now built.
-- Redesign Phase 8, parts 1 to 6 (process section, hero, About, Work, the Neura case with screenshots and every Home section) are done and merged to `main` (`f78f0cf`), not deployed yet. Its limits are met: mobile LCP under 1 s, CLS 0, INP under 100 ms.
-- Production still served the October build on 2026-12-25.
-- Next: deploy `main` to production.
+- Redesign Phase 3 (palette, Plex Sans, motion foundation) is done and pushed to `main`.
+- Redesign Phase 4 (Neura microsite) is done and pushed to `main`.
+- Redesign Phase 5 (Home redesign) is done and pushed to `main`.
+- Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`).
+- Redesign Phase 6 (Work) is done and pushed to `main`. All redesign phases are now built.
+- Redesign Phase 8, parts 1 to 6 (process section, hero, About, Work, the Neura case with screenshots and every Home section) are done and merged to `main` (`f78f0cf`). Its limits are met: mobile LCP under 1 s, CLS 0, INP under 100 ms.
+- Next: fix the production certificate path before 2027-01-04 (see Pending), then the manual checks after the deploy.
 
 ## Pending
 
 **Paulo (content and decisions)**
 - Legal review of the privacy policy and the cookie banner text.
 - Decide whether the privacy policy should also list the functional browser storage: `e2e_theme`, `e2e_lang_hint` and `e2e_line_drawn`. They hold preferences and are never sent.
-- Confirm which commit production runs and whether the GA and Web3Forms keys are set in the production build.
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
 - Create the GA4 property and set its ID in the server `.env`; add the Search Console TXT record and submit the sitemap.
-- Deploy Phase 1, then paste `docs/linkedin.md` into LinkedIn (EN main profile, ES second language).
-- After deploying Phase 4: send one early-access request per language and check the subject `Neura early access`.
-- After deploying Phase 1: run Google's Rich Results Test and the schema.org validator, and send one test message per language.
+- Paste `docs/linkedin.md` into LinkedIn (EN main profile, ES second language).
+- Send one early-access request per language and check the subject `Neura early access`.
+- Run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
+- **Before 2027-01-04:** in `edge-proxy`, nginx reads `live/endtoendsolutions.dev/`, a manual copy from October that certbot never renews. The renewed certificate (valid to 2027-03-06) is in `live/endtoendsolutions.dev-0001/`. Replace the copy with a symlink, as `disagro` already has, and reload nginx.
+- `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf`, and fix the README: `docker compose run --rm certbot certonly ...` cannot work with the service's `sh -c` entrypoint.
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
@@ -49,6 +49,15 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Deploy: redesign phases 1 to 8 in production
+
+- `main` (`5d2d4e2`) replaced `14f43e7`. On the server: `ssh e2e`, repo in `~/endtoendsolutions-site`, `git pull --ff-only`, `docker compose -f docker-compose.prod.yml build`, then `up -d --no-build`.
+- Rollback: the previous image is tagged `endtoendsolutions/site:rollback-14f43e7` on the server; retag it as `:prod` and run `up -d --no-build --force-recreate`.
+- Verified before: `astro check` 0 errors, 13 pages, every regression group passes (dummy keys). Verified live: 12 routes, sitemap, robots and OG image with 200, unknown route with 404, security headers, assets of Home with 200, container healthy.
+- The production build has a Web3Forms key; no GA ID was found in the Home HTML. Not run: a real form submission, real Safari and Firefox.
+- Files: `docs/avance.md`.
+- Next: certificate path in `edge-proxy`.
 
 ## 2026-12-25 · Redesign Phase 8: merged to main
 
