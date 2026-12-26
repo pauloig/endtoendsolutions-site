@@ -15,9 +15,9 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`), not deployed yet.
 - Redesign Phase 6 (Work) is done and pushed to `main`, not deployed yet. All redesign phases are now built.
-- Redesign Phase 8, parts 1 to 4 (process section, hero, About, Work, the Neura case and the other Home sections except Neura) are built on branch `redesign/phase-8`, not merged or pushed. Phase 8 grew: see Pending.
+- Redesign Phase 8, parts 1 to 5 (process section, hero, About, Work, the Neura case and every Home section) are built on branch `redesign/phase-8`, not merged or pushed. Phase 8 grew: see Pending.
 - Production still served the October build on 2026-12-25.
-- Next: Neura section on Home, pinned, with its chat following the scroll.
+- Next: Neura screenshots with test data, then Lighthouse and INP on this branch.
 
 ## Pending
 
@@ -33,7 +33,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - After deploying Phase 1: run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
-- Phase 8, rest, in this order: (1) Neura section on Home, pinned, with its chat following the scroll in both directions; (2) images: Neura screenshots with test data, no photo of Paulo.
+- Phase 8, rest: images: Neura screenshots with test data, no photo of Paulo.
 - Phase 8: Lighthouse on mobile and INP in a throttled trace; test the line in a browser without view timelines.
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
@@ -50,6 +50,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 8, part 5: Neura chat follows the scroll on Home
+
+- From 1024x640 the section is pinned for 250svh: messages, typing dots and the order card appear with the scroll and undo on the way up. On phones each message appears as it moves up the window, with no pin.
+- Decision (Paulo): the timed demo with its button stays on `/neura/` only. Home no longer loads that script.
+- Verified: `astro check` 0 errors, every regression group passes (forms with dummy keys), CLS 0 on `/es/`, Docker image serves the 12 routes with 200. Not run: Lighthouse, Safari, Firefox.
+- Files: `src/components/` (NeuraDemo, NeuraSection), `scripts/regression.mjs`, `docs/`.
+- Next: Neura screenshots with test data.
 
 ## 2026-12-25 · Redesign Phase 8, part 4: motion for the other Home sections
 

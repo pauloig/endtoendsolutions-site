@@ -166,9 +166,13 @@ GA firing before consent is the one bug that must not ship.
   by stage. On smaller screens each stage appears once; otherwise it is a plain list.
 - `view-timeline` needs its `0px` inset: the default reads `scroll-padding`.
 - Then "Ways to work with me" and "Selected work" (hairline rows, two columns at
-  1024px+), "Neura" (`NeuraDemo`), "How I work" (sticky title and one column at
+  1024px+), "Neura" (`NeuraDemo` with `scroll`), "How I work" (sticky title and one column at
   1024px+), then the gradient contact band holding the form.
-- Their motion is CSS view timelines, with no script: service rows use `ListRow`'s
+- The Neura section is pinned for 250svh under the same conditions as the process
+  section, CSS only: its `--neura` view timeline drives the chat both ways, with the
+  positions in `tramos` (`NeuraDemo.astro`). On smaller screens each message uses its
+  own position. `/neura/` keeps the timed demo with its button.
+- The motion of the other sections is CSS view timelines, with no script: service rows use `ListRow`'s
   `drawn`, the work title lights up by words, the principles light up in turn and
   the band's gradient layer grows. Without support, or with reduced motion, all is complete.
 - **The primary CTA must stay fully above the fold at 320×568, 375×667 and
@@ -339,6 +343,7 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-25 | The stages move from hero tabs to a scroll-linked section below; no library. | The site felt static. GSAP measured 48 KB gzip against a 40 KB limit; native CSS plus a small script does it. |
 | 2026-12-25 | More motion across Home, against the earlier "no fade-in on every section" rule, but only the process and Neura sections are pinned. | Paulo asked for it; pinning everything would make the page too long. |
 | 2026-12-25 | "How I work" on Home becomes a sticky title with one column. | Matches About and gives the principles a reading order to light up in; it adds no pinned scroll. |
+| 2026-12-25 | The Neura chat follows the scroll on Home; the timed demo stays on `/neura/`. | On a timer it played once: a quick pass showed an empty chat and a second pass showed nothing new. |
 | 2026-12-25 | No photo of Paulo on the site. | Paulo's choice. |
 | 2026-12-25 | LinkedIn text lives in `docs/linkedin.md`; positions before 2022 stay unchanged on the profile. | Keeps the site and LinkedIn telling the same story, and gives later copy changes one place to update. |
 

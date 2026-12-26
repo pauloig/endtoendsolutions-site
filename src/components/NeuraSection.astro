@@ -27,21 +27,44 @@ const content = {
 const c = content[locale];
 ---
 
-<section id="neura" class="border-b border-line">
-  <Container class="py-14 sm:py-16">
-    <div class="grid items-center gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
-      <div>
-        <Heading>{c.heading}</Heading>
-        <p class="mt-3 max-w-[60ch] leading-relaxed text-muted">{c.text}</p>
-        <p class="mt-4 max-w-[60ch] text-sm font-semibold text-ink">{c.stack}</p>
-        <a
-          href={c.link.href}
-          class="mt-5 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
-        >
-          {c.link.label}
-        </a>
+<section id="neura" data-neura class="border-b border-line">
+  <div data-neura-pin>
+    <Container class="py-14 sm:py-16">
+      <div class="grid items-center gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
+        <div>
+          <Heading>{c.heading}</Heading>
+          <p class="mt-3 max-w-[60ch] leading-relaxed text-muted">{c.text}</p>
+          <p class="mt-4 max-w-[60ch] text-sm font-semibold text-ink">{c.stack}</p>
+          <a
+            href={c.link.href}
+            class="mt-5 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
+          >
+            {c.link.label}
+          </a>
+        </div>
+        <NeuraDemo locale={locale} scroll />
       </div>
-      <NeuraDemo locale={locale} />
-    </div>
-  </Container>
+    </Container>
+  </div>
 </section>
+
+<style>
+  /* Pinned only where the scroll can drive the chat; elsewhere it is a normal
+     section. */
+  @media screen and (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-neura] {
+        height: 250svh;
+        view-timeline: --neura block 0px;
+      }
+      [data-neura-pin] {
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+        height: 100svh;
+        padding-top: 3.5rem;
+      }
+    }
+  }
+</style>

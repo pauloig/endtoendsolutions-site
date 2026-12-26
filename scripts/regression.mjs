@@ -502,6 +502,51 @@ async function checkSections(ctx, base) {
     }
   }
 
+  const chat = `(() => {
+    const root = document.querySelector('#neura');
+    const demo = root.querySelector('[data-demo]').getBoundingClientRect();
+    return {
+      shown: [...root.querySelectorAll('[data-step]')].map((e) => (Number(getComputedStyle(e).opacity) === 1 ? 1 : 0)).join(''),
+      pinned: getComputedStyle(root.querySelector('[data-neura-pin]')).position === 'sticky',
+      fits: demo.top >= 56 && demo.bottom <= innerHeight,
+      button: !!root.querySelector('[data-demo-toggle]'),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  })()`;
+  const chatAt = async (progress) => {
+    await ctxEvaluate(ctx, `(() => {
+      const root = document.querySelector('#neura');
+      const top = root.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + (root.offsetHeight - innerHeight) * ${progress}, behavior: 'instant' });
+      return new Promise((r) => setTimeout(r, 200));
+    })()`);
+    return ctxEvaluate(ctx, chat);
+  };
+  for (const path of ["/", "/es/"]) {
+    await open(path, 1280, 900, "no-preference");
+    const seen = [];
+    for (const progress of [0, 0.2, 0.35, 0.52, 0.65, 0.78, 1, 0.52, 0]) seen.push((await chatAt(progress)).shown);
+    check(
+      seen.join(" ") === "1000000 1100000 1110000 1111000 1111100 1111110 1111111 1111000 1000000",
+      `${path} Neura chat follows the scroll both ways: ${seen.join(" ")}`,
+    );
+    for (const [width, height] of [[1024, 640], [1280, 720], [1280, 900]]) {
+      await open(path, width, height, "no-preference");
+      const state = await chatAt(0.5);
+      check(state.pinned && state.fits && !state.button && state.overflow <= 0, `${path} ${width}x${height} Neura chat fits while pinned`);
+    }
+    await open(path, 390, 844, "no-preference");
+    const before = await ctxEvaluate(ctx, chat);
+    await ctxEvaluate(ctx, "scrollTo({ top: document.querySelectorAll('#neura [data-step]')[2].getBoundingClientRect().top + scrollY - innerHeight * 0.6, behavior: 'instant' }), new Promise((r) => setTimeout(r, 200))");
+    const middle = await ctxEvaluate(ctx, chat);
+    await ctxEvaluate(ctx, "document.querySelector('#neura [data-step=card]').scrollIntoView({ block: 'center', behavior: 'instant' }), new Promise((r) => setTimeout(r, 200))");
+    const after = await ctxEvaluate(ctx, chat);
+    check(!after.pinned && before.shown === "0000000" && /^111.*0$/.test(middle.shown) && after.shown === "1111111" && after.overflow <= 0, `${path} 390px Neura chat: ${before.shown}, ${middle.shown}, ${after.shown}`);
+    await open(path, 1280, 900, "reduce");
+    const calm = await ctxEvaluate(ctx, chat);
+    check(!calm.pinned && calm.shown === "1111111", `${path} reduced motion: Neura chat complete`);
+  }
+
   for (const path of ["/about/", "/work/", "/work/neura/", "/neura/"]) {
     await open(path, 1280, 1400, "no-preference");
     await ctxEvaluate(ctx, "scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }), new Promise((r) => setTimeout(r, 200))");

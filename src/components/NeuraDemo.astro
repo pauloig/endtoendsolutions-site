@@ -5,13 +5,18 @@
  * Every message and the order card are in the page at their final position, so
  * nothing shifts while they animate. The animated layer is hidden from
  * assistive tech, which reads the full transcript instead.
+ *
+ * It plays on a timer by default. With `scroll` the page drives it, both ways:
+ * from the `--neura` timeline of the pinned section on large screens, and from
+ * each message's own position on smaller ones.
  */
 
 interface Props {
   locale?: "en" | "es";
+  scroll?: boolean;
 }
 
-const { locale = "en" } = Astro.props;
+const { locale = "en", scroll = false } = Astro.props;
 
 const content = {
   en: {
@@ -51,16 +56,34 @@ const content = {
 } as const;
 
 const c = content[locale];
+
+/* Where each message and the card appear, in % of the pinned distance. The
+   first message is there before the section stops. */
+const tramos = [0, 9, 24, 41, 57, 71, 80];
+const range = (index: number) => {
+  if (!scroll) return undefined;
+  if (index === 0) return "--from: entry 60%; --to: entry 90%";
+  const duracion = index === tramos.length - 1 ? 12 : 6;
+  return `--from: contain ${tramos[index]}%; --to: contain ${tramos[index] + duracion}%`;
+};
+const typingRange = (index: number) =>
+  scroll
+    ? `--from: contain ${tramos[index] - 7}%; --to: contain ${tramos[index]}%`
+    : undefined;
 ---
 
-<figure data-demo data-label-pause={c.pause} data-label-replay={c.replay}>
+<figure
+  data-demo={scroll ? "scroll" : "timer"}
+  data-label-pause={scroll ? undefined : c.pause}
+  data-label-replay={scroll ? undefined : c.replay}
+>
   <div
     aria-hidden="true"
     class="grid gap-4 rounded-[20px] border border-line bg-surface p-4 sm:p-5 lg:grid-cols-[1.9fr_1fr]"
   >
     <div class="flex flex-col gap-2.5">
       {
-        c.messages.map((message) => (
+        c.messages.map((message, index) => (
           <div
             class:list={[
               "relative w-fit max-w-[88%]",
@@ -70,6 +93,7 @@ const c = content[locale];
             {message.from === "neura" && (
               <span
                 data-typing
+                style={typingRange(index)}
                 class="absolute top-0 right-0 flex gap-1 rounded-2xl rounded-br-sm bg-accent-soft px-3.5 py-3 opacity-0"
               >
                 <span class="h-1.5 w-1.5 rounded-full bg-ink" />
@@ -79,6 +103,7 @@ const c = content[locale];
             )}
             <p
               data-step={message.from}
+              style={range(index)}
               class:list={[
                 "rounded-2xl px-3.5 py-2 text-sm leading-snug text-ink",
                 message.from === "neura"
@@ -97,6 +122,7 @@ const c = content[locale];
       <p class="text-xs font-semibold text-muted">{c.column}</p>
       <div
         data-step="card"
+        style={range(c.messages.length)}
         class="mt-2 rounded-lg border border-line bg-surface p-3 text-sm text-ink"
       >
         <p class="font-semibold">{c.card.title}</p>
@@ -126,25 +152,29 @@ const c = content[locale];
     class="mt-3 flex min-h-9 items-center justify-between gap-4 text-sm text-muted"
   >
     {c.caption}
-    <button
-      type="button"
-      data-demo-toggle
-      class="invisible rounded-md border border-field px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-surface"
-    >
-      {c.pause}
-    </button>
+    {
+      !scroll && (
+        <button
+          type="button"
+          data-demo-toggle
+          class="invisible rounded-md border border-field px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-surface"
+        >
+          {c.pause}
+        </button>
+      )
+    }
   </figcaption>
 </figure>
 
-<script is:inline>
+{!scroll && <script is:inline>
   // Runs before the first paint so the finished demo never flashes.
   (function () {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     document.currentScript.previousElementSibling.setAttribute("data-armed", "");
   })();
-</script>
+</script>}
 
-<script>
+{!scroll && <script>
   import { DURATION, EASE, RISE, reducedMotion } from "../lib/motion";
 
   const CARD_MOVE = 400;
@@ -292,10 +322,68 @@ const c = content[locale];
   }
 
   document.querySelectorAll<HTMLElement>("[data-demo]").forEach(setupDemo);
-</script>
+</script>}
 
 <style>
   [data-demo][data-armed] [data-step] {
     opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-demo="scroll"] {
+      --card-from: scale(0.95);
+    }
+    [data-demo="scroll"] [data-step] {
+      animation: demo-message linear both;
+    }
+    [data-demo="scroll"] [data-step="card"] {
+      animation-name: demo-card;
+    }
+    /* Kept apart from `animation`, as in global.css. */
+    @supports (animation-timeline: view()) {
+      [data-demo="scroll"] [data-step] {
+        animation-timeline: view(block 0px);
+        animation-range: cover 12% cover 28%;
+      }
+    }
+  }
+
+  /* Same condition as the pinned panel in NeuraSection. */
+  @media screen and (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+    [data-demo="scroll"] {
+      /* From the last message to its place on the board. */
+      --card-from: translate(-3rem, 14rem);
+    }
+    [data-demo="scroll"] [data-typing] {
+      animation: demo-typing linear both;
+    }
+    @supports (animation-timeline: view()) {
+      [data-demo="scroll"] :is([data-step], [data-typing]) {
+        animation-timeline: --neura;
+        animation-range: var(--from) var(--to);
+      }
+    }
+  }
+
+  @keyframes demo-message {
+    from {
+      opacity: 0;
+      transform: translateY(var(--rise-md));
+    }
+  }
+  @keyframes demo-card {
+    from {
+      opacity: 0;
+      transform: var(--card-from);
+    }
+    35% {
+      opacity: 1;
+    }
+  }
+  @keyframes demo-typing {
+    20%,
+    80% {
+      opacity: 1;
+    }
   }
 </style>
