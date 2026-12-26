@@ -1,0 +1,165 @@
+---
+/*
+ * The path of a message through Neura. The jade line follows the reading on the
+ * case page (scroll) and draws once on the Work card (`compact`). Without
+ * scroll timelines, or with reduced motion, it is complete from the start.
+ */
+
+interface Props {
+  locale?: "en" | "es";
+  compact?: boolean;
+}
+
+const { locale = "en", compact = false } = Astro.props;
+
+const content = {
+  en: {
+    caption: "The path of a message, from the customer to the team.",
+    customer: { title: "Customer on Messenger", text: "Asks about a product, its price or shipping." },
+    app: "Neura",
+    model: { title: "AI model", text: "Claude or Gemini. Talks with the customer." },
+    tools: { title: "Tools", text: "Look up prices and stock, and do the math." },
+    database: { title: "PostgreSQL", text: "Catalog, stock, shipping rates and orders." },
+    team: { title: "Kanban board and Telegram", text: "The team gets the confirmed order." },
+  },
+  es: {
+    caption: "El recorrido de un mensaje, del cliente al equipo.",
+    customer: { title: "Cliente en Messenger", text: "Pregunta por un producto, su precio o el envío." },
+    app: "Neura",
+    model: { title: "Modelo de IA", text: "Claude o Gemini. Conversa con el cliente." },
+    tools: { title: "Herramientas", text: "Consultan precios e inventario, y hacen las cuentas." },
+    database: { title: "PostgreSQL", text: "Catálogo, inventario, tarifas de envío y pedidos." },
+    team: { title: "Tablero kanban y Telegram", text: "El equipo recibe el pedido confirmado." },
+  },
+};
+
+const c = content[locale];
+
+const node = "relative rounded-xl border border-line bg-surface p-3 sm:p-4";
+const lit = "absolute -inset-px rounded-xl border-2 border-accent";
+const title = "text-sm font-semibold text-ink sm:text-base";
+const text = "mt-1 text-sm leading-snug text-muted";
+const wire = "block bg-field/50";
+const step = (index: number) =>
+  `--from: ${index * 5}%; --to: ${5 + index * 5}%; --delay: ${index * 180}ms`;
+---
+
+<figure
+  data-diagram={compact ? "compact" : "scroll"}
+  aria-hidden={compact ? "true" : undefined}
+  class={compact ? "" : "rounded-3xl border border-line p-4 sm:p-6"}
+>
+  <div class={node}>
+    <span data-node style={step(0)} aria-hidden="true" class={lit}></span>
+    <p class={title}>{c.customer.title}</p>
+    {!compact && <p class={text}>{c.customer.text}</p>}
+  </div>
+
+  <span aria-hidden="true" class:list={[wire, "ml-[25%] h-8 w-0.5"]}>
+    <span data-wire="down" style={step(1)} class="block h-full origin-top bg-accent"></span>
+  </span>
+
+  <div class="rounded-2xl border border-dashed border-field p-3 sm:p-4">
+    <p class="mb-3 text-sm font-semibold text-accent">{c.app}</p>
+    <div class="grid grid-cols-[1fr_1.25rem_1fr] sm:grid-cols-[1fr_2.5rem_1fr]">
+      <div class={node}>
+        <span data-node style={step(2)} aria-hidden="true" class={lit}></span>
+        <p class={title}>{c.model.title}</p>
+        {!compact && <p class={text}>{c.model.text}</p>}
+      </div>
+      <span aria-hidden="true" class:list={[wire, "h-0.5 self-center"]}>
+        <span data-wire="across" style={step(3)} class="block h-full origin-left bg-accent"></span>
+      </span>
+      <div class={node}>
+        <span data-node style={step(4)} aria-hidden="true" class={lit}></span>
+        <p class={title}>{c.tools.title}</p>
+        {!compact && <p class={text}>{c.tools.text}</p>}
+      </div>
+    </div>
+  </div>
+
+  <span aria-hidden="true" class:list={[wire, "ml-[75%] h-8 w-0.5"]}>
+    <span data-wire="down" style={step(5)} class="block h-full origin-top bg-accent"></span>
+  </span>
+
+  <div class={node}>
+    <span data-node style={step(6)} aria-hidden="true" class={lit}></span>
+    <p class={title}>{c.database.title}</p>
+    {!compact && <p class={text}>{c.database.text}</p>}
+  </div>
+
+  <span aria-hidden="true" class:list={[wire, "ml-[50%] h-8 w-0.5"]}>
+    <span data-wire="down" style={step(7)} class="block h-full origin-top bg-accent"></span>
+  </span>
+
+  <div class={node}>
+    <span
+      data-node
+      style={step(8)}
+      aria-hidden="true"
+      class="absolute -inset-px rounded-xl border-2 border-brand-violet"></span>
+    <p class={title}>{c.team.title}</p>
+    {!compact && <p class={text}>{c.team.text}</p>}
+  </div>
+
+  {!compact && <figcaption class="mt-4 text-sm text-muted">{c.caption}</figcaption>}
+</figure>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-diagram="compact"] [data-node] {
+      animation: diagram-node var(--dur-reveal) var(--ease-out) var(--delay) backwards;
+    }
+    [data-diagram="compact"] [data-wire="down"] {
+      animation: diagram-down var(--dur-reveal) var(--ease-out) var(--delay) backwards;
+    }
+    [data-diagram="compact"] [data-wire="across"] {
+      animation: diagram-across var(--dur-reveal) var(--ease-out) var(--delay) backwards;
+    }
+
+    @supports (animation-timeline: view()) {
+      [data-diagram="scroll"] {
+        view-timeline: --diagram block 0px;
+      }
+      [data-diagram="scroll"] [data-node] {
+        animation: diagram-node linear both;
+      }
+      [data-diagram="scroll"] [data-wire="down"] {
+        animation: diagram-down linear both;
+      }
+      [data-diagram="scroll"] [data-wire="across"] {
+        animation: diagram-across linear both;
+      }
+    }
+    /* Kept apart from `animation`, as in global.css. */
+    @supports (animation-timeline: view()) {
+      [data-diagram="scroll"] :is([data-node], [data-wire]) {
+        animation-timeline: --diagram;
+        animation-range: var(--from) var(--to);
+      }
+      /* Beside the text the figure stays put, so the page drives it. */
+      @media (min-width: 64rem) {
+        [data-diagram="scroll"] :is([data-node], [data-wire]) {
+          animation-timeline: scroll(root block);
+          animation-range: calc(var(--from) * 1.3) calc(var(--to) * 1.3);
+        }
+      }
+    }
+  }
+
+  @keyframes diagram-node {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes diagram-down {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes diagram-across {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>

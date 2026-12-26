@@ -109,9 +109,10 @@ host with `docker network create edge-net`.
 | `src/components/PrivacyPolicyContent.astro` | Locale-driven Privacy Policy body (`locale` prop) rendering `privacy-policy.ts` inside the `max-w-[65ch]` column. |
 | `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts topic (radio, `Project` preselected; the values sent are always English), name, email and message to Web3Forms with a hidden honeypot; shows a sent state. `variant="neura"` swaps the topic for name, phone, optional email, business and message, with subject `Neura early access`. Without an access key at build time, renders a mailto fallback. |
 | `src/components/NeuraPage.astro` | Body of `/neura/` and `/es/neura/`; owns `#early-access` (form) and `#how-it-works`. |
-| `src/components/WorkList.astro` | Body of `/work/` and `/es/work/`: the list of cases. A new case is one entry per locale in `cases`. |
+| `src/components/WorkList.astro` | Body of `/work/` and `/es/work/`: the list of cases, one wide card each. A new case is one entry per locale in `cases`, with its `Figure` component. |
 | `src/components/AboutPage.astro`, `src/components/CareerTimeline.astro` | Body of `/about/` and `/es/about/`, and its timeline from 2005: a CSS-only line that fills with the scroll. |
-| `src/components/NeuraCase.astro` | Body of `/work/neura/` and `/es/work/neura/`: problem, solution, decisions and result. |
+| `src/components/NeuraCase.astro` | Body of `/work/neura/` and `/es/work/neura/`: problem, solution, decisions and result, with the diagram sticky beside them from 1024px. |
+| `src/components/NeuraDiagram.astro` | The path of a message through Neura (HTML and CSS). Lights up with the scroll on the case; `compact` draws once on the Work card and is hidden from assistive tech. |
 | `src/components/NeuraDemo.astro` | Chat-to-order demo, reusable. Messages sit at their final position; Web Animations play them when 40% is visible, pause off-screen, and stop at the final state under reduced motion. An inline script arms it before first paint. Assistive tech reads a hidden transcript. |
 | `src/components/Hero.astro` | Split hero (1.35fr/1fr). See "Home layout". |
 | `src/components/HeroStages.astro`, `src/components/StagesLine.astro` | Decorative line with the five names (from 1024px, hidden from assistive tech), and the SVG line itself, uncovered by two opposite transforms. |
@@ -184,7 +185,8 @@ GA firing before consent is the one bug that must not ship.
   and the open cookie banner; don't add `scroll-mt-*` to sections.
 - Every page uses `py-14 sm:py-16` on the top-level container.
 - About uses the full container: section title on the left (sticky from 1024px),
-  content on the right, paragraphs capped at 65ch. The privacy page keeps a
+  content on the right, paragraphs capped at 65ch. Work and the Neura case
+  use the full container too. The privacy page keeps a
   single `max-w-[65ch]` column.
 - **Page background is always `paper`; only cards and form surfaces use
   `surface`.** Header, footer and every section sit on `paper`; the stages card,

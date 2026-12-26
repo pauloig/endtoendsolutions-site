@@ -2,6 +2,7 @@
 import Container from "./Container.astro";
 import GradientBand from "./GradientBand.astro";
 import Heading from "./Heading.astro";
+import NeuraDiagram from "./NeuraDiagram.astro";
 
 interface Props {
   locale?: "en" | "es";
@@ -19,6 +20,7 @@ const content = {
         title: "Neura: an AI sales assistant that never makes up a price",
         summary: "My own product. MVP ready, tested with a real Facebook page.",
         href: "/work/neura/",
+        Figure: NeuraDiagram,
       },
     ],
     band: {
@@ -38,6 +40,7 @@ const content = {
         summary:
           "Producto propio. MVP listo, probado con una página real de Facebook.",
         href: "/es/work/neura/",
+        Figure: NeuraDiagram,
       },
     ],
     band: {
@@ -53,32 +56,37 @@ const c = content[locale];
 ---
 
 <Container class="py-14 sm:py-16">
-  <div class="max-w-[65ch]">
-    <Heading as="h1" size="display" class="leading-tight text-balance">
+  <div class="grid gap-x-16 gap-y-5 lg:grid-cols-[1.35fr_1fr] lg:items-end">
+    <Heading as="h1" size="display" class="leading-tight text-balance lg:text-6xl">
       {c.h1}
     </Heading>
-    <p class="mt-4 leading-relaxed text-muted">{c.intro}</p>
+    <p class="max-w-[45ch] text-lg leading-relaxed text-pretty text-muted">{c.intro}</p>
+  </div>
 
-    <ul class="mt-10">
-      {
-        c.cases.map((item, index) => (
-          <li class="border-t border-line py-8">
-            <Heading size="subheading" class="text-balance">
+  <ul class="mt-12 space-y-8 sm:mt-16">
+    {
+      c.cases.map((item, index) => (
+        <li class="grid gap-10 rounded-3xl border border-line bg-surface p-6 sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-16 lg:p-12">
+          <div>
+            <Heading class="leading-tight text-balance lg:text-4xl">
               <span id={`case-${index}`}>{item.title}</span>
             </Heading>
-            <p class="mt-3 leading-relaxed text-muted">{item.summary}</p>
+            <p class="mt-4 max-w-[45ch] text-lg leading-relaxed text-muted">{item.summary}</p>
             <a
               href={item.href}
               aria-describedby={`case-${index}`}
-              class="mt-4 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
+              class="mt-6 inline-flex items-center font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
             >
               {c.link}
             </a>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
+          </div>
+          <div class="rounded-2xl bg-paper p-4 sm:p-6">
+            <item.Figure locale={locale} compact />
+          </div>
+        </li>
+      ))
+    }
+  </ul>
 </Container>
 
 <GradientBand
@@ -86,5 +94,4 @@ const c = content[locale];
   heading={c.band.heading}
   paragraph={c.band.paragraph}
   cta={c.band.cta}
-  contentClass="max-w-[65ch]"
 />

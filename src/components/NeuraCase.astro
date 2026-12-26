@@ -2,6 +2,7 @@
 import Container from "./Container.astro";
 import GradientBand from "./GradientBand.astro";
 import Heading from "./Heading.astro";
+import NeuraDiagram from "./NeuraDiagram.astro";
 
 interface Props {
   locale?: "en" | "es";
@@ -80,44 +81,58 @@ const c = content[locale];
 ---
 
 <Container class="py-14 sm:py-16">
-  <article class="max-w-[65ch]">
-    <Heading as="h1" size="display" class="leading-tight text-balance">
-      {c.h1}
-    </Heading>
-    <p class="mt-4 leading-relaxed text-muted">{c.sub}</p>
+  <article>
+    <div class="grid gap-x-16 gap-y-5 lg:grid-cols-2 lg:items-end">
+      <Heading as="h1" size="display" class="leading-tight text-balance lg:text-5xl">
+        {c.h1}
+      </Heading>
+      <p class="max-w-[45ch] text-lg leading-relaxed text-pretty text-muted">{c.sub}</p>
+    </div>
 
-    {
-      [c.problem, c.solution].map((section) => (
-        <section class="mt-10">
-          <Heading size="subheading">{section.heading}</Heading>
-          <p class="mt-3 leading-relaxed text-muted">{section.text}</p>
-        </section>
-      ))
-    }
-
-    <section class="mt-10">
-      <Heading size="subheading">{c.decisions.heading}</Heading>
-      <ul class="mt-4">
+    <div class="mt-12 grid gap-x-16 gap-y-12 sm:mt-16 lg:grid-cols-2">
+      <div class="space-y-12">
         {
-          c.decisions.items.map((item) => (
-            <li class="border-t border-line py-4 leading-relaxed text-muted">
-              {item}
-            </li>
+          [c.problem, c.solution].map((section) => (
+            <section class="border-t border-line pt-6">
+              <Heading>{section.heading}</Heading>
+              <p class="mt-4 max-w-[65ch] text-lg leading-relaxed text-muted">{section.text}</p>
+            </section>
           ))
         }
-      </ul>
-    </section>
+      </div>
 
-    <section class="mt-10">
-      <Heading size="subheading">{c.result.heading}</Heading>
-      <p class="mt-3 leading-relaxed text-muted">{c.result.text}</p>
-      <a
-        href={c.link.href}
-        class="mt-6 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
-      >
-        {c.link.label}
-      </a>
-    </section>
+      <div class="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div class="lg:sticky lg:top-24">
+          <NeuraDiagram locale={locale} />
+        </div>
+      </div>
+
+      <div class="space-y-12">
+        <section class="border-t border-line pt-6">
+          <Heading>{c.decisions.heading}</Heading>
+          <ul class="mt-4 max-w-[65ch]">
+            {
+              c.decisions.items.map((item) => (
+                <li class="border-t border-line py-5 text-lg leading-relaxed text-muted first:border-t-0 first:pt-0">
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="border-t border-line pt-6">
+          <Heading>{c.result.heading}</Heading>
+          <p class="mt-4 max-w-[65ch] text-lg leading-relaxed text-muted">{c.result.text}</p>
+          <a
+            href={c.link.href}
+            class="mt-6 inline-flex items-center text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-ink"
+          >
+            {c.link.label}
+          </a>
+        </section>
+      </div>
+    </div>
   </article>
 </Container>
 
@@ -126,5 +141,4 @@ const c = content[locale];
   heading={c.band.heading}
   paragraph={c.band.paragraph}
   cta={c.band.cta}
-  contentClass="max-w-[65ch]"
 />

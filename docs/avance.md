@@ -15,9 +15,9 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`), not deployed yet.
 - Redesign Phase 6 (Work) is done and pushed to `main`, not deployed yet. All redesign phases are now built.
-- Redesign Phase 8, parts 1 and 2 (process section, hero and About) are built on branch `redesign/phase-8`, not merged or pushed. Phase 8 grew: see Pending.
+- Redesign Phase 8, parts 1 to 3 (process section, hero, About, Work and the Neura case) are built on branch `redesign/phase-8`, not merged or pushed. Phase 8 grew: see Pending.
 - Production still served the October build on 2026-12-25.
-- Next: full-width layout for Work and the Neura case.
+- Next: motion for the other Home sections.
 
 ## Pending
 
@@ -33,7 +33,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - After deploying Phase 1: run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
-- Phase 8, rest, in this order: (1) Work and the Neura case use the full width (About is done); (2) motion for the other Home sections, with Neura pinned and its chat following the scroll; (3) images: Neura screenshots with test data and SVG architecture diagrams, no photo of Paulo.
+- Phase 8, rest, in this order: (1) motion for the other Home sections, with Neura pinned and its chat following the scroll; (2) images: Neura screenshots with test data, no photo of Paulo.
 - Phase 8: Lighthouse on mobile and INP in a throttled trace; test the line in a browser without view timelines.
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
@@ -50,6 +50,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 8, part 3: Work and the Neura case at full width
+
+- Work shows each case as a wide card with a figure. The Neura case has its text on the left and the path of a message on the right, sticky, filling with the scroll.
+- The diagram follows "Flujo de un mensaje" in the Neura specification. Its labels are new copy, in `docs/copy.md`.
+- Verified: `pnpm check` 0 errors, every regression group passes (the `process` group now covers the diagram), CLS 0.
+- Files: `src/components/` (NeuraDiagram, NeuraCase, WorkList), `scripts/regression.mjs`, `docs/`.
+- Next: motion for the other Home sections, Neura last.
 
 ## 2026-12-25 · Redesign Phase 8, part 2: About at full width
 

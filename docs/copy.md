@@ -266,6 +266,13 @@ Text: Small shops that sell on Messenger lose sales when nobody can reply fast e
 H2: Solution
 Text: Neura works like a good salesperson. It answers questions, recommends products, builds the order, quotes shipping by department and municipality, and confirms only once the customer agrees. Then it hands everything to the team on a kanban board, with Telegram alerts.
 
+Diagram (caption: The path of a message, from the customer to the team.):
+- Customer on Messenger: Asks about a product, its price or shipping.
+- Neura, AI model: Claude or Gemini. Talks with the customer.
+- Neura, Tools: Look up prices and stock, and do the math.
+- PostgreSQL: Catalog, stock, shipping rates and orders.
+- Kanban board and Telegram: The team gets the confirmed order.
+
 H2: Decisions
 - Prices, stock and totals come only from tools that query the database. The server does the math, never the model.
 - When a person replies from Meta Business Suite or the dashboard, Neura steps back in that conversation.
@@ -288,6 +295,13 @@ Texto: Las tiendas pequeñas que venden por Messenger pierden ventas porque nadi
 
 H2: Solución
 Texto: Neura atiende como un buen vendedor: resuelve dudas, recomienda, arma el pedido, cotiza el envío por departamento y municipio, y lo confirma solo cuando el cliente acepta. Después le pasa todo al equipo en un tablero tipo kanban, con avisos por Telegram.
+
+Diagrama (pie: El recorrido de un mensaje, del cliente al equipo.):
+- Cliente en Messenger: Pregunta por un producto, su precio o el envío.
+- Neura, Modelo de IA: Claude o Gemini. Conversa con el cliente.
+- Neura, Herramientas: Consultan precios e inventario, y hacen las cuentas.
+- PostgreSQL: Catálogo, inventario, tarifas de envío y pedidos.
+- Tablero kanban y Telegram: El equipo recibe el pedido confirmado.
 
 H2: Decisiones
 - Precios, inventario y totales salen solo de herramientas que consultan la base de datos; el servidor calcula, el modelo no.

@@ -434,6 +434,18 @@ async function checkProcess(ctx, base) {
     const phone = await ctxEvaluate(ctx, read);
     check(!phone.pinned && phone.shown === "11111", `${path} 390px: every stage has appeared`);
   }
+
+  const lit = "[...document.querySelectorAll('[data-diagram] [data-node]')].map((n) => Math.round(getComputedStyle(n).opacity)).join('')";
+  for (const path of ["/work/neura/", "/es/work/neura/"]) {
+    await open(path, { width: 1280, height: 900 });
+    const start = await ctxEvaluate(ctx, lit);
+    await ctxEvaluate(ctx, "scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * 0.65, behavior: 'instant' }), new Promise((r) => setTimeout(r, 300))");
+    const end = await ctxEvaluate(ctx, lit);
+    check(start === "00000" && end === "11111", `${path} diagram fills with the scroll: ${start} to ${end}`);
+    await open(path, { width: 1280, height: 900, motion: "reduce" });
+    const calm = await ctxEvaluate(ctx, lit);
+    check(calm === "11111", `${path} reduced motion: diagram complete`);
+  }
   await ctx.send("Emulation.setEmulatedMedia", { features: [] });
 }
 
