@@ -4,7 +4,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 ## Current state
 
-- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `6d8f7a0` (deployed 2026-12-26).
+- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `86fb886` (deployed 2026-12-26).
 - Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`). Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
 - One `[PLACEHOLDER]` marker remains: legal review.
@@ -31,7 +31,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
-- Deploy the plain 404 for missing `/_astro/` assets (`90a33e3`) and the Node minimum; production is still on `6d8f7a0`.
 - `edge-proxy`: after the next renewal (due around 2027-02-04), check that `endtoendsolutions.dev` serves the new certificate, then delete `live/endtoendsolutions.dev.manual-2026-10`.
 - `edge-proxy`: delete the broken renewal file `disagro.endtoendsolutions.dev.conf` on the server. Approved by Paulo on 2026-12-26 (it is no longer used; DISAGRO will become generic), not done yet. Look at the file first.
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
@@ -41,6 +40,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Deploy: plain 404 for missing assets
+
+- `86fb886` replaced `6d8f7a0`, with the same steps as the previous deploys. Rollback image on the server: `endtoendsolutions/site:rollback-6d8f7a0`.
+- Verified live: 12 routes, sitemap, robots and OG image with 200, missing `/_astro/` files with a 10-byte `text/plain` 404, unknown route with the HTML 404, security headers, policy and assets of `/es/` in place, container healthy. Not run: a browser pass on the live site, a real form submission.
+- Decisions by Paulo: the 0.2 starting opacity stays, and the broken `disagro` renewal file can be deleted (not done yet).
+- Files: `docs/`.
+- Next: delete that renewal file on the server, then Paulo's manual checks.
 
 ## 2026-12-26 · Minimum Node raised to 22.22.1
 
