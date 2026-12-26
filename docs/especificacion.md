@@ -378,6 +378,7 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-26 | Below 640px the cookie banner is a one-line bar with a shorter text; the full text stays from 640px up. | The full text covered the Home CTA on small phones. Paulo approved the wording; the legal review covers both versions. |
 | 2026-12-26 | Docker base images pinned to exact version tags. | A rebuild could change nginx or Node without anyone deciding it. |
 | 2026-12-26 | Missing `/_astro/` files get a plain-text 404 instead of the HTML page. | An HTML body for a missing script or stylesheet has the wrong content type and sends 15 KB nobody reads. |
+| 2026-12-26 | Text in Selected work and How I work keeps starting at 0.2 opacity; Home stays at 97 in Lighthouse accessibility. | Paulo's choice: the lighting-up effect has priority over the contrast at the start. |
 
 ## To confirm
 

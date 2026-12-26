@@ -33,8 +33,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 **Claude (technical, when approved)**
 - Deploy the plain 404 for missing `/_astro/` assets (`90a33e3`) and the Node minimum; production is still on `6d8f7a0`.
 - `edge-proxy`: after the next renewal (due around 2027-02-04), check that `endtoendsolutions.dev` serves the new certificate, then delete `live/endtoendsolutions.dev.manual-2026-10`.
-- `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf` on the server.
-- Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
+- `edge-proxy`: delete the broken renewal file `disagro.endtoendsolutions.dev.conf` on the server. Approved by Paulo on 2026-12-26 (it is no longer used; DISAGRO will become generic), not done yet. Look at the file first.
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
 - Raise the pinned base images in the `Dockerfile` from time to time: security patches no longer arrive on a rebuild.
