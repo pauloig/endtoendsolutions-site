@@ -34,9 +34,9 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - `edge-proxy`: after the next renewal (due around 2027-02-04), check that `endtoendsolutions.dev` serves the new certificate, then delete `live/endtoendsolutions.dev.manual-2026-10`.
 - `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf`, and fix the README: `docker compose run --rm certbot certonly ...` cannot work with the service's `sh -c` entrypoint.
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
-- Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
-- Check whether the duplicated brand assets in `public/` and `public/brand/` are both referenced; remove the unused set.
+- Remove the unused brand files (Paulo to confirm): the 8 PNGs in `public/brand/` are byte-identical copies of the ones in `public/` and nothing references them. `public/logo_transparent.png` is not referenced either.
+- The `process` regression check "diagram fills with the scroll" fails now and then (starts at `11111` instead of `00000`), also on the build before this change. Find out whether the test reads too early or the diagram shows lit for a moment.
 - On a first visit the cookie banner covers the hero CTA at 320×568 and 375×667 until the visitor answers it (not at 390×844); consider a more compact banner.
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
@@ -47,6 +47,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · `docs/` out of Tailwind's class detection
+
+- `@source not "../../docs";` in `global.css`. The local CSS drops 560 bytes: `accent-ink`, `font-medium`, `ring`, `scroll-mt-16` and `text-red-600`, none used by a page. Production was not affected, because `.dockerignore` already leaves `docs/` out of the image build, so this needs no deploy of its own.
+- Brand assets checked, nothing deleted yet; result in Pending.
+- Verified: `astro check` 0 errors, 13 pages, 11 of 12 regression groups pass (dummy keys). `process` failed one check; repeated 4 times on each build, it failed 2 of 4 both before and after the change. Not run: Docker build.
+- Files: `src/styles/global.css`, `docs/`.
+- Next: remove the unused brand files, if Paulo agrees.
 
 ## 2026-12-26 · Deploy: Content Security Policy
 

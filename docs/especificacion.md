@@ -222,7 +222,8 @@ GA firing before consent is the one bug that must not ship.
 ### Colour, theme and type
 
 - Tokens are CSS-first Tailwind v4 in `@theme` (`src/styles/global.css`).
-  There is no `tailwind.config.js`; adding one would be wrong.
+  There is no `tailwind.config.js`; adding one would be wrong. `@source not`
+  keeps `docs/` out of class detection.
 - Theme-aware tokens: `paper`, `surface`, `ink`, `muted`, `line`
   (decorative hairlines only), `field` (every control border, 3:1), `accent`
   (jade), `accent-ink`, `accent-soft`, `danger`; `wordmark-primary` / `wordmark-secondary`. They switch via
@@ -371,4 +372,4 @@ brand assets (OG image, favicon, logo) together.
 - Whether production currently runs the latest commit (`14f43e7`) or an older build.
 - Whether GA and Web3Forms keys are set in the production build.
 - Legal review of the privacy policy and the cookie banner text.
-- Whether the duplicated brand assets in `public/` and `public/brand/` are both referenced.
+- Whether to delete `public/brand/` and `public/logo_transparent.png`, which nothing references.
