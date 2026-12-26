@@ -54,7 +54,7 @@ Each page exists in both languages; the 404 page is shared.
 
 ## Local development
 
-Requires Node `>=22.12` and pnpm.
+Requires Node `>=22.22.1` and pnpm.
 
 ```sh
 pnpm install

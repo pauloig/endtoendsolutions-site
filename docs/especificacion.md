@@ -77,7 +77,7 @@ pnpm build (astro build)  ──>  dist/             static, no runtime
   writes; `pnpm install` then dies with `ERR_PNPM_IGNORED_BUILDS`.
 - **`typescript` is pinned `^6`.** `@astrojs/check` peers on `^5 || ^6`;
   `typescript@latest` resolves to v7 and fails `pnpm peers check`.
-- Node `>=22.12` (`engines`).
+- Node `>=22.22.1` (`engines`).
 - `pnpm dev` returns immediately: Astro 7 runs a background daemon. Manage it
   with `npx astro dev status|logs|stop`; if it says "already running", check
   status instead of restarting.

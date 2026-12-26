@@ -31,18 +31,25 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
+- Deploy the plain 404 for missing `/_astro/` assets (`90a33e3`) and the Node minimum; production is still on `6d8f7a0`.
 - `edge-proxy`: after the next renewal (due around 2027-02-04), check that `endtoendsolutions.dev` serves the new certificate, then delete `live/endtoendsolutions.dev.manual-2026-10`.
-- `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf`, and fix the README: `docker compose run --rm certbot certonly ...` cannot work with the service's `sh -c` entrypoint.
+- `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf` on the server.
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
-- `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
 - Raise the pinned base images in the `Dockerfile` from time to time: security patches no longer arrive on a rebuild.
-- Migrate `../edge-proxy` from opencode to Claude Code as a separate step.
 
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Minimum Node raised to 22.22.1
+
+- `engines.node` goes from `>=22.12.0` to `>=22.22.1`, what `sitemap@10.0.0` asks for. Docker (Node 24) already met it, so the site does not change.
+- `../edge-proxy`: the README's certificate command is fixed there. Its move to Claude Code was already done on 2026-12-25, so that item is gone from Pending.
+- Verified: `astro check` 0 errors, 13 pages, every regression group passes (dummy keys), Docker image builds.
+- Files: `package.json`, `README.md`, `CLAUDE.md`, `docs/`.
+- Next: deploy, then the Home contrast decision.
 
 ## 2026-12-26 · Plain 404 for missing assets
 
