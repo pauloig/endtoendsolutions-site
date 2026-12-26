@@ -110,6 +110,7 @@ host with `docker network create edge-net`.
 | `src/components/ContactForm.tsx` | **Only React island** (`client:visible`). Posts topic (radio, `Project` preselected; the values sent are always English), name, email and message to Web3Forms with a hidden honeypot; shows a sent state. `variant="neura"` swaps the topic for name, phone, optional email, business and message, with subject `Neura early access`. Without an access key at build time, renders a mailto fallback. |
 | `src/components/NeuraPage.astro` | Body of `/neura/` and `/es/neura/`; owns `#early-access` (form) and `#how-it-works`. |
 | `src/components/WorkList.astro` | Body of `/work/` and `/es/work/`: the list of cases. A new case is one entry per locale in `cases`. |
+| `src/components/AboutPage.astro`, `src/components/CareerTimeline.astro` | Body of `/about/` and `/es/about/`, and its timeline from 2005: a CSS-only line that fills with the scroll. |
 | `src/components/NeuraCase.astro` | Body of `/work/neura/` and `/es/work/neura/`: problem, solution, decisions and result. |
 | `src/components/NeuraDemo.astro` | Chat-to-order demo, reusable. Messages sit at their final position; Web Animations play them when 40% is visible, pause off-screen, and stop at the final state under reduced motion. An inline script arms it before first paint. Assistive tech reads a hidden transcript. |
 | `src/components/Hero.astro` | Split hero (1.35fr/1fr). See "Home layout". |
@@ -123,7 +124,7 @@ host with `docker network create edge-net`.
 | `src/components/Container.astro` | Page width/padding: `max-w-[1360px]`, `px-6 md:px-10 lg:px-14` (24/40/56px). Used by header, footer and every section so edges line up. |
 | `src/components/Heading.astro` | Sora headings: `as` (`h1`/`h2`/`h3`), `size` (`display`/`heading`/`subheading`), `tone` (`ink`/`white`). Used on every page. |
 | `src/components/ListRow.astro` | Hairline row (`title` + slot description, optional `secondary`, `innerClass`). Home services and About "How I work". |
-| `src/components/GradientBand.astro` | The only gradient surface (`bg-brand-gradient-band`). `form` variant = copy + surface card slot, owns `#contact`; `cta` variant = copy + one link. `contentClass` narrows the panel (About uses `max-w-[65ch]`). |
+| `src/components/GradientBand.astro` | The only gradient surface (`bg-brand-gradient-band`). `form` variant = copy + surface card slot, owns `#contact`; `cta` variant = copy + one link. `contentClass` narrows the panel. |
 | `src/components/Header.astro` | Nav (a `<details>` menu below 640px), language switcher, theme toggle. See "i18n" and "Theme". |
 | `src/components/Footer.astro` | Contact details, links. Takes `locale`. |
 | `src/pages/*.astro`, `src/pages/es/*.astro` | `index`, `about`, `neura`, `work/index`, `work/neura`, `privacy-policy` per locale; `404.astro` shared. Privacy pages are thin wrappers over `PrivacyPolicyContent`. |
@@ -182,8 +183,9 @@ GA firing before consent is the one bug that must not ship.
 - `scroll-padding` on `html` keeps anchors and focus clear of the sticky header
   and the open cookie banner; don't add `scroll-mt-*` to sections.
 - Every page uses `py-14 sm:py-16` on the top-level container.
-- Long-form pages (About, privacy) keep a `max-w-[65ch]` reading column,
-  left-aligned to the container edge. The About closing band matches it.
+- About uses the full container: section title on the left (sticky from 1024px),
+  content on the right, paragraphs capped at 65ch. The privacy page keeps a
+  single `max-w-[65ch]` column.
 - **Page background is always `paper`; only cards and form surfaces use
   `surface`.** Header, footer and every section sit on `paper`; the stages card,
   the contact form card and the cookie banner are the only raised surfaces.

@@ -1,0 +1,180 @@
+---
+/*
+ * Twenty years of work as an ordered list. The line fills as the page scrolls
+ * and each stop lights up when the line reaches it, in CSS only. Without view
+ * timelines, or with reduced motion, the line is complete from the start.
+ * Client names stay out, as on the rest of the site.
+ */
+
+interface Props {
+  locale?: "en" | "es";
+}
+
+const { locale = "en" } = Astro.props;
+
+const stops = {
+  en: [
+    {
+      years: "2005–2007",
+      title: "First business systems",
+      text: "HR, finance and export authorization applications, with Oracle and .NET.",
+    },
+    {
+      years: "2007–2013",
+      title: "A national civil registry",
+      text: "I led eight developers on a government platform deployed to more than 400 branches.",
+    },
+    {
+      years: "2013–2015",
+      title: "Agribusiness and public health",
+      text: "Centralized data from five collection centers, and dashboards for 27 national health areas.",
+    },
+    {
+      years: "2015–2020",
+      title: "Foreign trade",
+      text: "Web systems for the export sector, in C# and Angular on Oracle.",
+    },
+    {
+      years: "2021–2022",
+      title: "Consulting and APIs",
+      text: "Projects for banks and US companies with Django, React and NestJS, and mentoring for junior developers.",
+    },
+    {
+      years: "2022–2023",
+      title: "A banking core",
+      text: "I led the migration of its Oracle database, planned for zero downtime.",
+    },
+    {
+      years: "2024–2025",
+      title: "Payments across Latin America",
+      text: "APIs in C# on AWS Lambda that connect merchants to a payments platform.",
+    },
+    {
+      years: "2022–today",
+      title: "End to End Solutions",
+      text: "Independent practice: three enterprise systems from zero to production, and Neura, my own product.",
+    },
+  ],
+  es: [
+    {
+      years: "2005–2007",
+      title: "Primeros sistemas de negocio",
+      text: "Aplicaciones de recursos humanos, finanzas y autorización de exportaciones, con Oracle y .NET.",
+    },
+    {
+      years: "2007–2013",
+      title: "Un registro civil nacional",
+      text: "Lideré a ocho desarrolladores en una plataforma de gobierno implementada en más de 400 sedes.",
+    },
+    {
+      years: "2013–2015",
+      title: "Agroindustria y salud pública",
+      text: "Datos centralizados de cinco centros de acopio y tableros para 27 áreas de salud del país.",
+    },
+    {
+      years: "2015–2020",
+      title: "Comercio exterior",
+      text: "Sistemas web para el sector exportador, en C# y Angular sobre Oracle.",
+    },
+    {
+      years: "2021–2022",
+      title: "Consultoría y APIs",
+      text: "Proyectos para bancos y empresas de Estados Unidos con Django, React y NestJS, y mentoría a desarrolladores junior.",
+    },
+    {
+      years: "2022–2023",
+      title: "Un core bancario",
+      text: "Dirigí la migración de su base de datos Oracle, planeada sin tiempo de inactividad.",
+    },
+    {
+      years: "2024–2025",
+      title: "Pagos en América Latina",
+      text: "APIs en C# sobre AWS Lambda que conectan comercios con una plataforma de pagos.",
+    },
+    {
+      years: "2022–hoy",
+      title: "End to End Solutions",
+      text: "Práctica independiente: tres sistemas empresariales de cero a producción, y Neura, mi propio producto.",
+    },
+  ],
+}[locale];
+---
+
+<ol data-career class="relative">
+  {
+    stops.map((stop, index) => (
+      <li class="relative pb-10 pl-10 last:pb-0 sm:pl-14">
+        {index < stops.length - 1 && (
+          <span
+            aria-hidden="true"
+            class="absolute top-3.5 bottom-[-0.875rem] left-[0.4375rem] w-0.5 bg-line"
+          >
+            <span data-career-line class="block h-full origin-top bg-accent" />
+          </span>
+        )}
+        <span
+          aria-hidden="true"
+          class="absolute top-1.5 left-0 h-4 w-4 rounded-full border-2 border-field bg-paper"
+        >
+          <span
+            data-career-dot
+            class={`absolute -inset-0.5 rounded-full ${index === stops.length - 1 ? "bg-brand-violet" : "bg-accent"}`}
+          />
+        </span>
+        <div data-career-text class="grid gap-x-8 gap-y-1 sm:grid-cols-[8rem_1fr]">
+          <p class="pt-0.5 text-sm font-semibold text-accent tabular-nums">{stop.years}</p>
+          <div>
+            <h3 class="text-xl font-semibold tracking-tight text-ink">{stop.title}</h3>
+            <p class="mt-2 max-w-[52ch] leading-relaxed text-muted">{stop.text}</p>
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-career-line] {
+        animation: career-line linear both;
+      }
+      [data-career-dot] {
+        animation: career-dot linear both;
+      }
+      [data-career-text] {
+        animation: career-text linear both;
+      }
+    }
+    /* Kept apart from `animation`, as in global.css. The insets shrink the
+       view to one line at 65% of the window, where the jade line ends. */
+    @supports (animation-timeline: view()) {
+      [data-career-line],
+      [data-career-dot] {
+        animation-timeline: view(block 65% 35%);
+        animation-range: cover 0% cover 100%;
+      }
+      [data-career-text] {
+        animation-timeline: view(block 0px);
+        animation-range: entry 0% cover 30%;
+      }
+    }
+  }
+
+  @keyframes career-line {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes career-dot {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes career-text {
+    from {
+      opacity: 0.15;
+      transform: translateY(24px);
+    }
+  }
+</style>

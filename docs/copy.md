@@ -301,7 +301,29 @@ Enlace: Ver cómo funciona Neura
 Banda final: la misma de Sobre mí.
 
 ## About
-Body: unchanged (current about.astro and es/about.astro).
+Body: in `src/components/AboutPage.astro`; what is new on top of the original text is below.
+EN figures: 20 years building software; 400+ branches running a platform I led; 8 developers on the team I led; 4 countries using payments APIs I built.
+EN Background: I started in 2005 writing business applications and database code, then moved through enterprise .NET, Python and modern JavaScript stacks, plus AWS and containers.
+EN timeline (client names stay private):
+- 2005–2007. First business systems: HR, finance and export authorization applications, with Oracle and .NET.
+- 2007–2013. A national civil registry: I led eight developers on a government platform deployed to more than 400 branches.
+- 2013–2015. Agribusiness and public health: Centralized data from five collection centers, and dashboards for 27 national health areas.
+- 2015–2020. Foreign trade: Web systems for the export sector, in C# and Angular on Oracle.
+- 2021–2022. Consulting and APIs: Projects for banks and US companies with Django, React and NestJS, and mentoring for junior developers.
+- 2022–2023. A banking core: I led the migration of its Oracle database, planned for zero downtime.
+- 2024–2025. Payments across Latin America: APIs in C# on AWS Lambda that connect merchants to a payments platform.
+- 2022–today. End to End Solutions: Independent practice: three enterprise systems from zero to production, and Neura, my own product.
+ES cifras: 20 años construyendo software; +400 sedes con una plataforma que lideré; 8 desarrolladores en el equipo que lideré; 4 países con APIs de pagos que construí.
+ES Trayectoria: Empecé en 2005 escribiendo aplicaciones de negocio y código de bases de datos, y fui pasando por .NET empresarial, Python y stacks modernos de JavaScript, además de AWS y contenedores.
+ES línea de tiempo (client names stay private):
+- 2005–2007. Primeros sistemas de negocio: Aplicaciones de recursos humanos, finanzas y autorización de exportaciones, con Oracle y .NET.
+- 2007–2013. Un registro civil nacional: Lideré a ocho desarrolladores en una plataforma de gobierno implementada en más de 400 sedes.
+- 2013–2015. Agroindustria y salud pública: Datos centralizados de cinco centros de acopio y tableros para 27 áreas de salud del país.
+- 2015–2020. Comercio exterior: Sistemas web para el sector exportador, en C# y Angular sobre Oracle.
+- 2021–2022. Consultoría y APIs: Proyectos para bancos y empresas de Estados Unidos con Django, React y NestJS, y mentoría a desarrolladores junior.
+- 2022–2023. Un core bancario: Dirigí la migración de su base de datos Oracle, planeada sin tiempo de inactividad.
+- 2024–2025. Pagos en América Latina: APIs en C# sobre AWS Lambda que conectan comercios con una plataforma de pagos.
+- 2022–hoy. End to End Solutions: Práctica independiente: tres sistemas empresariales de cero a producción, y Neura, mi propio producto.
 EN title: About Paulo Ismalej, software engineer and architect
 EN description: Senior full-stack engineer and software architect in Guatemala City, with twenty years of systems taken to production.
 ES title: Sobre Paulo Ismalej, ingeniero y arquitecto de software
