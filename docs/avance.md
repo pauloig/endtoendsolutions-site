@@ -4,7 +4,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 ## Current state
 
-- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `d3eae34` (deployed 2026-12-26).
+- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `a1f897d` (deployed 2026-12-26).
 - Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`). Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
 - One `[PLACEHOLDER]` marker remains: legal review.
@@ -36,7 +36,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
 - On `/es/neura/` at 320×568 the open cookie banner still covers 19px of the CTA; fixing it means making that hero shorter.
-- Deploy the compact cookie banner.
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
@@ -46,6 +45,13 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Deploy: compact cookie banner and pinned images
+
+- `a1f897d` replaced `d3eae34`, with the same steps as the previous deploys. Rollback image on the server: `endtoendsolutions/site:rollback-d3eae34`.
+- Verified live: 12 routes, sitemap, robots and OG image with 200, unknown route and the old `/brand/` files with 404, security headers, policy and assets of `/es/` in place, container healthy on nginx 1.31.11. In headless Chrome the banner leaves the Home CTA clear at 320x568 and 375x667 in both languages. Not run: a real form submission, real Safari and Firefox.
+- Files: `docs/avance.md`.
+- Next: the other technical items.
 
 ## 2026-12-26 · Specification corrected, deploy ready
 
