@@ -16,7 +16,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`).
 - Redesign Phase 6 (Work) is done and pushed to `main`. All redesign phases are now built.
 - Redesign Phase 8, parts 1 to 6 (process section, hero, About, Work, the Neura case with screenshots and every Home section) are done and merged to `main` (`f78f0cf`). Its limits are met: mobile LCP under 1 s, CLS 0, INP under 100 ms.
-- Next: fix the production certificate path before 2027-01-04 (see Pending), then the manual checks after the deploy.
+- Next: the manual checks after the deploy (see Pending).
 
 ## Pending
 
@@ -31,7 +31,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
-- **Before 2027-01-04:** in `edge-proxy`, nginx reads `live/endtoendsolutions.dev/`, a manual copy from October that certbot never renews. The renewed certificate (valid to 2027-03-06) is in `live/endtoendsolutions.dev-0001/`. Replace the copy with a symlink, as `disagro` already has, and reload nginx.
+- `edge-proxy`: after the next renewal (due around 2027-02-04), check that `endtoendsolutions.dev` serves the new certificate, then delete `live/endtoendsolutions.dev.manual-2026-10`.
 - `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf`, and fix the README: `docker compose run --rm certbot certonly ...` cannot work with the service's `sh -c` entrypoint.
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
@@ -49,6 +49,13 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Production certificate path fixed
+
+- nginx in `edge-proxy` read a manual copy of the certificate that expired on 2027-01-04. `live/endtoendsolutions.dev` is now a symlink to `endtoendsolutions.dev-0001`, the one certbot renews; the copy was kept as `endtoendsolutions.dev.manual-2026-10`.
+- Verified: `nginx -t` passes, the domain and `www` serve the certificate valid to 2027-03-06, Neura and Disagro answer 200.
+- Files: `docs/avance.md` (the fix is on the server only).
+- Next: manual checks after the deploy.
 
 ## 2026-12-25 · Deploy: redesign phases 1 to 8 in production
 
