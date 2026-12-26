@@ -187,7 +187,13 @@
 
   /* And of the cookie banner while it is open. */
   html:has(#cookie-banner:not([hidden])) {
-    scroll-padding-bottom: 15rem;
+    scroll-padding-bottom: 6rem;
+  }
+
+  @media (min-width: 40rem) {
+    html:has(#cookie-banner:not([hidden])) {
+      scroll-padding-bottom: 15rem;
+    }
   }
 
   body {

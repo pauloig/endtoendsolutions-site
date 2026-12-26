@@ -195,7 +195,10 @@ GA firing before consent is the one bug that must not ship.
     `clamp(1.125rem,1.08rem+0.2vw,1.25rem)`.
   - Below 360px: h1 `1.625rem`, sub-line `1rem`. The full sizes
     put the CTA past the fold at 320×568.
-  - `pnpm regression` measures it; it does not account for the cookie banner.
+  - `pnpm regression` measures it. Its `banner` group also checks that the open
+    cookie banner stays clear of the Home CTA, at 360×640 too.
+  - Below 640px the banner is a one-line bar 73px tall. At 320×568 in Spanish only
+    6px are left between it and the CTA: a second line of text would cover it.
 - Every contact button on the site says `Start a conversation` / `Hablemos de tu
   proyecto`. The header one shows from 1024px up.
 
@@ -367,9 +370,10 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-26 | CSP written by our own build step instead of Astro's `security.csp` or nginx. | Astro's option leaves out `is:inline` scripts and places the policy after them; in nginx the hashes would be kept by hand. |
 | 2026-12-26 | A reload starts at the top instead of keeping the position. | Paulo's choice. |
 | 2026-12-26 | Brand assets live only in `public/`; the large logo stays there although no page uses it. | `public/brand/` held identical copies; the logo is the only large original until the final assets arrive. |
+| 2026-12-26 | Below 640px the cookie banner is a one-line bar with a shorter text; the full text stays from 640px up. | The full text covered the Home CTA on small phones. Paulo approved the wording; the legal review covers both versions. |
 
 ## To confirm
 
 - Whether production currently runs the latest commit (`14f43e7`) or an older build.
 - Whether GA and Web3Forms keys are set in the production build.
-- Legal review of the privacy policy and the cookie banner text.
+- Legal review of the privacy policy and the cookie banner text (full and phone versions).

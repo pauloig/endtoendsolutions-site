@@ -21,7 +21,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 ## Pending
 
 **Paulo (content and decisions)**
-- Legal review of the privacy policy and the cookie banner text.
+- Legal review of the privacy policy and the cookie banner text, including the short phone version: it no longer names Google Analytics or says that nothing is set until you accept.
 - Decide whether the privacy policy should also list the functional browser storage: `e2e_theme`, `e2e_lang_hint` and `e2e_line_drawn`. They hold preferences and are never sent.
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
@@ -35,7 +35,8 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf`, and fix the README: `docker compose run --rm certbot certonly ...` cannot work with the service's `sh -c` entrypoint.
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
-- On a first visit the cookie banner covers the hero CTA at 320×568 and 375×667 until the visitor answers it (not at 390×844); consider a more compact banner.
+- On `/es/neura/` at 320×568 the open cookie banner still covers 19px of the CTA; fixing it means making that hero shorter.
+- Deploy the compact cookie banner.
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
@@ -45,6 +46,15 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Compact cookie banner on phones
+
+- The banner was 196 to 216px tall on phones and Home leaves 79 to 146px under the CTA. Below 640px it is now a one-line bar, 73px tall, with a short text approved by Paulo. From 640px it is unchanged.
+- Gap between the Home CTA and the banner, EN / ES: 320×568 from -101 / -125px to 30 / 6px; 360×640 from -99 / -119px to 12 / 12px; 375×667 from -53 / -38px to 58 / 73px.
+- Not solved: `/es/neura/` at 320×568 (see Pending).
+- Verified: the new `banner` check failed 6 times before the change and passes after it; `astro check` 0 errors, 13 pages, every regression group passes (dummy keys), Docker image builds. Not run: real Safari and Firefox.
+- Files: `src/components/CookieBanner.astro`, `src/styles/global.css`, `scripts/regression.mjs`, `docs/`.
+- Next: push and deploy, then the other technical items.
 
 ## 2026-12-26 · Unstable `process` check fixed
 

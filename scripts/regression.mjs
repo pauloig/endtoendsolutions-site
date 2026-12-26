@@ -9,7 +9,7 @@
  *   pnpm build && node scripts/regression.mjs
  *
  * Set CHROME_BIN if Chrome/Chromium is not on PATH. Pass group names to run
- * only those (seo, colors, links, header, layout, forms, process, sections,
+ * only those (seo, colors, links, header, layout, banner, forms, process, sections,
  * language, neura, reload, csp), e.g. to run several at once: node scripts/regression.mjs layout
  *
  * Colours asserted:
@@ -288,6 +288,33 @@ async function checkLayout(ctx, base) {
       }))`);
       if (!/about|work/.test(path)) check(box.bottom <= height, `${path} ${width}x${height}: CTA bottom at ${box.bottom}px`);
       check(box.overflow <= 0, `${path} ${width}x${height}: overflow ${box.overflow}px`);
+    }
+  }
+}
+
+async function checkCookieBanner(ctx, base) {
+  console.log("Cookie banner clear of the hero CTA");
+  for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [1280, 900]]) {
+    await ctx.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 });
+    for (const path of ["/", "/es/"]) {
+      for (const paso of ["clear", "measure"]) {
+        const loaded = ctx.once("Page.loadEventFired");
+        await ctx.send("Page.navigate", { url: `${base}${path}` });
+        await loaded;
+        if (paso === "clear") await ctxEvaluate(ctx, "localStorage.removeItem('e2e_analytics_consent')");
+      }
+      const state = await ctxEvaluate(ctx, `document.fonts.ready.then(() => {
+        const banner = document.getElementById('cookie-banner');
+        const [reject, accept] = [...banner.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
+        return {
+          shown: !banner.hidden,
+          gap: Math.round(banner.firstElementChild.getBoundingClientRect().top - document.querySelector('main a[href="#contact"]').getBoundingClientRect().bottom),
+          sameSize: Math.abs(reject.width - accept.width) <= 2 && Math.abs(reject.height - accept.height) <= 2,
+          link: banner.querySelectorAll('a').length > 0 && [...banner.querySelectorAll('a')].filter((a) => a.checkVisibility()).length === 1,
+        };
+      })`);
+      check(state.shown && state.gap >= 0, `${path} ${width}x${height}: ${state.gap}px between the CTA and the banner`);
+      check(state.sameSize && state.link, `${path} ${width}x${height}: equal buttons and one privacy link`);
     }
   }
 }
@@ -869,6 +896,7 @@ async function main() {
 
     if (runs("header")) await checkHeader(ctx, base);
     if (runs("layout")) await checkLayout(ctx, base);
+    if (runs("banner")) await checkCookieBanner(ctx, base);
     if (runs("forms")) await checkContactForm(ctx, base);
     if (runs("process")) await checkProcess(ctx, base);
     if (runs("sections")) await checkSections(ctx, base);

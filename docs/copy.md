@@ -141,6 +141,15 @@ EN: About, Neura, Work, header button Start a conversation
 ES: Sobre mí, Neura, Trabajo, botón Hablemos de tu proyecto
 Phone menu button: Menu / Menú
 
+## Cookie banner
+Phones (below 640px): one line and the two buttons, so it stays clear of the hero CTA.
+EN: Allow analytics cookies? Privacy
+ES: ¿Aceptas cookies de analítica? Privacidad
+From 640px:
+EN: Cookies and analytics. We use Google Analytics to measure traffic on this site. No analytics cookies are set until you accept. Read the Privacy Policy.
+ES: Cookies y analítica. Usamos Google Analytics para medir el tráfico de este sitio. No se activan cookies de analítica hasta que aceptas. Lee la Política de privacidad.
+Buttons: Reject / Accept, Rechazar / Aceptar
+
 ## Language suggestion bar
 Shown in the language it offers, only after the cookie choice.
 On EN pages, for browsers in Spanish: Esta página también está en español. Link: Ver en español. Dismiss button: Cerrar / Close
