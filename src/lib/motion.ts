@@ -14,6 +14,7 @@ export const DURATION = {
   ui: 200,
   enter: 260,
   draw: 900,
+  reveal: 600,
 } as const;
 
 export const RISE = { sm: 6, md: 8 } as const;

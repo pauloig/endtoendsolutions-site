@@ -9,7 +9,8 @@
  * only one label is ever rendered or read.
  *
  * Layout: split at 1024px and up (about 1.35fr / 1fr, 64px gap, vertically
- * centred). Below 1024px the columns stack, with the stages after the CTA.
+ * centred). Below 1024px there is only the text; the stages come next, in
+ * ProcessSection.
  *
  * Below 360px the headline and sub-line drop to
  * 1.625rem and 1rem: the full sizes push the CTA past the fold at 320×568.
@@ -52,15 +53,45 @@ const content = {
 const c = content[locale];
 ---
 
-<section class="border-b border-line bg-paper">
+<section data-hero class="bg-paper">
   <Container class="pt-8 pb-10 sm:pt-14 sm:pb-16">
     <div class="grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
-      <div>
+      <div data-hero-text>
         <h1
+          data-hero-title
           class="max-w-[18ch] text-[1.625rem] leading-[1.1] font-semibold tracking-tight text-ink text-balance min-[360px]:text-[clamp(2rem,1.54rem+2.3vw,3.8rem)]"
         >
           {c.headline}
         </h1>
+        <script is:inline>
+          // The headline rises line by line. Words are wrapped before the first
+          // paint, and the plain text comes back when they have landed.
+          (function () {
+            var titulo = document.currentScript.previousElementSibling;
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            var texto = titulo.textContent.trim();
+            titulo.textContent = "";
+            var palabras = texto.split(/\s+/).map(function (palabra) {
+              var span = document.createElement("span");
+              span.className = "hero-word";
+              span.textContent = palabra;
+              titulo.append(span, " ");
+              return span;
+            });
+            var linea = -1;
+            var altura = null;
+            palabras.forEach(function (span) {
+              if (span.offsetTop !== altura) {
+                altura = span.offsetTop;
+                linea += 1;
+              }
+              span.style.animationDelay = linea * 90 + "ms";
+            });
+            palabras[palabras.length - 1].addEventListener("animationend", function () {
+              titulo.textContent = texto;
+            });
+          })();
+        </script>
 
         <p
           class="mt-3 max-w-[60ch] text-base leading-normal text-pretty text-muted min-[360px]:text-[clamp(1.125rem,1.08rem+0.2vw,1.25rem)] min-[360px]:leading-relaxed sm:mt-4"
@@ -94,3 +125,52 @@ const c = content[locale];
     </div>
   </Container>
 </section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.hero-word) {
+      display: inline-block;
+      animation: hero-rise var(--dur-reveal) var(--ease-out) backwards;
+    }
+  }
+
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-hero] {
+        view-timeline: --hero block 0px;
+      }
+      [data-hero-text] {
+        animation: hero-text-leave linear both;
+      }
+      [data-hero-text] + :global([data-hero-figure]) {
+        animation: hero-figure-leave linear both;
+      }
+    }
+    /* Kept apart from `animation`, as in global.css. */
+    @supports (animation-timeline: view()) {
+      [data-hero-text],
+      [data-hero-text] + :global([data-hero-figure]) {
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 70%;
+      }
+      /* Later than the figure: the button must not look disabled in use. */
+      [data-hero-text] {
+        animation-range: exit 55% exit 100%;
+      }
+    }
+  }
+
+  @keyframes hero-text-leave {
+    to {
+      opacity: 0.2;
+      transform: translateY(3rem);
+    }
+  }
+  /* The figure sinks towards the next section, clear of the text beside it. */
+  @keyframes hero-figure-leave {
+    to {
+      opacity: 0;
+      transform: translate(-10%, 55%) scale(0.92);
+    }
+  }
+</style>

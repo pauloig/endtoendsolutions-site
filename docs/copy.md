@@ -13,13 +13,13 @@ Sub: I'm Paulo Ismalej, a senior full-stack engineer and architect. I join your 
 Track record line: Twenty years of banking, government, payments and SAP integrations. Available for new projects.
 Primary button: Start a conversation
 Secondary link (to About): Hiring? See my experience
-Stages (tabs; stage 1 open by default) and panels:
+Stages (names in the hero; the section below has the names and these texts):
 1. Requirements: A written scope with acceptance criteria, so we agree on what done means before any code.
 2. Architecture: Each decision goes into a short record with a diagram, so anyone can see why it was built this way.
 3. Build: Small steps you can check, each with tests and a clear acceptance criterion.
 4. Deploy: Containers, TLS and a release you can repeat without surprises, on your infrastructure.
 5. Support: Monitoring, documentation and fixes after launch, for as long as you need them.
-Tabs accessible label: How a project moves from requirement to support. Each tab is named "Step N of 5: <stage>".
+H2 of the stages section: How a project moves from requirement to support
 
 ### Ways to work with me
 H2: Ways to work with me
@@ -80,13 +80,13 @@ Sub: Soy Paulo Ismalej, ingeniero full-stack y arquitecto de software. Me sumo a
 Línea de trayectoria: Veinte años en banca, gobierno, pagos e integraciones con SAP. Con disponibilidad para proyectos nuevos.
 Botón principal: Hablemos de tu proyecto
 Enlace secundario (a Sobre mí): ¿Buscas talento? Mira mi experiencia
-Etapas (pestañas; la 1 abierta) y paneles:
+Etapas (los nombres en el hero; la sección de abajo lleva los nombres y estos textos):
 1. Requerimientos: Un alcance por escrito con criterios de aceptación: antes de escribir código, ya acordamos cuándo algo está terminado.
 2. Arquitectura: Cada decisión queda en un registro corto con su diagrama, para que cualquiera entienda por qué se hizo así.
 3. Desarrollo: Avances pequeños que puedes revisar, cada uno con pruebas y un criterio claro.
 4. Despliegue: Contenedores, certificados y un proceso de publicación que se repite sin sorpresas, en tu infraestructura.
 5. Soporte: Monitoreo, documentación y correcciones después del lanzamiento, el tiempo que lo necesites.
-Nombre accesible de las pestañas: Cómo avanza un proyecto, del requerimiento al soporte. Cada pestaña: "Paso N de 5: <etapa>".
+H2 de la sección de etapas: Cómo avanza un proyecto, del requerimiento al soporte
 
 ### Formas de trabajar juntos
 H2: Cómo podemos trabajar

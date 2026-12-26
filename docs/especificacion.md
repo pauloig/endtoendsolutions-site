@@ -113,7 +113,8 @@ host with `docker network create edge-net`.
 | `src/components/NeuraCase.astro` | Body of `/work/neura/` and `/es/work/neura/`: problem, solution, decisions and result. |
 | `src/components/NeuraDemo.astro` | Chat-to-order demo, reusable. Messages sit at their final position; Web Animations play them when 40% is visible, pause off-screen, and stop at the final state under reduced motion. An inline script arms it before first paint. Assistive tech reads a hidden transcript. |
 | `src/components/Hero.astro` | Split hero (1.35fr/1fr). See "Home layout". |
-| `src/components/HeroStages.astro`, `src/components/StagesLine.astro` | Stage tabs with their list fallback, and the SVG line. The four segments share one length so labels follow the pen. |
+| `src/components/HeroStages.astro`, `src/components/StagesLine.astro` | Decorative line with the five names (from 1024px, hidden from assistive tech), and the SVG line itself, uncovered by two opposite transforms. |
+| `src/components/ProcessSection.astro` | The five stages as one ordered list. Pinned and scroll-linked from 1024×640; see "Home layout". |
 | `src/components/NeuraSection.astro` | Home section about Neura; reuses `NeuraDemo`. |
 | `src/components/ServicesList.astro` | "Ways to work with me": three entry points plus a `secondary` row, as `ListRow`s. |
 | `src/components/SelectedWork.astro`, `src/components/HowIWork.astro` | Home sections built on `ListRow`: four generalized projects with a link to `/work/`, and the four principles with a link to About. |
@@ -152,11 +153,16 @@ GA firing before consent is the one bug that must not ship.
 ### Home layout
 
 - Split hero. Left: h1 + sub-line + track-record line + primary CTA +
-  a recruiter link to About. Right: the five stages (`HeroStages.astro`).
-  Below 1024px it stacks with the stages after the CTA.
-- The stages are vertical tabs from 768px with JavaScript; on phones or without
-  it, a plain `<ol>`. The line draws once per session
-  (`sessionStorage["e2e_line_drawn"]`); any click or key finishes it.
+  a recruiter link to About. Right, from 1024px only: the line and the five
+  stage names, a picture hidden from assistive tech.
+- Hero motion: the headline rises by lines (words are wrapped before first paint
+  and unwrapped at the end), the line draws in CSS, and both leave with the scroll.
+- `ProcessSection` follows. With JavaScript, from 1024px wide and 640px tall and
+  without reduced motion, its panel is sticky inside a `--process-length` track
+  (350svh): a CSS view timeline moves the line, and an `IntersectionObserver` on
+  five markers sets the active stage. Without view timelines the line moves stage
+  by stage. On smaller screens each stage appears once; otherwise it is a plain list.
+- `view-timeline` needs its `0px` inset: the default reads `scroll-padding`.
 - Then "Ways to work with me", "Selected work", "Neura" (`NeuraDemo`) and "How I
   work" (hairline rows, two columns at 1024px+), then the gradient contact band holding the form.
 - **The primary CTA must stay fully above the fold at 320×568, 375×667 and
@@ -319,6 +325,9 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-25 | Wordmark blue darkened to `#1f6a9e` in light. | The logo's blue did not reach AA as small text. |
 | 2026-12-25 | Neura is the first case, at `/work/neura/`, instead of the event-confirmation platform. | Paulo's choice; it is a real product of his own, with nothing to anonymize. |
 | 2026-12-25 | Phone menu below 640px; header contact button from 1024px. | A third link did not fit: the logo shrank and "Sobre mí" split in two lines. |
+| 2026-12-25 | The stages move from hero tabs to a scroll-linked section below; no library. | The site felt static. GSAP measured 48 KB gzip against a 40 KB limit; native CSS plus a small script does it. |
+| 2026-12-25 | More motion across Home, against the earlier "no fade-in on every section" rule, but only the process and Neura sections are pinned. | Paulo asked for it; pinning everything would make the page too long. |
+| 2026-12-25 | No photo of Paulo on the site. | Paulo's choice. |
 | 2026-12-25 | LinkedIn text lives in `docs/linkedin.md`; positions before 2022 stay unchanged on the profile. | Keeps the site and LinkedIn telling the same story, and gives later copy changes one place to update. |
 
 ## To confirm

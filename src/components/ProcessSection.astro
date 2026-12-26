@@ -1,0 +1,432 @@
+---
+/*
+ * How a project moves through its five stages.
+ *
+ * The content is one ordered list, readable without JavaScript. On large
+ * screens the panel stays in place while the page scrolls: the line follows
+ * the scroll and each stage shows its text in turn. On smaller screens the
+ * stages appear once as they come into view. With reduced motion it is the
+ * plain list.
+ */
+
+import Container from "./Container.astro";
+import Heading from "./Heading.astro";
+import StagesLine from "./StagesLine.astro";
+
+interface Props {
+  locale?: "en" | "es";
+}
+
+const { locale = "en" } = Astro.props;
+
+const content = {
+  en: {
+    heading: "How a project moves from requirement to support",
+    stages: [
+      {
+        name: "Requirements",
+        text: "A written scope with acceptance criteria, so we agree on what done means before any code.",
+      },
+      {
+        name: "Architecture",
+        text: "Each decision goes into a short record with a diagram, so anyone can see why it was built this way.",
+      },
+      {
+        name: "Build",
+        text: "Small steps you can check, each with tests and a clear acceptance criterion.",
+      },
+      {
+        name: "Deploy",
+        text: "Containers, TLS and a release you can repeat without surprises, on your infrastructure.",
+      },
+      {
+        name: "Support",
+        text: "Monitoring, documentation and fixes after launch, for as long as you need them.",
+      },
+    ],
+  },
+  es: {
+    heading: "Cómo avanza un proyecto, del requerimiento al soporte",
+    stages: [
+      {
+        name: "Requerimientos",
+        text: "Un alcance por escrito con criterios de aceptación: antes de escribir código, ya acordamos cuándo algo está terminado.",
+      },
+      {
+        name: "Arquitectura",
+        text: "Cada decisión queda en un registro corto con su diagrama, para que cualquiera entienda por qué se hizo así.",
+      },
+      {
+        name: "Desarrollo",
+        text: "Avances pequeños que puedes revisar, cada uno con pruebas y un criterio claro.",
+      },
+      {
+        name: "Despliegue",
+        text: "Contenedores, certificados y un proceso de publicación que se repite sin sorpresas, en tu infraestructura.",
+      },
+      {
+        name: "Soporte",
+        text: "Monitoreo, documentación y correcciones después del lanzamiento, el tiempo que lo necesites.",
+      },
+    ],
+  },
+};
+
+const c = content[locale];
+---
+
+<section id="process" data-process class="border-b border-line">
+  <div data-process-pin>
+    <Container class="py-14 sm:py-16">
+      <Heading>{c.heading}</Heading>
+      <div data-process-body class="mt-8 flex gap-4 sm:gap-6">
+        <StagesLine class="w-14 shrink-0" />
+        <ol class="grid max-w-[60ch] auto-rows-fr">
+          {
+            c.stages.map((stage, index) => (
+              <li
+                data-process-stage
+                data-active={index === 0 ? "" : undefined}
+                class="flex flex-col justify-center py-3"
+              >
+                <h3 class="text-base font-semibold text-ink">{stage.name}</h3>
+                <div data-process-text class="mt-1 leading-relaxed text-muted">
+                  <p>{stage.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </Container>
+  </div>
+  {c.stages.map(() => <span data-process-marker aria-hidden="true" />)}
+</section>
+
+<script is:inline>
+  // Before the first paint, so the page does not grow after it is visible.
+  document.currentScript.previousElementSibling.setAttribute("data-enhanced", "");
+</script>
+
+<script>
+  import { DURATION, EASE, RISE } from "../lib/motion";
+
+  const LINE_GAP = 50;
+  const PINNED =
+    "screen and (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference)";
+
+  function splitLines(box: HTMLElement) {
+    box.querySelector("[data-process-lines]")?.remove();
+    const original = box.querySelector("p");
+    if (!original) return;
+
+    const copia = document.createElement("div");
+    copia.dataset.processLines = "";
+    copia.setAttribute("aria-hidden", "true");
+    const palabras = (original.textContent ?? "")
+      .trim()
+      .split(/\s+/)
+      .map((palabra) => {
+        const span = document.createElement("span");
+        span.textContent = palabra;
+        copia.append(span, " ");
+        return span;
+      });
+    box.append(copia);
+
+    const lineas = new Map<number, string[]>();
+    for (const span of palabras) {
+      const linea = lineas.get(span.offsetTop) ?? [];
+      linea.push(span.textContent ?? "");
+      lineas.set(span.offsetTop, linea);
+    }
+    copia.replaceChildren(
+      ...[...lineas.values()].map((linea) => {
+        const div = document.createElement("div");
+        div.textContent = linea.join(" ");
+        return div;
+      }),
+    );
+  }
+
+  function setupProcess(root: HTMLElement) {
+    const stages = [...root.querySelectorAll<HTMLElement>("[data-process-stage]")];
+    const texts = stages.map(
+      (stage) => stage.querySelector<HTMLElement>("[data-process-text]")!,
+    );
+    const steps = [...root.querySelectorAll<HTMLElement>("[data-line-step]")];
+    const markers = [...root.querySelectorAll<HTMLElement>("[data-process-marker]")];
+    const pinned = window.matchMedia(PINNED);
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let current = 0;
+    let animations: Animation[] = [];
+
+    const stop = () => {
+      animations.forEach((animation) => animation.cancel());
+      animations = [];
+    };
+
+    const select = (next: number) => {
+      if (next === current) return;
+      const previous = texts[current];
+      const opacity = getComputedStyle(previous).opacity;
+      stop();
+      current = next;
+      root.style.setProperty("--process-step", String(next));
+      stages.forEach((stage, i) => stage.toggleAttribute("data-active", i === next));
+      steps.forEach((step, i) => step.toggleAttribute("data-pending", i > next));
+      if (!pinned.matches) return;
+
+      animations.push(
+        previous.animate([{ opacity }, { opacity: 0 }], {
+          duration: DURATION.press,
+          easing: EASE.out,
+        }),
+      );
+      texts[next].querySelectorAll("[data-process-lines] > div").forEach((linea, i) => {
+        animations.push(
+          linea.animate(
+            [
+              { opacity: 0, transform: `translateY(${RISE.md}px)` },
+              { opacity: 1, transform: "none" },
+            ],
+            {
+              delay: DURATION.press / 2 + i * LINE_GAP,
+              duration: DURATION.enter,
+              easing: EASE.out,
+              fill: "backwards",
+            },
+          ),
+        );
+      });
+    };
+
+    // The active stage is the marker that crosses the top of the window.
+    const crossing = new Set<Element>();
+    const markerObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) crossing.add(entry.target);
+          else crossing.delete(entry.target);
+        }
+        const last = markers.findLastIndex((marker) => crossing.has(marker));
+        if (last >= 0) select(last);
+        else select(root.getBoundingClientRect().top > 0 ? 0 : markers.length - 1);
+      },
+      { rootMargin: "0px 0px -100% 0px" },
+    );
+
+    const splitAll = () => {
+      stop();
+      texts.forEach(splitLines);
+    };
+    let width = 0;
+    const resizeObserver = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === width) return;
+      width = entry.contentRect.width;
+      splitAll();
+    });
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
+          entry.target.removeAttribute("data-waiting");
+          revealObserver.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.3 },
+    );
+
+    const apply = () => {
+      stop();
+      crossing.clear();
+      width = 0;
+      markerObserver.disconnect();
+      resizeObserver.disconnect();
+      revealObserver.disconnect();
+      stages.forEach((stage) => stage.removeAttribute("data-waiting"));
+      if (pinned.matches) {
+        steps.forEach((step, i) => step.toggleAttribute("data-pending", i > current));
+        markers.forEach((marker) => markerObserver.observe(marker));
+        document.fonts.ready.then(() => {
+          if (pinned.matches) resizeObserver.observe(texts[0]);
+        });
+        return;
+      }
+      root.querySelectorAll("[data-process-lines]").forEach((copia) => copia.remove());
+      if (calm.matches) return;
+      stages.forEach((stage) => {
+        if (stage.getBoundingClientRect().top < window.innerHeight) return;
+        stage.setAttribute("data-waiting", "");
+        revealObserver.observe(stage);
+      });
+    };
+
+    apply();
+    pinned.addEventListener("change", apply);
+    calm.addEventListener("change", apply);
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-process]").forEach(setupProcess);
+</script>
+
+<style>
+  [data-process] {
+    --process-length: 350svh;
+    --process-step: 0;
+    position: relative;
+  }
+  [data-process-marker] {
+    display: none;
+  }
+
+  [data-process-stage] {
+    transition:
+      opacity var(--dur-enter) var(--ease-out),
+      transform var(--dur-enter) var(--ease-out);
+  }
+  [data-process-stage][data-waiting] {
+    opacity: 0;
+    transform: translateY(var(--rise-md));
+  }
+
+  @media screen and (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+    [data-process][data-enhanced] {
+      height: var(--process-length);
+      view-timeline: --process block 0px;
+
+      [data-process-pin] {
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+        height: 100svh;
+        padding-top: 3.5rem;
+      }
+      [data-process-body] {
+        height: min(58svh, 32rem);
+      }
+      [data-process-body] > :global(:first-child) {
+        width: 8rem;
+      }
+      ol {
+        position: relative;
+        flex: 1;
+        max-width: none;
+      }
+      [data-process-stage] {
+        width: 38%;
+        transition: none;
+      }
+      h3 {
+        position: relative;
+        padding: 0.75rem 1rem;
+        font-size: 1.25rem;
+        color: var(--color-muted);
+      }
+      h3::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: 0.5rem;
+        background: var(--color-accent-soft);
+        opacity: 0;
+        transition: opacity var(--dur-ui) var(--ease-out);
+      }
+      [data-active] h3 {
+        color: var(--color-ink);
+      }
+      [data-active] h3::before {
+        opacity: 1;
+      }
+
+      [data-process-text] {
+        position: absolute;
+        inset-block: 0;
+        right: 0;
+        width: 54%;
+        display: grid;
+        align-content: center;
+        margin: 0;
+        font-size: 1.75rem;
+        line-height: 1.4;
+        color: var(--color-ink);
+        opacity: 0;
+      }
+      [data-active] [data-process-text] {
+        opacity: 1;
+      }
+      [data-process-text] > * {
+        grid-area: 1 / 1;
+      }
+      [data-process-text]:has([data-process-lines]) p {
+        opacity: 0;
+      }
+      :global([data-process-lines]) {
+        grid-area: 1 / 1;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      /* Stage n starts at 5% + 20% * n of the pinned distance, which is when
+         the line reaches it. The first one starts with the section. */
+      [data-process-marker] {
+        --start: 0;
+        position: absolute;
+        display: block;
+        width: 1px;
+        top: calc(var(--start) * (var(--process-length) - 100svh));
+        bottom: 0;
+        visibility: hidden;
+      }
+      [data-process-marker]:nth-of-type(2) {
+        --start: 0.25;
+      }
+      [data-process-marker]:nth-of-type(3) {
+        --start: 0.45;
+      }
+      [data-process-marker]:nth-of-type(4) {
+        --start: 0.65;
+      }
+      [data-process-marker]:nth-of-type(5) {
+        --start: 0.85;
+      }
+
+      :global([data-line-step][data-pending]) {
+        border-color: var(--color-field);
+        color: var(--color-muted);
+      }
+      :global([data-line-mask]) {
+        transform: translateY(calc(-100% + var(--process-step) * 25%));
+        transition: transform var(--dur-enter) var(--ease-out);
+      }
+      :global([data-line-mask] > *) {
+        transform: translateY(calc(100% - var(--process-step) * 25%));
+        transition: transform var(--dur-enter) var(--ease-out);
+      }
+    }
+
+    @supports (animation-timeline: view()) {
+      [data-process][data-enhanced] :global([data-line-mask]) {
+        animation: line-mask linear both;
+        transition: none;
+      }
+      [data-process][data-enhanced] :global([data-line-mask] > *) {
+        animation: line-counter linear both;
+        transition: none;
+      }
+    }
+    /* Kept apart from `animation`, as in global.css: the minifier folds the
+       timeline into the shorthand, which browsers reject. */
+    @supports (animation-timeline: view()) {
+      [data-process][data-enhanced] :global([data-line-mask]),
+      [data-process][data-enhanced] :global([data-line-mask] > *) {
+        animation-timeline: --process;
+        animation-range: contain 5% contain 85%;
+      }
+    }
+  }
+</style>

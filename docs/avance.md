@@ -15,9 +15,9 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 5 (Home redesign) is done and pushed to `main`, not deployed yet.
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`), not deployed yet.
 - Redesign Phase 6 (Work) is done and pushed to `main`, not deployed yet. All redesign phases are now built.
-- Redesign Phase 8 (scroll-linked process section) is planned in `docs/redesign-plan.md`, not built.
+- Redesign Phase 8, first part (process section and hero) is built on branch `redesign/phase-8`, not merged or pushed. Phase 8 grew: see Pending.
 - Production still served the October build on 2026-12-25.
-- Next: deploy, then build Phase 8 with Paulo's OK.
+- Next: full-width layout for About, Work and the Neura case.
 
 ## Pending
 
@@ -33,7 +33,8 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - After deploying Phase 1: run Google's Rich Results Test and the schema.org validator, and send one test message per language.
 
 **Claude (technical, when approved)**
-- Build Phase 8 (scroll-linked process section).
+- Phase 8, rest, in this order: (1) About, Work and the Neura case use the full width; (2) motion for the other Home sections, with Neura pinned and its chat following the scroll; (3) images: Neura screenshots with test data and SVG architecture diagrams, no photo of Paulo.
+- Phase 8: Lighthouse on mobile and INP in a throttled trace; test the line in a browser without view timelines.
 - Exclude `docs/` from Tailwind's class detection (`@source not` in `global.css`).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
 - Update `README.md`: it still describes `nginx.prod.conf`, `nginx.local.conf`, `entrypoint.sh`, certbot, `favicon.svg` and `hello@example.com`, all removed or changed.
@@ -49,6 +50,15 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-25 · Redesign Phase 8, part 1: process section and hero
+
+- `ProcessSection` below the hero: pinned and scroll-linked on desktop, one-time reveal on phones, plain list without JavaScript or with reduced motion. The hero lost its tabs and keeps the line and the names, from 1024px.
+- Found and fixed while building: the line mask moved up over the hero button and took its clicks. `process` replaces the `stages` regression group and checks it.
+- Buttons without colour in Paulo's browser: reproduced by injecting `normalize.css` rules after load (transparent links, `h1` at 2em). The repo does not contain them; a browser extension is the likely source.
+- Verified: `pnpm check` 0 errors, every regression group passes, CLS 0.
+- Files: `src/components/` (ProcessSection, HeroStages, StagesLine, Hero), `src/pages/index.astro`, `src/pages/es/index.astro`, `src/styles/global.css`, `src/lib/motion.ts`, `scripts/regression.mjs`, `docs/`.
+- Next: full-width layout for About, Work and the Neura case.
 
 ## 2026-12-25 · Redesign Phase 8: plan for scroll-linked motion
 

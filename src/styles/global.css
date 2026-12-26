@@ -126,6 +126,7 @@
   --dur-ui: 200ms;
   --dur-enter: 260ms;
   --dur-draw: 900ms;
+  --dur-reveal: 600ms;
   --rise-sm: 6px;
   --rise-md: 8px;
   --default-transition-duration: 200ms;
@@ -273,6 +274,26 @@
     :root:not([data-theme]) #theme-toggle .icon-moon {
       display: none;
     }
+  }
+}
+
+/* Uncovers the end-to-end line: the mask and its content move in opposite
+   directions, so the line itself stays still. */
+@keyframes line-mask {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes line-counter {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 

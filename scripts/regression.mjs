@@ -9,7 +9,7 @@
  *   pnpm build && node scripts/regression.mjs
  *
  * Set CHROME_BIN if Chrome/Chromium is not on PATH. Pass group names to run
- * only those (seo, colors, links, header, layout, forms, stages, language,
+ * only those (seo, colors, links, header, layout, forms, process, language,
  * neura), e.g. to run several at once: node scripts/regression.mjs layout
  *
  * Colours asserted:
@@ -361,33 +361,80 @@ async function checkContactForm(ctx, base) {
   }
 }
 
-async function checkStages(ctx, base) {
-  console.log("Hero stages");
-  await ctx.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-  for (const path of ["/", "/es/"]) {
+async function checkProcess(ctx, base) {
+  console.log("Process section and hero motion");
+  const open = async (path, { width, height, motion = "no-preference", scripts = true }) => {
+    await ctx.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 });
+    await ctx.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion }] });
+    await ctx.send("Emulation.setScriptExecutionDisabled", { value: !scripts });
     const loaded = ctx.once("Page.loadEventFired");
     await ctx.send("Page.navigate", { url: `${base}${path}` });
     await loaded;
-    const result = await ctxEvaluate(ctx, `(async () => {
-      const tabs = [...document.querySelectorAll('[role=tab]')];
-      const panel = document.querySelector('[role=tabpanel]');
-      const selected = () => tabs.map((t) => t.getAttribute('aria-selected') === 'true' ? 1 : 0).join('');
-      const visible = () => [...panel.children].map((p) => getComputedStyle(p).visibility === 'visible' ? 1 : 0).join('');
-      const press = (key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-      const start = selected();
-      tabs[2].click();
-      const click = selected();
-      tabs[2].focus();
-      press('ArrowDown');
-      const down = selected() + '/' + visible();
-      press('End'); press('ArrowDown');
-      const wrap = selected() + '/' + visible();
-      return { start, click, down, wrap, focus: document.activeElement === tabs[0], label: panel.getAttribute('aria-labelledby') === tabs[0].id, name: tabs[0].getAttribute('aria-label') };
+    await ctxEvaluate(ctx, "document.fonts.ready.then(() => true)");
+  };
+  const read = `(() => {
+    const root = document.querySelector('[data-process]');
+    const stages = [...root.querySelectorAll('[data-process-stage]')];
+    return {
+      active: stages.findIndex((s) => s.hasAttribute('data-active')) + 1,
+      shown: stages.map((s) => Number(getComputedStyle(s).opacity) * Number(getComputedStyle(s.querySelector('[data-process-text]')).opacity) === 1 ? 1 : 0).join(''),
+      pinned: getComputedStyle(root.querySelector('[data-process-pin]')).position === 'sticky',
+      focusable: root.querySelectorAll('a, button, input, [tabindex]').length,
+    };
+  })()`;
+  const scrollTo = async (progress, wait = 500) => {
+    await ctxEvaluate(ctx, `(async () => {
+      const root = document.querySelector('[data-process]');
+      const top = root.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + (root.offsetHeight - innerHeight) * ${progress}, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, ${wait}));
     })()`);
-    check(result.start === "10000" && result.click === "00100", `${path} click selects: ${result.start} -> ${result.click}`);
-    check(result.down === "00010/00010" && result.wrap === "10000/10000", `${path} keys select at once: ${result.down}, ${result.wrap}`);
-    check(result.focus && result.label, `${path} focus and panel label follow the tab "${result.name}"`);
+  };
+
+  for (const path of ["/", "/es/"]) {
+    await open(path, { width: 1280, height: 900 });
+    const button = await ctxEvaluate(ctx, `(() => {
+      const button = document.querySelector('main a[href="#contact"]');
+      const box = button.getBoundingClientRect();
+      return document.elementFromPoint(box.x + 20, box.y + 12) === button;
+    })()`);
+    check(button, `${path} hero button receives the click`);
+    await new Promise((r) => setTimeout(r, 1200));
+    const title = await ctxEvaluate(ctx, "document.querySelector('h1').childElementCount");
+    check(title === 0, `${path} headline goes back to plain text`);
+
+    const seen = [];
+    for (const progress of [0, 0.3, 0.5, 0.7, 0.95]) {
+      await scrollTo(progress);
+      const state = await ctxEvaluate(ctx, read);
+      seen.push(`${state.active}:${state.shown}`);
+    }
+    check(seen.join(" ") === "1:10000 2:01000 3:00100 4:00010 5:00001", `${path} stages follow the scroll: ${seen.join(" ")}`);
+    for (const progress of [0.7, 0.1, 0.9, 0.3]) await scrollTo(progress, 40);
+    await scrollTo(0.3);
+    const fast = await ctxEvaluate(ctx, read);
+    check(fast.active === 2 && fast.shown === "01000", `${path} fast scroll settles: ${fast.active}:${fast.shown}`);
+    check(fast.pinned && fast.focusable === 0, `${path} pinned panel holds nothing focusable`);
+
+    await ctx.send("Emulation.setDeviceMetricsOverride", { width: 800, height: 900, deviceScaleFactor: 1, mobile: false });
+    await new Promise((r) => setTimeout(r, 300));
+    const narrow = await ctxEvaluate(ctx, read);
+    check(!narrow.pinned && narrow.shown === "11111", `${path} resized to 800px: plain list`);
+
+    await open(path, { width: 1280, height: 900, motion: "reduce" });
+    const calm = await ctxEvaluate(ctx, read);
+    check(!calm.pinned && calm.shown === "11111", `${path} reduced motion: plain list`);
+
+    await open(path, { width: 1280, height: 900, scripts: false });
+    const bare = await ctxEvaluate(ctx, read);
+    check(!bare.pinned && bare.shown === "11111", `${path} without JavaScript: plain list`);
+
+    await open(path, { width: 390, height: 844 });
+    await scrollTo(1, 600);
+    const phone = await ctxEvaluate(ctx, read);
+    check(!phone.pinned && phone.shown === "11111", `${path} 390px: every stage has appeared`);
   }
+  await ctx.send("Emulation.setEmulatedMedia", { features: [] });
 }
 
 async function checkLanguageHint(ctx, base) {
@@ -587,7 +634,7 @@ async function main() {
     if (runs("header")) await checkHeader(ctx, base);
     if (runs("layout")) await checkLayout(ctx, base);
     if (runs("forms")) await checkContactForm(ctx, base);
-    if (runs("stages")) await checkStages(ctx, base);
+    if (runs("process")) await checkProcess(ctx, base);
     if (runs("language")) await checkLanguageHint(ctx, base);
     if (runs("neura")) await checkNeura(ctx, base);
 
