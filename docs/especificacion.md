@@ -23,7 +23,7 @@ through the shared edge-proxy.
 
 ```
 pnpm build (astro build)  ──>  dist/             static, no runtime
-   index.html, es/…, about/…, privacy-policy/…, 404.html
+   index.html, about/…, neura/…, work/…, privacy-policy/…, es/…, 404.html
    _astro/*.css + *.js                           hashed, long cache
         │
         ▼
@@ -36,9 +36,10 @@ pnpm build (astro build)  ──>  dist/             static, no runtime
 ```
 
 - **No database, no API, no server-side code.** Nothing to migrate.
-- 7 built pages: Home, About, Privacy Policy in EN and ES, plus a shared 404.
+- 13 built pages: Home, About, Neura, Work, the Neura case and Privacy Policy in EN
+  and ES, plus a shared 404.
 - `astro.config.mjs`: `site: "https://endtoendsolutions.dev"`, `output: "static"`,
-  `trailingSlash: "ignore"`, i18n `defaultLocale: "en"`, `locales: ["en","es"]`,
+  `trailingSlash: "always"`, i18n `defaultLocale: "en"`, `locales: ["en","es"]`,
   `prefixDefaultLocale: false`, React integration, Tailwind via Vite plugin.
 - Base images are pinned to exact tags in the `Dockerfile`, and pnpm to 12.4.2.
   Security patches no longer arrive on a rebuild: raise the tags by hand, then

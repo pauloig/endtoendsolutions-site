@@ -47,6 +47,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 The most recent goes on top.
 
+## 2026-12-26 · Specification corrected, deploy ready
+
+- `docs/especificacion.md` said 7 pages and `trailingSlash: "ignore"`; the code builds 13 and uses `"always"`.
+- Deploy ready, not run. The server is clean at `d3eae34`, healthy, with 29 GB free; the previous image will be tagged `rollback-d3eae34`.
+- Verified: `astro check` 0 errors, 13 pages, every regression group passes (dummy keys).
+- Files: `docs/`.
+- Next: deploy the compact cookie banner and the pinned images.
+
 ## 2026-12-26 · Docker base images pinned
 
 - `node:24-alpine` is now `node:24.24.0-alpine3.25` and `nginx:alpine` is `nginx:1.31.11-alpine3.24`. Both were the newest tags of their line and have the same digests as the old ones today, so nothing changes in the image yet.
