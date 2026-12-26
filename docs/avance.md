@@ -35,7 +35,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf`, and fix the README: `docker compose run --rm certbot certonly ...` cannot work with the service's `sh -c` entrypoint.
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
-- On `/es/neura/` at 320×568 the open cookie banner still covers 19px of the CTA; fixing it means making that hero shorter.
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
 - Missing `/_astro/` assets return the HTML 404 page (content-type mismatch); consider a plain 404 for that location.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
@@ -45,6 +44,15 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Neura CTA clear of the cookie banner
+
+- The Spanish title took 4 lines at 30px on `/es/neura/` at 320×568. Below 360px the Neura title is now `1.625rem`, like the Home one, and takes 3. Nothing changes from 360px up.
+- Gap between the CTA and the banner at 320×568: `/es/neura/` from -19 to 34px, `/neura/` from 45 to 60px. Smaller margins alone left it at -7px.
+- The `banner` regression group now covers both Neura pages; it failed on `/es/neura/` before the change.
+- Verified: `astro check` 0 errors, 13 pages, every regression group passes (dummy keys), Docker image builds. Not run: real Safari and Firefox.
+- Files: `src/components/NeuraPage.astro`, `scripts/regression.mjs`, `docs/`.
+- Next: push and deploy, then the other technical items.
 
 ## 2026-12-26 · Deploy: compact cookie banner and pinned images
 

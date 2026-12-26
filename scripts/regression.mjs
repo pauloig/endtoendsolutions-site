@@ -296,7 +296,7 @@ async function checkCookieBanner(ctx, base) {
   console.log("Cookie banner clear of the hero CTA");
   for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [1280, 900]]) {
     await ctx.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 768 });
-    for (const path of ["/", "/es/"]) {
+    for (const path of ["/", "/es/", "/neura/", "/es/neura/"]) {
       for (const paso of ["clear", "measure"]) {
         const loaded = ctx.once("Page.loadEventFired");
         await ctx.send("Page.navigate", { url: `${base}${path}` });
@@ -308,7 +308,7 @@ async function checkCookieBanner(ctx, base) {
         const [reject, accept] = [...banner.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
         return {
           shown: !banner.hidden,
-          gap: Math.round(banner.firstElementChild.getBoundingClientRect().top - document.querySelector('main a[href="#contact"]').getBoundingClientRect().bottom),
+          gap: Math.round(banner.firstElementChild.getBoundingClientRect().top - document.querySelector('main a[href="#contact"], main a[href="#early-access"]').getBoundingClientRect().bottom),
           sameSize: Math.abs(reject.width - accept.width) <= 2 && Math.abs(reject.height - accept.height) <= 2,
           link: banner.querySelectorAll('a').length > 0 && [...banner.querySelectorAll('a')].filter((a) => a.checkVisibility()).length === 1,
         };

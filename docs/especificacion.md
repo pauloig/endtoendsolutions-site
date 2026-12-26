@@ -198,8 +198,10 @@ GA firing before consent is the one bug that must not ship.
   - Below 360px: h1 `1.625rem`, sub-line `1rem`. The full sizes
     put the CTA past the fold at 320×568.
   - `pnpm regression` measures it. Its `banner` group also checks that the open
-    cookie banner stays clear of the Home CTA, at 360×640 too.
-  - Below 640px the banner is a one-line bar 73px tall. At 320×568 in Spanish only
+    cookie banner stays clear of the Home and Neura CTAs, at 360×640 too.
+  - The Neura h1 is also `1.625rem` below 360px: at the full size the Spanish
+    title takes 4 lines and the open banner covers the CTA.
+  - Below 640px the banner is a one-line bar 73px tall. At 320×568 the Spanish Home has only
     6px are left between it and the CTA: a second line of text would cover it.
 - Every contact button on the site says `Start a conversation` / `Hablemos de tu
   proyecto`. The header one shows from 1024px up.
