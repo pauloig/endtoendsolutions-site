@@ -4,7 +4,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 ## Current state
 
-- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `5d2d4e2` (deployed 2026-12-25).
+- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `aca76af` (deployed 2026-12-26).
 - Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`). Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
 - One `[PLACEHOLDER]` marker remains: legal review.
@@ -16,8 +16,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`).
 - Redesign Phase 6 (Work) is done and pushed to `main`. All redesign phases are now built.
 - Redesign Phase 8, parts 1 to 6 (process section, hero, About, Work, the Neura case with screenshots and every Home section) are done and merged to `main` (`f78f0cf`). Its limits are met: mobile LCP under 1 s, CLS 0, INP under 100 ms.
-- Lower height limit for the pinned sections and reload at the top: done locally, not deployed yet.
-- Next: deploy that change, then the manual checks after the deploy (see Pending).
+- Next: the manual checks after the deploy (see Pending).
 
 ## Pending
 
@@ -50,6 +49,13 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Deploy: pinned sections on laptops and reload at the top
+
+- `aca76af` replaced `5d2d4e2`, with the same steps as the previous deploy. Rollback image on the server: `endtoendsolutions/site:rollback-5d2d4e2`.
+- Verified live: 12 routes with 200, unknown route with 404, container healthy, process section pinned at 1088x600 (EN) and 1366x560 (ES), a reload starts at the top.
+- Files: `docs/avance.md`.
+- Next: manual checks after the deploy.
 
 ## 2026-12-26 · Pinned sections on laptops and reload at the top
 
