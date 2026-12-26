@@ -35,7 +35,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - `edge-proxy`: remove the broken renewal file `disagro.endtoendsolutions.dev.conf`, and fix the README: `docker compose run --rm certbot certonly ...` cannot work with the service's `sh -c` entrypoint.
 - Home scores 97 in Lighthouse accessibility: text in Selected work and How I work starts at 0.2 opacity while it lights up. Decide whether to raise it (Paulo).
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
-- Remove the unused brand files (Paulo to confirm): the 8 PNGs in `public/brand/` are byte-identical copies of the ones in `public/` and nothing references them. `public/logo_transparent.png` is not referenced either.
 - The `process` regression check "diagram fills with the scroll" fails now and then (starts at `11111` instead of `00000`), also on the build before this change. Find out whether the test reads too early or the diagram shows lit for a moment.
 - On a first visit the cookie banner covers the hero CTA at 320×568 and 375×667 until the visitor answers it (not at 390×844); consider a more compact banner.
 - `sitemap@10` declares Node `>=22.22.1`, above the repo's `>=22.12`; raise `engines` or leave it (Docker uses Node 24).
@@ -47,6 +46,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Duplicated brand assets removed
+
+- Deleted `public/brand/`: 8 PNGs, byte-identical to the ones in `public/`, referenced by nothing. `/brand/...` URLs will return 404 after the next deploy.
+- `public/logo_transparent.png` stays although no page uses it: it is the large logo, kept until the final brand assets arrive.
+- Verified: `astro check` 0 errors, 13 pages, every regression group passes (dummy keys), Docker image builds. `dist/` differs from the previous build only in that folder.
+- Files: `public/brand/`, `docs/`.
+- Next: the unstable `process` check, then the other technical items.
 
 ## 2026-12-26 · `docs/` out of Tailwind's class detection
 

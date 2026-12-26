@@ -33,7 +33,7 @@ The three OpenCode prompts from the handoff are done and live: all three commits
 | Non-forced language suggestion banner | Not started | — |
 | Work page and first generalized case study | Not started | No `src/pages/work*`; Work link hidden |
 | Meta Pixel, Facebook ads | Not started | — |
-| Logo SVG master, brand guide | Not started | Only PNGs in `public/brand/` |
+| Logo SVG master, brand guide | Not started | Only PNGs in `public/` |
 | Legal review of the privacy policy | Not started | Placeholder comment in `PrivacyPolicyContent.astro` |
 | Claude Code onboarding (CLAUDE.md + `docs/`, commit `ac7f646`) | Local only | `main` on GitHub ends at `14f43e7`, has no `docs/` folder; push it before Phase 1 |
 

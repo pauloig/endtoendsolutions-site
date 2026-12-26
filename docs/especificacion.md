@@ -366,10 +366,10 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-26 | The pinned sections start at 544px of height instead of 640px. | A laptop window at 100% zoom is about 600px tall and showed the plain list; both panels fit from 544px. |
 | 2026-12-26 | CSP written by our own build step instead of Astro's `security.csp` or nginx. | Astro's option leaves out `is:inline` scripts and places the policy after them; in nginx the hashes would be kept by hand. |
 | 2026-12-26 | A reload starts at the top instead of keeping the position. | Paulo's choice. |
+| 2026-12-26 | Brand assets live only in `public/`; the large logo stays there although no page uses it. | `public/brand/` held identical copies; the logo is the only large original until the final assets arrive. |
 
 ## To confirm
 
 - Whether production currently runs the latest commit (`14f43e7`) or an older build.
 - Whether GA and Web3Forms keys are set in the production build.
 - Legal review of the privacy policy and the cookie banner text.
-- Whether to delete `public/brand/` and `public/logo_transparent.png`, which nothing references.
