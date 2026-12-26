@@ -72,6 +72,19 @@ const ogLocales = { en: "en_US", es: "es_419" };
         } catch (e) {}
       })();
     </script>
+    <script is:inline>
+      // A reload starts at the top; back and forward keep their position.
+      (function () {
+        var entrada = performance.getEntriesByType("navigation")[0];
+        if (!entrada || entrada.type !== "reload") return;
+        history.scrollRestoration = "manual";
+        addEventListener("load", function () {
+          setTimeout(function () {
+            history.scrollRestoration = "auto";
+          });
+        });
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <title>{title}</title>

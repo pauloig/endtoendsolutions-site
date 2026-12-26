@@ -16,7 +16,8 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Redesign Phase 7 (launch checks) is done and pushed to `main` (`6eaf453`).
 - Redesign Phase 6 (Work) is done and pushed to `main`. All redesign phases are now built.
 - Redesign Phase 8, parts 1 to 6 (process section, hero, About, Work, the Neura case with screenshots and every Home section) are done and merged to `main` (`f78f0cf`). Its limits are met: mobile LCP under 1 s, CLS 0, INP under 100 ms.
-- Next: the manual checks after the deploy (see Pending).
+- Lower height limit for the pinned sections and reload at the top: done locally, not deployed yet.
+- Next: deploy that change, then the manual checks after the deploy (see Pending).
 
 ## Pending
 
@@ -49,6 +50,15 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Pinned sections on laptops and reload at the top
+
+- Paulo saw the plain list in production and the pinned section locally: `localhost` had a lower browser zoom, and at 100% the window was under the 640px limit. Not a deploy fault.
+- The process and Neura sections are now pinned from 544px of height. At 1024x544 the Neura chat fits with no room to spare; do not go lower without shrinking it.
+- A reload starts at the top, also with a `#` in the URL; back and forward keep the position.
+- Verified: `astro check` 0 errors, 13 pages, every regression group passes (dummy keys), with new sizes and a new `reload` group. Docker image builds and serves Home. Not run: real Safari and Firefox.
+- Files: `src/components/` (ProcessSection, NeuraSection, NeuraDemo), `src/layouts/BaseLayout.astro`, `scripts/regression.mjs`, `docs/`.
+- Next: deploy.
 
 ## 2026-12-26 · Production certificate path fixed
 

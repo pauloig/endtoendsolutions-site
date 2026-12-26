@@ -116,7 +116,7 @@ host with `docker network create edge-net`.
 | `src/components/NeuraDemo.astro` | Chat-to-order demo, reusable. Messages sit at their final position; Web Animations play them when 40% is visible, pause off-screen, and stop at the final state under reduced motion. An inline script arms it before first paint. Assistive tech reads a hidden transcript. |
 | `src/components/Hero.astro` | Split hero (1.35fr/1fr). See "Home layout". |
 | `src/components/HeroStages.astro`, `src/components/StagesLine.astro` | Decorative line with the five names (from 1024px, hidden from assistive tech), and the SVG line itself, uncovered by two opposite transforms. |
-| `src/components/ProcessSection.astro` | The five stages as one ordered list. Pinned and scroll-linked from 1024×640; see "Home layout". |
+| `src/components/ProcessSection.astro` | The five stages as one ordered list. Pinned and scroll-linked from 1024×544; see "Home layout". |
 | `src/components/NeuraSection.astro` | Home section about Neura; reuses `NeuraDemo`. |
 | `src/components/ServicesList.astro` | "Ways to work with me": three entry points plus a `secondary` row, as `ListRow`s. |
 | `src/components/SelectedWork.astro`, `src/components/HowIWork.astro` | Home sections built on `ListRow`: four generalized projects with a link to `/work/`, and the four principles with a link to About. |
@@ -159,7 +159,7 @@ GA firing before consent is the one bug that must not ship.
   stage names, a picture hidden from assistive tech.
 - Hero motion: the headline rises by lines (words are wrapped before first paint
   and unwrapped at the end), the line draws in CSS, and both leave with the scroll.
-- `ProcessSection` follows. With JavaScript, from 1024px wide and 640px tall and
+- `ProcessSection` follows. With JavaScript, from 1024px wide and 544px tall and
   without reduced motion, its panel is sticky inside a `--process-length` track
   (350svh): a CSS view timeline moves the line, and an `IntersectionObserver` on
   five markers sets the active stage. Without view timelines the line moves stage
@@ -175,6 +175,8 @@ GA firing before consent is the one bug that must not ship.
 - The motion of the other sections is CSS view timelines, with no script: service rows use `ListRow`'s
   `drawn`, the work title lights up by words, the principles light up in turn and
   the band's gradient layer grows. Without support, or with reduced motion, all is complete.
+- A reload starts at the top of the page (inline script in `BaseLayout.astro`); back
+  and forward keep their position.
 - **The primary CTA must stay fully above the fold at 320×568, 375×667 and
   390×844, in both locales.**
   - From 360px: h1 `clamp(2rem,1.54rem+2.3vw,3.8rem)`, sub-line
@@ -348,6 +350,8 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-25 | `ListRow` text rises without fading. | At 0.15 opacity it missed the minimum contrast. |
 | 2026-12-25 | No photo of Paulo on the site. | Paulo's choice. |
 | 2026-12-25 | LinkedIn text lives in `docs/linkedin.md`; positions before 2022 stay unchanged on the profile. | Keeps the site and LinkedIn telling the same story, and gives later copy changes one place to update. |
+| 2026-12-26 | The pinned sections start at 544px of height instead of 640px. | A laptop window at 100% zoom is about 600px tall and showed the plain list; both panels fit from 544px. |
+| 2026-12-26 | A reload starts at the top instead of keeping the position. | Paulo's choice. |
 
 ## To confirm
 

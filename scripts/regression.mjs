@@ -10,7 +10,7 @@
  *
  * Set CHROME_BIN if Chrome/Chromium is not on PATH. Pass group names to run
  * only those (seo, colors, links, header, layout, forms, process, sections,
- * language, neura), e.g. to run several at once: node scripts/regression.mjs layout
+ * language, neura, reload), e.g. to run several at once: node scripts/regression.mjs layout
  *
  * Colours asserted:
  *   - primary CTA (hero): #7b2ff0 background, white text, both themes.
@@ -421,6 +421,16 @@ async function checkProcess(ctx, base) {
     const narrow = await ctxEvaluate(ctx, read);
     check(!narrow.pinned && narrow.shown === "11111", `${path} resized to 800px: plain list`);
 
+    for (const [width, height] of [[1024, 544], [1280, 600]]) {
+      await open(path, { width, height });
+      await scrollTo(0.5);
+      const low = await ctxEvaluate(ctx, `(() => {
+        const boxes = [...document.querySelectorAll('[data-process-pin] h2, [data-process-body], [data-process-stage] h3, [data-process-text]')].map((e) => e.getBoundingClientRect());
+        return boxes.every((b) => b.top >= 56 && b.bottom <= innerHeight);
+      })()`);
+      check((await ctxEvaluate(ctx, read)).pinned && low, `${path} ${width}x${height} stages fit while pinned`);
+    }
+
     await open(path, { width: 1280, height: 900, motion: "reduce" });
     const calm = await ctxEvaluate(ctx, read);
     check(!calm.pinned && calm.shown === "11111", `${path} reduced motion: plain list`);
@@ -530,7 +540,7 @@ async function checkSections(ctx, base) {
       seen.join(" ") === "1000000 1100000 1110000 1111000 1111100 1111110 1111111 1111000 1000000",
       `${path} Neura chat follows the scroll both ways: ${seen.join(" ")}`,
     );
-    for (const [width, height] of [[1024, 640], [1280, 720], [1280, 900]]) {
+    for (const [width, height] of [[1024, 544], [1280, 600], [1280, 720], [1280, 900]]) {
       await open(path, width, height, "no-preference");
       const state = await chatAt(0.5);
       check(state.pinned && state.fits && !state.button && state.overflow <= 0, `${path} ${width}x${height} Neura chat fits while pinned`);
@@ -635,6 +645,30 @@ async function checkNeura(ctx, base) {
     })()`);
     if (names === null) console.log(`  skip ${path}: built without a Web3Forms key`);
     else check(names === "name, phone, email?, business, message", `${path} fields: ${names}`);
+  }
+}
+
+async function checkReload(ctx, base) {
+  console.log("Scroll position on reload and back");
+  const load = async (action) => {
+    const loaded = ctx.once("Page.loadEventFired");
+    await action();
+    await loaded;
+    await new Promise((r) => setTimeout(r, 500));
+  };
+  const scrollDown = () => ctxEvaluate(ctx, "scrollTo({ top: 1500, behavior: 'instant' }), new Promise((r) => setTimeout(r, 300))");
+  for (const path of ["/", "/es/"]) {
+    await load(() => ctx.send("Page.navigate", { url: `${base}${path}` }));
+    await scrollDown();
+    await load(() => ctx.send("Page.reload"));
+    const reloaded = await ctxEvaluate(ctx, "scrollY");
+    check(reloaded === 0, `${path} a reload starts at the top: ${reloaded}`);
+    await scrollDown();
+    await load(() => ctx.send("Page.navigate", { url: `${base}/privacy-policy/` }));
+    await ctxEvaluate(ctx, "history.back()").catch(() => {});
+    await new Promise((r) => setTimeout(r, 1000));
+    const back = await ctxEvaluate(ctx, "({ path: location.pathname, y: Math.round(scrollY) })");
+    check(back.path === path && Math.abs(back.y - 1500) <= 2, `${path} going back keeps the position: ${back.y}`);
   }
 }
 
@@ -757,6 +791,7 @@ async function main() {
     if (runs("sections")) await checkSections(ctx, base);
     if (runs("language")) await checkLanguageHint(ctx, base);
     if (runs("neura")) await checkNeura(ctx, base);
+    if (runs("reload")) await checkReload(ctx, base);
 
     console.log("Consent");
     const loaderReady = await ctxEvaluate(ctx, "typeof window.__e2eLoadGA === 'function'");

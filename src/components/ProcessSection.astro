@@ -113,7 +113,7 @@ const c = content[locale];
 
   const LINE_GAP = 50;
   const PINNED =
-    "screen and (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference)";
+    "screen and (min-width: 64rem) and (min-height: 34rem) and (prefers-reduced-motion: no-preference)";
 
   function splitLines(box: HTMLElement) {
     box.querySelector("[data-process-lines]")?.remove();
@@ -292,7 +292,7 @@ const c = content[locale];
     transform: translateY(var(--rise-md));
   }
 
-  @media screen and (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+  @media screen and (min-width: 64rem) and (min-height: 34rem) and (prefers-reduced-motion: no-preference) {
     [data-process][data-enhanced] {
       height: var(--process-length);
       view-timeline: --process block 0px;
