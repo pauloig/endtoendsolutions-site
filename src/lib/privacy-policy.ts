@@ -33,7 +33,7 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
     description:
       "How End to End Solutions handles data on this site: Google Analytics traffic measurement, cookies, and contact form submissions.",
     h1: "Privacy Policy",
-    updated: "2026-12-25",
+    updated: "2026-12-27",
     lastUpdatedLabel: "Last updated",
     sections: [
       {
@@ -74,6 +74,33 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
               kind: "text",
               value:
                 ") so we do not ask you again on this device. To change it later, clear that entry in your browser's site data for this domain.",
+            },
+          ],
+        ],
+      },
+      {
+        heading: "Preferences stored in your browser",
+        paragraphs: [
+          [
+            {
+              kind: "text",
+              value:
+                "If you switch between the light and dark theme, we save your choice in your browser's local storage (",
+            },
+            { kind: "code", value: "e2e_theme" },
+            {
+              kind: "text",
+              value:
+                "). If you close the notice that offers the site in another language, we save that there too (",
+            },
+            { kind: "code", value: "e2e_lang_hint" },
+            { kind: "text", value: ") so we don't show it again." },
+          ],
+          [
+            {
+              kind: "text",
+              value:
+                "This information stays on your device: the site does not send it to us, and we do not use it to identify you or measure your visit. You can delete it at any time from your browser's site data.",
             },
           ],
         ],
@@ -141,7 +168,7 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
     description:
       "Cómo trata End to End Solutions los datos en este sitio: medición de tráfico con Google Analytics, cookies y envíos del formulario de contacto.",
     h1: "Política de privacidad",
-    updated: "2026-12-25",
+    updated: "2026-12-27",
     lastUpdatedLabel: "Última actualización",
     sections: [
       {
@@ -182,6 +209,33 @@ export const privacyPolicy: Record<"en" | "es", PrivacyPolicyContent> = {
               kind: "text",
               value:
                 ") para no preguntarte de nuevo en este dispositivo. Para cambiarla más adelante, borra esa entrada en los datos del sitio para este dominio en tu navegador.",
+            },
+          ],
+        ],
+      },
+      {
+        heading: "Preferencias guardadas en tu navegador",
+        paragraphs: [
+          [
+            {
+              kind: "text",
+              value:
+                "Si cambias el tema claro u oscuro, guardamos tu elección en el almacenamiento local de tu navegador (",
+            },
+            { kind: "code", value: "e2e_theme" },
+            {
+              kind: "text",
+              value:
+                "). Si cierras el aviso que te ofrece el sitio en otro idioma, también lo guardamos ahí (",
+            },
+            { kind: "code", value: "e2e_lang_hint" },
+            { kind: "text", value: ") para no volver a mostrártelo." },
+          ],
+          [
+            {
+              kind: "text",
+              value:
+                "Estos datos se quedan en tu dispositivo: no nos los envía el sitio ni los usamos para identificarte o medir tu visita. Puedes borrarlos cuando quieras desde los datos del sitio en tu navegador.",
             },
           ],
         ],

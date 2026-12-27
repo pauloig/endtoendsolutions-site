@@ -21,13 +21,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 ## Pending
 
 **Paulo (content and decisions)**
-- Legal review of the privacy policy and the cookie banner text, including the short phone version: it no longer names Google Analytics or says that nothing is set until you accept.
-- Decide whether the privacy policy should also list the functional browser storage: `e2e_theme`, `e2e_lang_hint` and `e2e_line_drawn`. They hold preferences and are never sent.
+- Legal review of the privacy policy and the cookie banner text, including the short phone version: it no longer names Google Analytics or says that nothing is set until you accept. Include the draft in `docs/privacy-legal-review.md` (server logs, providers, withdrawing consent).
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
 - Paste `docs/linkedin.md` into LinkedIn (EN main profile, ES second language).
 
 **Claude (technical, when approved)**
+- Limit the server logs: `edge-proxy` and this site have no rotation, so visitor IPs are kept without end (517,139 lines in the proxy since 2026-10-06). The policy cannot state a period until this is set.
+- Publish the three texts of `docs/privacy-legal-review.md` after the legal review.
 - `edge-proxy`: after the next renewal (due around 2027-02-04), check that `endtoendsolutions.dev` serves the new certificate, then delete `live/endtoendsolutions.dev.manual-2026-10`.
 - More Work cases when Paulo has them; each one is a page plus an entry in `WorkList.astro`.
 - `pnpm audit`: 1 high (`http-cache-semantics` ≤4.2.0 via astro, dev-server only, absent from `dist/`); recheck after upgrading Astro.
@@ -36,6 +37,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-27 · Privacy: browser preferences
+
+- New policy section in both languages for `e2e_theme` and `e2e_lang_hint`; date moved to 2026-12-27. `e2e_line_drawn` is not listed: the code no longer writes it (removed in `94a4298`).
+- Drafted, not published: server logs, providers (DigitalOcean, Zoho) and withdrawing consent, with questions for the lawyer.
+- Found: the server logs have no limit (see Pending).
+- Files: `src/lib/privacy-policy.ts`, `docs/privacy-legal-review.md`, `docs/avance.md`, `docs/especificacion.md`.
+- Next: push and deploy with Paulo's OK, then the log limit.
 
 ## 2026-12-26 · Search Console live
 

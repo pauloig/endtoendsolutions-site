@@ -319,7 +319,8 @@ brand assets (OG image, favicon, logo) together.
 | Key | Values | Notes |
 | :-- | :-- | :-- |
 | `localStorage["e2e_analytics_consent"]` | `granted` / `denied` | Absent → banner shows. If storage is blocked, fail-open to "not measured". |
-| `localStorage["e2e_theme"]` | `light` / `dark` | Sets `data-theme` on `<html>`. Absent → OS preference. Applied by the inline `<head>` script in `BaseLayout.astro` before first paint; toggled in `Header.astro`. Change the key in both places. |
+| `localStorage["e2e_theme"]` | `light` / `dark` | Sets `data-theme` on `<html>`. Absent → OS preference. Applied by the inline `<head>` script in `BaseLayout.astro` before first paint; toggled in `Header.astro`. Change the key in both places. Named in the privacy policy. |
+| `localStorage["e2e_lang_hint"]` | `dismissed` | Written when the visitor closes the notice offering the other language (`LanguageHint.astro`). Named in the privacy policy. |
 
 ## Integrations
 
@@ -379,6 +380,7 @@ brand assets (OG image, favicon, logo) together.
 | 2026-12-26 | Docker base images pinned to exact version tags. | A rebuild could change nginx or Node without anyone deciding it. |
 | 2026-12-26 | Missing `/_astro/` files get a plain-text 404 instead of the HTML page. | An HTML body for a missing script or stylesheet has the wrong content type and sends 15 KB nobody reads. |
 | 2026-12-26 | Text in Selected work and How I work keeps starting at 0.2 opacity; Home stays at 97 in Lighthouse accessibility. | Paulo's choice: the lighting-up effect has priority over the contrast at the start. |
+| 2026-12-27 | The privacy policy lists the browser preferences `e2e_theme` and `e2e_lang_hint`. | Visitors can see everything the site stores, not only the analytics choice. A new storage key must be added there too. |
 
 ## To confirm
 
