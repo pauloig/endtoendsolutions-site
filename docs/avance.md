@@ -26,9 +26,10 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
 - Create the GA4 property and set its ID in the server `.env` (then check in the browser console that the CSP blocks nothing); add the Search Console TXT record and submit the sitemap.
+- Add the DMARC record in DigitalOcean: `TXT`, host `_dmarc`, value `v=DMARC1; p=none;`. SPF and DKIM are already there.
 - Paste `docs/linkedin.md` into LinkedIn (EN main profile, ES second language).
 - Send one early-access request per language and check the subject `Neura early access`.
-- Run Google's Rich Results Test and the schema.org validator, and send one test message per language.
+- Run Google's Rich Results Test and the schema.org validator, and confirm the contact form from both languages (one real message arrived on 2026-12-26, language not noted).
 
 **Claude (technical, when approved)**
 - `edge-proxy`: after the next renewal (due around 2027-02-04), check that `endtoendsolutions.dev` serves the new certificate, then delete `live/endtoendsolutions.dev.manual-2026-10`.
@@ -39,6 +40,13 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Domain email checked
+
+- Mail stays in Zoho, read in its web or phone app. The Workplace trial ended and new free accounts have no forwarding, so nothing reaches Gmail; Paulo prefers to keep the domain address.
+- Verified: a contact form message sent in production reached Zoho, and `contact@` and `contacto@` both receive (Paulo). In DNS, MX, SPF and DKIM (`zmail`) are in place; DMARC is missing.
+- Files: `docs/avance.md`.
+- Next: DMARC, then the rest of Paulo's manual checks.
 
 ## 2026-12-26 · Deploy: plain 404 for missing assets
 
