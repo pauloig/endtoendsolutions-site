@@ -4,7 +4,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 
 ## Current state
 
-- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `86fb886` (deployed 2026-12-26).
+- Live in production at `endtoendsolutions.dev` behind `../edge-proxy`; last commit confirmed live: `79ef646` (deployed 2026-12-26), with GA4 on.
 - Redesign Phase 1 (new copy and SEO basics) is done and pushed to `main` (`63aaf32`). Verified: `pnpm check` 0 errors, 7 pages, `pnpm regression` 145/145, Docker image serves every route with 200.
 - Built: Home, About, Privacy (EN + ES), 404, consent-gated GA4, Web3Forms contact form with topic choice, light/dark theme, sitemap, JSON-LD.
 - One `[PLACEHOLDER]` marker remains: legal review.
@@ -25,7 +25,7 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Decide whether the privacy policy should also list the functional browser storage: `e2e_theme`, `e2e_lang_hint` and `e2e_line_drawn`. They hold preferences and are never sent.
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
-- Create the GA4 property and set its ID in the server `.env` (then check in the browser console that the CSP blocks nothing); add the Search Console TXT record and submit the sitemap.
+- Add the Search Console TXT record and submit the sitemap.
 - Paste `docs/linkedin.md` into LinkedIn (EN main profile, ES second language).
 - Send one early-access request per language and check the subject `Neura early access`.
 - Run Google's Rich Results Test and the schema.org validator, and confirm the contact form from both languages (one real message arrived on 2026-12-26, language not noted).
@@ -39,6 +39,14 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 # Entries
 
 The most recent goes on top.
+
+## 2026-12-26 · Google Analytics live
+
+- `PUBLIC_GA_MEASUREMENT_ID=G-J9606LPQRZ` in the server `.env`, image rebuilt at `79ef646`. No code changed. Rollback image, without Analytics: `endtoendsolutions/site:rollback-86fb886`.
+- Google's wizard offers a Tag Manager snippet (`GTM-KX2FWDJR`). It must not be installed: it would count visits twice and skip the consent banner.
+- Verified live in headless Chrome, `/` and `/es/`: no Google request before the choice; on accept, `gtag/js` 200 and `page_view` 204, nothing blocked by the CSP; on reject (`/`), no request. All 12 routes answer 200 and carry the ID.
+- Files: `docs/avance.md`.
+- Next: Search Console, then the rest of Paulo's manual checks.
 
 ## 2026-12-26 · Domain email checked
 
