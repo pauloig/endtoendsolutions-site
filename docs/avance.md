@@ -26,7 +26,6 @@ Log for continuing between sessions. Closed phases live in `docs/avance-fase*.md
 - Final hand-drawn brand assets (OG image, favicon, logo) to replace the generated placeholders.
 
 - Paste `docs/linkedin.md` into LinkedIn (EN main profile, ES second language).
-- Run Google's Rich Results Test and the schema.org validator.
 
 **Claude (technical, when approved)**
 - `edge-proxy`: after the next renewal (due around 2027-02-04), check that `endtoendsolutions.dev` serves the new certificate, then delete `live/endtoendsolutions.dev.manual-2026-10`.
@@ -43,7 +42,8 @@ The most recent goes on top.
 - Paulo verified the site and submitted `sitemap-index.xml`: status "Correcto", 12 pages found. The first "No se ha podido obtener" cleared by itself; the server logs already showed Googlebot reading both files with 200.
 - Files: `docs/avance.md`.
 - Paulo also tested the contact form and the Neura early-access form in both languages.
-- Next: the validators.
+- Validators (Paulo): schema.org gives 0 errors and 0 warnings on `/` and `/neura/`. Google's Rich Results Test crawls `/` fine and finds no rich result, which is expected: its types have none. `/neura/` was not run there; an error for missing `offers` or ratings would be expected too, and is not a fault.
+- Next: LinkedIn, the legal review and the final brand assets.
 
 ## 2026-12-26 · Google Analytics live
 
